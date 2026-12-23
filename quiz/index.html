@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thi thử CS Pretest – Trắc nghiệm trực tuyến</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#fff; --text:#1f2937; --muted:#6b7280; --line:#e5e7eb;
+    --primary:#2563eb; --primary-soft:#dbeafe; --ok:#16a34a; --ok-soft:#dcfce7;
+    --bad:#dc2626; --bad-soft:#fee2e2; --warn:#d97706; --warn-soft:#fef3c7;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+  header{background:linear-gradient(120deg,#1e3a8a,#2563eb);color:#fff;padding:14px 20px;position:sticky;top:0;z-index:10;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  header .row{max-width:1200px;margin:auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  header h1{font-size:18px;margin:0;flex:1;min-width:220px}
+  .timer{font-variant-numeric:tabular-nums;font-size:20px;font-weight:700;background:rgba(255,255,255,.15);padding:4px 12px;border-radius:8px}
+  .timer.low{background:#dc2626}
+  .progress{font-size:14px;opacity:.9}
+  main{max-width:1200px;margin:20px auto;padding:0 16px;display:grid;grid-template-columns:1fr 280px;gap:20px}
+  @media(max-width:900px){main{grid-template-columns:1fr}aside{order:-1}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .start h2{margin-top:0}
+  .opts{display:grid;gap:10px;margin:14px 0}
+  .mode{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer}
+  .mode:hover{border-color:var(--primary)}
+  .mode input{margin-top:4px}
+  .mode b{display:block}
+  .mode small{color:var(--muted)}
+  .switches{display:flex;flex-wrap:wrap;gap:16px;margin:10px 0 16px}
+  .switches label{display:flex;gap:6px;align-items:center;cursor:pointer}
+  button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:#fff;padding:8px 16px}
+  button.primary{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
+  button.primary:hover{filter:brightness(1.08)}
+  button.danger{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:600}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .q{margin-bottom:18px;scroll-margin-top:80px}
+  .q-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+  .q-num{font-weight:700;color:var(--primary)}
+  .tag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--primary-soft);color:#1e40af;white-space:nowrap}
+  .tag.src{background:#ede9fe;color:#5b21b6}
+  .flag{border:none;background:none;font-size:18px;padding:0 4px;opacity:.35}
+  .flag.on{opacity:1}
+  .q-text{margin:6px 0 12px}
+  .choice{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:8px 0;cursor:pointer;transition:.15s}
+  .choice:hover{background:#f8fafc;border-color:#93c5fd}
+  .choice input{margin-top:5px}
+  .choice .lbl{font-weight:700;min-width:18px}
+  .choice.sel{border-color:var(--primary);background:var(--primary-soft)}
+  .choice.correct{border-color:var(--ok);background:var(--ok-soft)}
+  .choice.wrong{border-color:var(--bad);background:var(--bad-soft)}
+  .locked .choice{cursor:default}
+  .explain{display:none;margin-top:10px;padding:12px 14px;border-left:4px solid var(--warn);background:var(--warn-soft);border-radius:8px;font-size:15px}
+  .explain.show{display:block}
+  .explain b.k{color:var(--ok)}
+  aside .card{position:sticky;top:80px}
+  .nav{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0 14px}
+  .nav button{padding:6px 0;font-size:13px;position:relative}
+  .nav button.ans{background:var(--primary-soft);border-color:#93c5fd}
+  .nav button.ok{background:var(--ok-soft);border-color:var(--ok);color:#166534}
+  .nav button.no{background:var(--bad-soft);border-color:var(--bad);color:#991b1b}
+  .nav button.fl::after{content:"";position:absolute;top:2px;right:2px;width:7px;height:7px;border-radius:50%;background:var(--warn)}
+  .legend{font-size:12px;color:var(--muted);display:grid;gap:4px}
+  .legend span{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;margin-right:6px;border:1px solid var(--line)}
+  .result{text-align:center}
+  .score{font-size:48px;font-weight:800;margin:6px 0}
+  .bars{display:grid;gap:8px;text-align:left;margin:16px 0}
+  .bar{font-size:14px}
+  .bar .track{height:10px;background:#eef2f7;border-radius:999px;overflow:hidden;margin-top:3px}
+  .bar .fill{height:100%;background:var(--primary)}
+  table.data{border-collapse:collapse;margin:8px 0}
+  table.data td,table.data th{border:1px solid #9ca3af;padding:4px 14px;text-align:center}
+  table.data th{background:#f3f4f6}
+  .hidden{display:none!important}
+  .filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .filter button.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+  footer{max-width:1200px;margin:10px auto 30px;padding:0 16px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <h1>📝 Thi thử Khoa học máy tính – Pretest</h1>
+    <span class="progress" id="progress"></span>
+    <span class="timer hidden" id="timer">60:00</span>
+  </div>
+</header>
+
+<main>
+  <section id="content">
+    <!-- Màn hình bắt đầu -->
+    <div class="card start" id="startScreen">
+      <h2>Chọn đề thi</h2>
+      <p>Bộ câu hỏi được dựng lại từ <b>ảnh chụp đề Pretest đợt trước</b> (đáp án đã được kiểm tra & giải chi tiết lại, không lấy theo lựa chọn trong ảnh), kèm thêm phần <b>câu hỏi mở rộng</b> bám đề cương để luyện cho đủ 50 câu.</p>
+      <div class="opts">
+        <label class="mode"><input type="radio" name="mode" value="leak" checked>
+          <div><b>Đề gốc (ảnh chụp đề thi thật)</b><small id="cntLeak"></small></div></label>
+        <label class="mode"><input type="radio" name="mode" value="full">
+          <div><b id="titleFull">Đề thi thử đầy đủ – 51 câu / 60 phút</b><small>Toàn bộ câu đề gốc + câu mở rộng, sát cấu trúc phòng thi.</small></div></label>
+        <label class="mode"><input type="radio" name="mode" value="extra">
+          <div><b>Chỉ câu hỏi mở rộng</b><small id="cntExtra"></small></div></label>
+      </div>
+      <div class="switches">
+        <label><input type="checkbox" id="optTimer" checked> Bấm giờ 60 phút</label>
+        <label><input type="checkbox" id="optInstant"> Hiện đáp án ngay sau khi chọn (chế độ luyện tập)</label>
+        <label><input type="checkbox" id="optShuffleQ"> Trộn thứ tự câu hỏi</label>
+        <label><input type="checkbox" id="optShuffleA"> Trộn thứ tự đáp án</label>
+      </div>
+      <button class="primary" id="btnStart">Bắt đầu làm bài ▶</button>
+      <button id="btnResume" class="hidden">Tiếp tục bài đang làm dở</button>
+    </div>
+
+    <!-- Kết quả -->
+    <div class="card result hidden" id="resultScreen"></div>
+
+    <!-- Bộ lọc khi xem lại -->
+    <div class="filter hidden" id="reviewFilter">
+      <button data-f="all" class="on">Tất cả</button>
+      <button data-f="wrong">Câu sai / bỏ trống</button>
+      <button data-f="flag">Câu đã đặt cờ</button>
+    </div>
+
+    <!-- Danh sách câu hỏi -->
+    <div id="questions"></div>
+  </section>
+
+  <aside class="hidden" id="sidebar">
+    <div class="card">
+      <b>Bảng câu hỏi</b>
+      <div class="nav" id="nav"></div>
+      <div class="legend">
+        <div><span style="background:#fff"></span>Chưa làm</div>
+        <div><span style="background:var(--primary-soft)"></span>Đã chọn</div>
+        <div><span style="background:var(--ok-soft)"></span>Đúng · <span style="background:var(--bad-soft)"></span>Sai</div>
+        <div><span style="background:var(--warn);border-radius:50%"></span>Đã đặt cờ (🚩)</div>
+      </div>
+      <hr style="border:none;border-top:1px solid var(--line);margin:14px 0">
+      <button class="danger" id="btnSubmit" style="width:100%">Nộp bài</button>
+      <button id="btnRestart" style="width:100%;margin-top:8px">Làm lại từ đầu</button>
+    </div>
+  </aside>
+</main>
+<footer>Mẹo: phím <b>1–4</b> hoặc <b>A–D</b> để chọn đáp án cho câu đang xem, <b>F</b> để đặt cờ. Tiến độ được tự lưu trong trình duyệt. · <a href="https://github.com/phamtuandat2005/cs-pretest" target="_blank" rel="noopener">Về giáo trình (GitHub)</a></footer>
+
+<script>
+const R = String.raw;
+
+/* ====================== NGÂN HÀNG CÂU HỎI ======================
+   src: "leak" = dựng lại từ ảnh đề thi thật (số câu gốc trong ngoặc)
+        "extra" = câu mở rộng bám đề cương
+   ans: chỉ số đáp án đúng (0=A). Có thể là mảng nếu nhiều đáp án được chấp nhận.
+================================================================= */
+const BANK = [
+/* ---------------------------- ĐỀ GỐC ---------------------------- */
+{src:"leak", no:15, topic:"Nhận dạng mẫu",
+ q:R`Cho bài toán phân lớp nhị phân 2D, có xác suất tiên nghiệm bằng nhau, giả sử hàm phân bố dữ liệu của 2 lớp là phân bố Gauss:
+ $$p(\mathbf x|\omega_1)=\mathcal N\!\left(\begin{bmatrix}0\\0\end{bmatrix},\begin{bmatrix}a&c\\c&b\end{bmatrix}\right),\qquad p(\mathbf x|\omega_2)=\mathcal N\!\left(\begin{bmatrix}d\\e\end{bmatrix},\begin{bmatrix}1&0\\0&1\end{bmatrix}\right)$$
+ Trong đó $ab-c^2=1$. Tìm biên phân lớp của 2 lớp sử dụng hàm phân biệt logarit. Chọn câu đúng nhất.`,
+ opts:[R`$(b-1)x_1^2+(a-1)x_2^2-2cx_1x_2+2dx_1+2ex_2+d^2+e^2=0$`,
+       R`$(b-1)x_1^2+(a-1)x_2^2-2cx_1x_2+2dx_1+2ex_2-d^2-e^2=0$`,
+       R`$(a-1)x_1^2+(b-1)x_2^2-2cx_1x_2+2dx_1+2ex_2-d^2-e^2=0$`,
+       R`$(b-1)x_1^2+(a-1)x_2^2-2cx_1x_2+2dx_2+2ex_1-d^2-e^2=0$`],
+ ans:1,
+ exp:R`$|\Sigma_1|=ab-c^2=1\Rightarrow \ln|\Sigma_1|=0$ và $\Sigma_1^{-1}=\begin{bmatrix}b&-c\\-c&a\end{bmatrix}$. Prior bằng nhau nên biên là $g_1=g_2$:
+ $-\tfrac12(bx_1^2-2cx_1x_2+ax_2^2)=-\tfrac12\big[(x_1-d)^2+(x_2-e)^2\big]$
+ $\Rightarrow bx_1^2-2cx_1x_2+ax_2^2=x_1^2-2dx_1+d^2+x_2^2-2ex_2+e^2$
+ $\Rightarrow (b-1)x_1^2+(a-1)x_2^2-2cx_1x_2+2dx_1+2ex_2-d^2-e^2=0$. <b class="k">Đáp án B.</b> (Biên bậc hai vì $\Sigma_1\ne\Sigma_2$.)`},
+
+{src:"leak", no:16, topic:"Machine Learning",
+ q:R`Điều gì xảy ra do overfitting?`,
+ opts:[R`Giả thuyết hoạt động tốt trên dữ liệu đào tạo và dữ liệu thử nghiệm`,
+       R`Giả thuyết hoạt động kém trên dữ liệu đào tạo nhưng tốt trên dữ liệu thử nghiệm`,
+       R`Giả thuyết hoạt động tốt trên dữ liệu đào tạo nhưng kém trên dữ liệu thử nghiệm`,
+       R`Giả thuyết hoạt động kém trên dữ liệu đào tạo và dữ liệu thử nghiệm`],
+ ans:2, exp:R`Overfitting = "học vẹt": lỗi train rất thấp nhưng lỗi test cao (high variance). Phương án D là underfitting.`},
+
+{src:"leak", no:17, topic:"Thống kê",
+ q:R`Trong một phân tích hồi quy, việc kiểm định giả thuyết $H_0:\beta_1=0$ có ý nghĩa gì?`,
+ opts:[R`Kiểm tra ý nghĩa của mối quan hệ tuyến tính giữa hai biến`,
+       R`Kiểm tra xem liệu mô hình có phù hợp với dữ liệu hay không`,
+       R`Kiểm tra xem liệu hệ số chặn có ý nghĩa thống kê hay không`,
+       R`Kiểm tra xem các sai số có phân phối chuẩn hay không`],
+ ans:0, exp:R`$\beta_1$ là <b>hệ số góc</b>. $H_0:\beta_1=0$ nghĩa là "$X$ không có ảnh hưởng tuyến tính lên $Y$" ⇒ kiểm định ý nghĩa của quan hệ tuyến tính (t-test $t=\hat\beta_1/SE(\hat\beta_1)$). <br>⚠️ Ảnh chụp mờ chỉ số dưới: nếu đề ghi $H_0:\beta_0=0$ (hệ số chặn) thì đáp án là C. Hãy đọc kỹ chỉ số khi thi!`},
+
+{src:"leak", no:18, topic:"Machine Learning",
+ q:R`Thuật toán hồi quy logistic là loại thuật toán nào?`,
+ opts:[R`Giảm thiểu hàm chi phí`,R`Xếp hạng`,R`Phân loại`,R`Hồi quy`],
+ ans:2, exp:R`Dù tên là "hồi quy", Logistic Regression là thuật toán <b>phân loại</b> (dự đoán $P(y=1|\mathbf x)=\sigma(\mathbf w^\top\mathbf x+b)$, biên quyết định tuyến tính).`},
+
+{src:"leak", no:19, topic:"Xác suất / Bayes",
+ q:R`Giả sử cho bài toán phân lớp nhị phân, hai lớp $(A,\sim\!A)$, tương ứng với đặc trưng $(x,\sim\!x)$. Cho biết xác suất tiên nghiệm $P(A)=0.33$. Cho phân bố mẫu được thống kê như bảng:
+ <table class="data"><tr><th></th><th>A</th><th>~A</th></tr><tr><th>x</th><td>248</td><td>167</td></tr><tr><th>~x</th><td>82</td><td>503</td></tr></table>
+ Sử dụng công thức Bayes, tính xác suất hậu nghiệm theo thứ tự $P(A|x),\ P(\sim\!A|x),\ P(A|\sim\!x),\ P(\sim\!A|\sim\!x)$.`,
+ opts:[R`0.5976, 0.4024, 0.1402, 0.8598`,R`0.5976, 0.1402, 0.8598, 0.4024`,R`0.4024, 0.1402, 0.8598, 0.5976`,R`0.8598, 0.5976, 0.4024, 0.1402`],
+ ans:0, exp:R`Likelihood theo từng cột: $P(x|A)=\frac{248}{330}=0.7515$, $P(x|\sim\!A)=\frac{167}{670}=0.2493$.
+ $P(A|x)=\frac{0.7515\cdot0.33}{0.7515\cdot0.33+0.2493\cdot0.67}=\frac{0.2480}{0.4150}=0.5976\Rightarrow P(\sim\!A|x)=0.4024$.
+ $P(\sim\!x|A)=0.2485$, $P(\sim\!x|\sim\!A)=0.7507$: $P(A|\sim\!x)=\frac{0.0820}{0.0820+0.5030}=0.1402\Rightarrow P(\sim\!A|\sim\!x)=0.8598$. <b class="k">Đáp án A.</b>`},
+
+{src:"leak", no:20, topic:"Xác suất",
+ q:R`Một lô hàng có 10 sản phẩm, trong đó có 3 phế phẩm. Lấy ngẫu nhiên không hoàn lại 2 sản phẩm. Xác suất để cả hai sản phẩm lấy ra đều là chính phẩm là bao nhiêu?`,
+ opts:[R`42/90`,R`8/15`,R`7/15`,R`1/15`],
+ ans:[2,0], exp:R`$P=\frac{C_7^2}{C_{10}^2}=\frac{21}{45}=\frac{7}{15}$ (hoặc $\frac{7}{10}\cdot\frac{6}{9}=\frac{42}{90}$). <b class="k">Đáp án C.</b><br>⚠️ Lưu ý: phương án A $=42/90$ rút gọn cũng bằng $7/15$ (đề gốc ghi như vậy) nên ở đây chấp nhận cả A và C. Khi thi thật hãy chọn dạng tối giản 7/15.`},
+
+{src:"leak", no:21, topic:"Deep Learning",
+ q:R`Trong mạng nơ-ron truyền thẳng (feedforward neural network), hàm kích hoạt có vai trò gì?`,
+ opts:[R`Đưa tính phi tuyến vào mô hình`,R`Tính đạo hàm của hàm mất mát`,R`Giảm số lượng trọng số trong mạng`,R`Giúp mô hình hội tụ nhanh hơn trong huấn luyện`],
+ ans:0, exp:R`Không có hàm kích hoạt phi tuyến thì nhiều lớp tuyến tính chồng nhau chỉ tương đương <b>một</b> lớp tuyến tính ($W_2W_1\mathbf x$).`},
+
+{src:"leak", no:22, topic:"Machine Learning",
+ q:R`Câu nào sau đây <b>không đúng</b> về CART (Classification And Regression Tree)?`,
+ opts:[R`Luôn sử dụng chỉ số Gini làm hàm chi phí để đánh giá sự phân chia`,R`Được sử dụng để tạo cây hồi quy`,R`Được sử dụng để tạo cây phân loại`,R`Được sử dụng để phân loại nhị phân`],
+ ans:0, exp:R`CART dùng Gini cho <b>cây phân loại</b>, nhưng cây <b>hồi quy</b> dùng MSE/giảm phương sai ⇒ "luôn dùng Gini" là sai. CART tạo cây nhị phân (mỗi nút chia 2 nhánh).`},
+
+{src:"leak", no:23, topic:"Thống kê",
+ q:R`Một máy sản xuất sản phẩm với tỷ lệ phế phẩm theo thiết kế là 5%. Kiểm tra ngẫu nhiên 400 sản phẩm thấy có 30 phế phẩm. Với mức ý nghĩa 5%, có thể kết luận tỷ lệ phế phẩm thực tế cao hơn thiết kế không? Biết $Z_{0.05}=1.645$.`,
+ opts:[R`Có, vì số phế phẩm quan sát được (30) lớn hơn số phế phẩm kỳ vọng (20)`,
+       R`Không, vì tỷ lệ phế phẩm mẫu (7.5%) không chênh lệch nhiều so với 5%`,
+       R`Có, vì giá trị thống kê kiểm định $Z=2.29$ lớn hơn 1.645`,
+       R`Không, vì giá trị thống kê kiểm định $Z=1.25$ nhỏ hơn 1.645`],
+ ans:2, exp:R`$\hat p=30/400=0.075$. $Z=\dfrac{0.075-0.05}{\sqrt{0.05\cdot0.95/400}}=\dfrac{0.025}{0.0109}\approx2.29>1.645$ ⇒ bác bỏ $H_0:p=0.05$, chấp nhận $H_1:p>0.05$. Phương án A sai vì không thể kết luận chỉ bằng so sánh số đếm mà không kiểm định.`},
+
+{src:"leak", no:24, topic:"Thống kê",
+ q:R`Một "ước lượng điểm không chệch" (unbiased estimator) cho tham số tổng thể $\theta$ có nghĩa là:`,
+ opts:[R`Ước lượng này luôn hội tụ về $\theta$ khi kích thước mẫu tăng lên`,R`Giá trị ước lượng từ một mẫu cụ thể luôn bằng giá trị thật của $\theta$`,R`Kỳ vọng của ước lượng bằng đúng tham số tổng thể $\theta$`,R`Phương sai của ước lượng điểm này là nhỏ nhất có thể`],
+ ans:2, exp:R`Không chệch: $E[\hat\theta]=\theta$. A là tính <b>vững</b> (consistent), D là tính <b>hiệu quả</b> (efficient).`},
+
+{src:"leak", no:25, topic:"Xác suất / Mạng Bayes",
+ q:R`Tính xác suất $P(A,B,C,D)$; $P(A|B)$; $P(C|B)$; $P(B|D)$ giả sử ta có mạng Bayes sau:
+ <div><svg width="410" height="235" viewBox="0 0 410 235" style="max-width:100%;height:auto;font:13px sans-serif">
+  <line x1="170" y1="40" x2="100" y2="110" stroke="#333" stroke-width="1.6" marker-end="url(#ar)"/>
+  <line x1="190" y1="40" x2="250" y2="110" stroke="#333" stroke-width="1.6" marker-end="url(#ar)"/>
+  <line x1="245" y1="150" x2="200" y2="190" stroke="#333" stroke-width="1.6" marker-end="url(#ar)"/>
+  <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#333"/></marker></defs>
+  <circle cx="180" cy="25" r="20" fill="#e0e7ff" stroke="#333"/><text x="175" y="30" font-weight="bold">A</text>
+  <circle cx="90" cy="130" r="20" fill="#e0e7ff" stroke="#333"/><text x="85" y="135" font-weight="bold">B</text>
+  <circle cx="260" cy="130" r="20" fill="#e0e7ff" stroke="#333"/><text x="255" y="135" font-weight="bold">C</text>
+  <circle cx="185" cy="205" r="20" fill="#e0e7ff" stroke="#333"/><text x="180" y="210" font-weight="bold">D</text>
+  <text x="210" y="22">P(A) = 0.3</text>
+  <text x="5" y="80">P(B|A) = 0.7</text><text x="5" y="96">P(B|¬A) = 0.5</text>
+  <text x="255" y="80">P(C|A) = 0.2</text><text x="255" y="96">P(C|¬A) = 0.6</text>
+  <text x="220" y="190">P(D|C) = 0.7</text><text x="220" y="206">P(D|¬C) = 0.7</text>
+ </svg></div>`,
+ opts:[R`$P(A,B,C,D)=0.0294;\ P(A|B)=0.375;\ P(C|B)=0.56;\ P(B|D)=0.45$`,
+       R`$P(A,B,C,D)=0.0294;\ P(A|B)=0.56;\ P(C|B)=0.45;\ P(B|D)=0.375$`,
+       R`$P(A,B,C,D)=0.0294;\ P(A|B)=0.375;\ P(C|B)=0.45;\ P(B|D)=0.56$`,
+       R`$P(A,B,C,D)=0.45;\ P(A|B)=0.375;\ P(C|B)=0.0294;\ P(B|D)=0.56$`],
+ ans:2, exp:R`• $P(A,B,C,D)=P(A)P(B|A)P(C|A)P(D|C)=0.3\cdot0.7\cdot0.2\cdot0.7=0.0294$.
+ • $P(B)=0.3\cdot0.7+0.7\cdot0.5=0.56$ ⇒ $P(A|B)=0.21/0.56=0.375$.
+ • $P(C|B)=P(C|A)P(A|B)+P(C|\neg A)P(\neg A|B)=0.2\cdot0.375+0.6\cdot0.625=0.45$.
+ • $P(D|C)=P(D|\neg C)=0.7$ ⇒ D độc lập với mọi biến ⇒ $P(B|D)=P(B)=0.56$. <b class="k">Đáp án C.</b>`},
+
+{src:"leak", no:26, topic:"Deep Learning",
+ q:R`Hàm kích hoạt ReLU được định nghĩa như thế nào?`,
+ opts:[R`$\mathrm{ReLU}(x)=1/(1+e^{-x})$`,R`$\mathrm{ReLU}(x)=\tanh(x)$`,R`$\mathrm{ReLU}(x)=x^2$`,R`$\mathrm{ReLU}(x)=\max(0,x)$`],
+ ans:3, exp:R`A là sigmoid, B là tanh. ReLU $=\max(0,x)$, đạo hàm bằng 1 khi $x>0$ và 0 khi $x<0$.`},
+
+{src:"leak", no:27, topic:"Xác suất",
+ q:R`Nghiên cứu cho thấy cân nặng trẻ sơ sinh (đơn vị kg) là biến ngẫu nhiên tuân theo luật phân phối chuẩn $N(3.2,\sigma^2)$. Biết rằng có 15.87% trẻ có cân nặng trên 3.6 kg. Tìm độ lệch chuẩn $\sigma$.`,
+ opts:[R`0.2 kg`,R`0.5 kg`,R`0.4 kg`,R`0.3 kg`],
+ ans:2, exp:R`$P(X>3.6)=1-\Phi\!\left(\frac{3.6-3.2}{\sigma}\right)=0.1587\Rightarrow\Phi(\cdot)=0.8413\Rightarrow\frac{0.4}{\sigma}=1\Rightarrow\sigma=0.4$. (Nhớ: $\Phi(1)=0.8413$, tức 15.87% nằm trên $\mu+\sigma$.)`},
+
+{src:"leak", no:28, topic:"Nhận dạng mẫu",
+ q:R`Khi nào ước lượng MAP tương đương với ước lượng MLE? Chọn câu đúng nhất.`,
+ opts:[R`Phân bố tiên nghiệm là phân phối nhị thức`,R`Phân bố tiên nghiệm là phân phối Poisson`,R`Phân bố tiên nghiệm là phân phối đều`,R`Phân bố tiên nghiệm là phân phối chuẩn`],
+ ans:2, exp:R`$\hat\theta_{MAP}=\arg\max[\ln p(D|\theta)+\ln p(\theta)]$. Prior đều ⇒ $\ln p(\theta)$ là hằng số ⇒ MAP ≡ MLE. (Ngoài ra MAP → MLE khi $n\to\infty$.)`},
+
+{src:"leak", no:29, topic:"Deep Learning",
+ q:R`Kỹ thuật dropout trong huấn luyện mạng nơ-ron nhằm mục đích gì?`,
+ opts:[R`Tăng độ chính xác trên tập huấn luyện`,R`Giảm số lượng lớp ẩn`,R`Ngăn ngừa hiện tượng overfitting`,R`Tăng tốc độ lan truyền ngược`],
+ ans:2, exp:R`Dropout tắt ngẫu nhiên nơ-ron khi train (tương đương ensemble nhiều mạng con) ⇒ chính quy hóa, giảm overfitting. Khi test tắt dropout.`},
+
+{src:"leak", no:30, topic:"Machine Learning",
+ q:R`Random Forest <b>không</b> được sử dụng trực tiếp cho mục đích nào sau đây?`,
+ opts:[R`Phân loại dữ liệu`,R`Khai phá đặc trưng và giảm overfitting`,R`Hồi quy`,R`Mô hình hóa trực tiếp quan hệ phụ thuộc theo thời gian trong chuỗi thời gian`],
+ ans:3, exp:R`RF dùng cho phân loại, hồi quy, đánh giá độ quan trọng đặc trưng; bagging giảm overfit. RF giả định mẫu độc lập, không mô hình hóa trực tiếp phụ thuộc thời gian (việc của RNN/LSTM, ARIMA…).`},
+
+{src:"leak", no:31, topic:"Xác suất",
+ q:R`Chiều cao của sinh viên nam là biến ngẫu nhiên có phân phối chuẩn với trung bình 168 cm và độ lệch chuẩn 5 cm. Một sinh viên được xem là "cao" nếu cao trên 175 cm. Tỷ lệ sinh viên "cao" là bao nhiêu? Biết $\Phi(1.4)\approx0.9192$, với $\Phi(z)$ là hàm phân phối của $Z\sim N(0,1)$.`,
+ opts:[R`8.08%`,R`41.92%`,R`99.92%`,R`91.92%`],
+ ans:0, exp:R`$z=\frac{175-168}{5}=1.4$; $P(X>175)=1-\Phi(1.4)=1-0.9192=0.0808=8.08\%$.`},
+
+{src:"leak", no:32, topic:"Deep Learning",
+ q:R`Câu nào sau đây là <b>sai</b> về backpropagation?`,
+ opts:[R`Đây là một thuật toán thường được sử dụng để huấn luyện mạng nơ-ron`,R`Backpropagation không phải là để kiểm tra độ sai của mạng nơ-ron`,R`Đây là một phương pháp huấn luyện mạng nơ-ron để thực hiện các nhiệm vụ chính xác hơn`,R`Nó giúp điều chỉnh trọng số của các nơ-ron để tăng độ chính xác của đầu ra`],
+ ans:1, exp:R`Backpropagation chính là lan truyền <b>sai số (error)</b> ngược từ đầu ra về các lớp trước để tính gradient và cập nhật trọng số ⇒ phát biểu "không phải để kiểm tra độ sai của mạng" bị xem là sai. Các phát biểu A, C, D đều đúng.`},
+
+{src:"leak", no:33, topic:"Machine Learning",
+ q:R`Một chiếc xe thông minh nhân tạo giảm tốc độ dựa trên khoảng cách từ xe phía trước. Thuật toán nào có thể được sử dụng?`,
+ opts:[R`Naive Bayes`,R`Hồi quy tuyến tính`,R`Cây quyết định`,R`Hồi quy logistic`],
+ ans:1, exp:R`Đầu ra là lượng giảm tốc (giá trị <b>liên tục</b>) phụ thuộc khoảng cách ⇒ bài toán hồi quy ⇒ hồi quy tuyến tính. Naive Bayes và Logistic là phân loại.`},
+
+{src:"leak", no:36, topic:"Thống kê",
+ q:R`Cho phương trình hồi quy ước lượng: (doanh số) $=5.2+2.1\times$(chi phí quảng cáo). Hệ số góc 2.1 được diễn giải như thế nào?`,
+ opts:[R`Tổng doanh số luôn gấp 2.1 lần tổng chi phí quảng cáo`,R`Ước tính doanh số trung bình tăng 2.1 khi chi phí quảng cáo tăng 1 đơn vị`,R`Nếu chi phí quảng cáo tăng 1 đơn vị, doanh số sẽ tăng chính xác 2.1 đơn vị`,R`Khi không có chi phí quảng cáo, doanh số trung bình là 2.1`],
+ ans:1, exp:R`Hệ số góc là thay đổi <b>trung bình (kỳ vọng)</b> của $Y$ khi $X$ tăng 1 đơn vị — không phải "chính xác" (C sai vì có sai số ngẫu nhiên). D nhầm với hệ số chặn (5.2).`},
+
+{src:"leak", no:37, topic:"Thống kê",
+ q:R`Định lý Giới hạn Trung tâm (Central Limit Theorem) phát biểu rằng:`,
+ opts:[R`Trung bình của mẫu luôn bằng trung bình của tổng thể`,R`Mọi tổng thể đều có phân phối chuẩn nếu kích thước đủ lớn`,R`Phương sai của mẫu sẽ hội tụ về phương sai tổng thể khi n tiến ra vô cùng`,R`Phân phối của trung bình mẫu sẽ xấp xỉ phân phối chuẩn khi kích thước mẫu đủ lớn`],
+ ans:3, exp:R`CLT: $\bar X\ \dot\sim\ \mathcal N(\mu,\sigma^2/n)$ khi $n$ đủ lớn, bất kể phân phối gốc. C là tính vững (luật số lớn), không phải CLT.`},
+
+{src:"leak", no:38, topic:"Xác suất",
+ q:R`Khi nào việc xấp xỉ phân phối Nhị thức $B(n,p)$ bằng phân phối Chuẩn $N(np,np(1-p))$ được xem là hợp lý và cho kết quả tốt?`,
+ opts:[R`Khi số phép thử n rất nhỏ và xác suất thành công p rất lớn hoặc gần 1`,R`Chỉ khi xác suất thành công p bằng đúng 0.5 để đảm bảo tính đối xứng cho phân phối`,R`Khi n đủ lớn và p rất gần 0, điều kiện này phù hợp hơn cho xấp xỉ Poisson`,R`Khi n đủ lớn và p không quá gần 0 hoặc 1, thường thỏa mãn $np>5$ và $n(1-p)>5$`],
+ ans:3, exp:R`Quy tắc thực hành: $np\ge5$ và $n(1-p)\ge5$. Nếu $n$ lớn, $p$ nhỏ (np vừa phải) ⇒ dùng xấp xỉ <b>Poisson</b>.`},
+
+{src:"leak", no:39, topic:"Thống kê",
+ q:R`Khi tăng kích thước mẫu từ $n=100$ lên $n=400$, độ rộng của khoảng tin cậy cho trung bình tổng thể (với cùng độ tin cậy và độ lệch chuẩn) sẽ thay đổi như thế nào?`,
+ opts:[R`Giảm đi một nửa`,R`Tăng lên gấp 2 lần`,R`Không thay đổi`,R`Giảm đi 4 lần`],
+ ans:0, exp:R`Độ rộng $=2z\sigma/\sqrt n\propto 1/\sqrt n$. $n$ tăng 4 lần ⇒ $\sqrt n$ tăng 2 lần ⇒ độ rộng giảm một nửa.`},
+
+{src:"leak", no:40, topic:"Machine Learning",
+ q:R`Câu nào sau đây là <b>không đúng</b> về boosting?`,
+ opts:[R`Nó sử dụng cơ chế tăng trọng số của dữ liệu phân loại sai trong các bộ phân loại trước đó`,R`Nó chủ yếu làm tăng độ lệch (bias) và phương sai (variance)`,R`Nó cố gắng tạo ra các base-learners bổ sung bằng cách đào tạo learner tiếp theo về các lỗi của các learner trước đó`,R`Nó là một kỹ thuật để giải quyết các vấn đề phân loại hai lớp`],
+ ans:1, exp:R`Boosting <b>giảm</b> bias (và cả variance), không làm tăng. A, C mô tả đúng AdaBoost/Gradient Boosting; AdaBoost gốc được thiết kế cho phân loại hai lớp.`},
+
+{src:"leak", no:41, topic:"Xác suất",
+ q:R`Phát biểu nào sau đây mô tả đúng nhất về ý nghĩa của công thức Bayes?`,
+ opts:[R`Chỉ áp dụng cho các biến cố độc lập với nhau trong một phép thử`,R`Dùng để tính xác suất của một biến cố dựa trên tần suất xuất hiện của nó`,R`Dùng để tính xác suất của hợp hai biến cố bất kỳ`,R`Cho phép cập nhật xác suất của một giả thuyết khi có thêm bằng chứng mới`],
+ ans:3, exp:R`$P(H|E)=\frac{P(E|H)P(H)}{P(E)}$: từ prior $P(H)$ cập nhật thành posterior $P(H|E)$ khi có bằng chứng $E$.`},
+
+{src:"leak", no:42, topic:"Machine Learning",
+ q:R`Cách nào để giảm tình trạng quá khớp (overfitting)? Chọn câu đúng nhất.`,
+ opts:[R`Thêm hàm phạt vào hàm mất mát (Regularization)`,R`Tăng dữ liệu cho tập huấn luyện`,R`Giảm phức tạp của mô hình`,R`Dùng k-fold cross validation`],
+ ans:[0,1,2], exp:R`A, B, C đều trực tiếp giảm overfitting (đề gốc không có "tất cả đều đúng" nên chấp nhận A/B/C; đáp án thường được chọn là <b>A – Regularization</b>). D: k-fold CV chủ yếu giúp <b>đánh giá/phát hiện</b> overfitting và chọn siêu tham số, không tự làm mô hình bớt khớp.`},
+
+{src:"leak", no:44, topic:"Deep Learning",
+ q:R`Điểm khác biệt chính giữa mô hình Adaline và Perceptron là gì?`,
+ opts:[R`Giá trị kích hoạt được so sánh với đầu ra`,R`Kết quả của đơn vị cảm biến được so sánh với đầu ra`,R`Trọng số được so sánh với đầu ra`,R`Tất cả các đáp án`],
+ ans:0, exp:R`Adaline cập nhật trọng số bằng cách so sánh <b>giá trị kích hoạt tuyến tính</b> (net input $\mathbf w^\top\mathbf x$, trước khi qua hàm ngưỡng) với đầu ra mong muốn (quy tắc delta/LMS, cực tiểu MSE). Perceptron so sánh đầu ra <b>đã lượng tử hóa</b> (sau hàm bậc thang).`},
+
+{src:"leak", no:45, topic:"Xác suất",
+ q:R`Một xạ thủ có xác suất bắn trúng bia là 0.8. Xạ thủ này bắn 5 phát độc lập. Xác suất để có ít nhất một phát bắn trúng là bao nhiêu?`,
+ opts:[R`0.8`,R`0.99968`,R`0.9936`,R`0.0064`],
+ ans:1, exp:R`$P(\ge1)=1-P(\text{trượt cả 5})=1-0.2^5=1-0.00032=0.99968$.`},
+
+{src:"leak", no:46, topic:"Nhận dạng mẫu",
+ q:R`Giả sử cho bài toán phân lớp nhị phân, $p(x|\omega_1)$, $p(x|\omega_2)$ được định nghĩa như sau:
+ $$p(x|\omega_1)=\frac{1}{\sqrt{2\pi}}e^{-\frac{x^2}{2}},\ \forall x\qquad\quad p(x|\omega_2)=\frac14,\ -2<x<2$$
+ Trong trường hợp $x\ge2$ hoặc $x\le-2$. Cho biết $P(\omega_1)=P(\omega_2)$. Dựa vào luật quyết định Bayes, chọn câu đúng nhất:`,
+ opts:[R`Chọn $\omega_1$ nếu $-0.9668<x<0.9668$; ngược lại chọn $\omega_2$`,R`Chọn $\omega_1$`,R`Chọn $\omega_2$ nếu $-0.9668<x<0.9668$; ngược lại chọn $\omega_1$`],
+ ans:1, exp:R`Khi $|x|\ge2$: $p(x|\omega_2)=0$ còn $p(x|\omega_1)>0$ ⇒ luôn <b>chọn $\omega_1$</b>. <b class="k">Đáp án B.</b><br>⚠️ Câu bẫy: phương án A là đáp án của trường hợp <b>$-2<x<2$</b> (xem câu tiếp theo). Đọc kỹ miền xét!`},
+
+{src:"leak", no:"46b", topic:"Nhận dạng mẫu",
+ q:R`(Biến thể của câu 46) Với cùng $p(x|\omega_1)=\frac{1}{\sqrt{2\pi}}e^{-x^2/2}$, $p(x|\omega_2)=\frac14$ trên $(-2,2)$ và $P(\omega_1)=P(\omega_2)$. Trong trường hợp $-2<x<2$, luật quyết định Bayes là:`,
+ opts:[R`Chọn $\omega_1$ nếu $-0.9668<x<0.9668$; ngược lại chọn $\omega_2$`,R`Chọn $\omega_1$`,R`Chọn $\omega_2$ nếu $-0.9668<x<0.9668$; ngược lại chọn $\omega_1$`],
+ ans:0, exp:R`Chọn $\omega_1$ khi $\frac{1}{\sqrt{2\pi}}e^{-x^2/2}>\frac14\iff e^{-x^2/2}>0.6267\iff x^2<2\ln(1.5958)=0.9347\iff|x|<0.9668$. Gần 0 thì Gauss cao hơn hàm đều ⇒ chọn $\omega_1$; còn $0.9668<|x|<2$ chọn $\omega_2$.`},
+
+{src:"leak", no:47, topic:"Machine Learning",
+ q:R`$h(X)=\theta_0+\theta_1x_1+\theta_2x_2+\theta_3x_3$. Đây là loại hồi quy nào?`,
+ opts:[R`Hồi quy đa thức`,R`Hồi quy tuyến tính đa biến`,R`Hồi quy tuyến tính đơn biến`,R`Hồi quy logistic`],
+ ans:1, exp:R`Nhiều biến $x_1,x_2,x_3$, mỗi biến bậc 1 ⇒ hồi quy tuyến tính đa biến (multiple linear regression). Đa thức sẽ có $x^2, x^3$ của cùng một biến.`},
+
+{src:"leak", no:48, topic:"Nhận dạng mẫu",
+ q:R`Giả sử có $n$ mẫu $x_1,x_2,\dots,x_n$ được lấy độc lập theo phân bố Erlang, với hàm mật độ xác suất
+ $$p(x|\theta)=\theta^2xe^{-\theta x}u(x)$$
+ trong đó $u(x)$ là hàm bước đơn vị: $u(x)=1$ nếu $x>0$, $u(x)=0$ nếu $x<0$. Tính ước lượng MLE của tham số $\theta$. Chọn câu đúng nhất.`,
+ opts:[R`$\hat\theta_{MLE}=\dfrac{n+2}{\sum_{k=1}^n x_k}$`,R`$\hat\theta_{MLE}=\dfrac{2n+1}{\sum_{k=1}^n x_k}$`,R`$\hat\theta_{MLE}=\dfrac{2n}{\sum_{k=1}^n x_k}$`,R`$\hat\theta_{MLE}=\dfrac{n}{\sum_{k=1}^n x_k}$`],
+ ans:2, exp:R`$\ell(\theta)=\sum_k\ln(\theta^2x_ke^{-\theta x_k})=2n\ln\theta+\sum\ln x_k-\theta\sum x_k$.
+ $\ell'(\theta)=\frac{2n}{\theta}-\sum x_k=0\Rightarrow\hat\theta=\dfrac{2n}{\sum x_k}$. (Đề gốc xuất hiện 2 lần ở câu 48 và 50.)`},
+
+{src:"leak", no:49, topic:"Machine Learning",
+ q:R`Thuật toán nào sau đây <b>không phải</b> là thuật toán máy học có giám sát?`,
+ opts:[R`SVM cho các bài toán phân lớp`,R`K-means`,R`Cây quyết định`,R`Naive Bayes`],
+ ans:1, exp:R`K-means là phân cụm — học <b>không giám sát</b> (không dùng nhãn).`},
+
+/* ---------------------------- CÂU MỞ RỘNG ---------------------------- */
+{src:"extra", topic:"Xác suất",
+ q:R`Cho $P(A)=0.5$, $P(B)=0.4$, $P(A\cup B)=0.7$. Giá trị $P(A|B)$ là:`,
+ opts:[R`0.2`,R`0.4`,R`0.5`,R`0.8`], ans:2,
+ exp:R`$P(A\cap B)=0.5+0.4-0.7=0.2$; $P(A|B)=0.2/0.4=0.5$.`},
+
+{src:"extra", topic:"Xác suất",
+ q:R`Hai biến cố $A$, $B$ xung khắc với $P(A)=0.3$, $P(B)=0.4$. Phát biểu nào đúng?`,
+ opts:[R`$A$ và $B$ độc lập`,R`$P(A\cap B)=0.12$`,R`$A$ và $B$ không độc lập`,R`$P(A\cup B)=0.58$`], ans:2,
+ exp:R`Xung khắc ⇒ $P(A\cap B)=0\neq P(A)P(B)=0.12$ ⇒ <b>không</b> độc lập. $P(A\cup B)=0.7$.`},
+
+{src:"extra", topic:"Xác suất",
+ q:R`Trung bình có 3 cuộc gọi đến tổng đài mỗi phút (phân phối Poisson). Xác suất không có cuộc gọi nào trong 1 phút là:`,
+ opts:[R`$e^{-3}\approx0.0498$`,R`$3e^{-3}\approx0.149$`,R`$1-e^{-3}\approx0.950$`,R`$1/3$`], ans:0,
+ exp:R`$P(X=0)=\frac{e^{-\lambda}\lambda^0}{0!}=e^{-3}\approx0.0498$.`},
+
+{src:"extra", topic:"Xác suất",
+ q:R`$X$, $Y$ độc lập với $\mathrm{Var}(X)=2$, $\mathrm{Var}(Y)=3$. Giá trị $\mathrm{Var}(2X-Y)$ là:`,
+ opts:[R`1`,R`5`,R`7`,R`11`], ans:3,
+ exp:R`$\mathrm{Var}(2X-Y)=4\mathrm{Var}(X)+\mathrm{Var}(Y)=8+3=11$ (phương sai luôn <b>cộng</b>, kể cả khi trừ).`},
+
+{src:"extra", topic:"Xác suất",
+ q:R`Phát biểu nào <b>sai</b>?`,
+ opts:[R`Nếu $X,Y$ độc lập thì $\mathrm{Cov}(X,Y)=0$`,R`Nếu $\mathrm{Cov}(X,Y)=0$ thì $X,Y$ độc lập`,R`$-1\le\rho_{XY}\le1$`,R`$\mathrm{Cov}(X,X)=\mathrm{Var}(X)$`], ans:1,
+ exp:R`Không tương quan chưa chắc độc lập (vd $X\sim U(-1,1)$, $Y=X^2$ có Cov = 0). Chỉ đúng khi $(X,Y)$ là Gauss hợp.`},
+
+{src:"extra", topic:"Thống kê",
+ q:R`Mẫu $n=36$, $\bar x=50$, biết $\sigma=12$. Khoảng tin cậy 95% cho $\mu$ là:`,
+ opts:[R`$[46.08;\ 53.92]$`,R`$[48.04;\ 51.96]$`,R`$[30.4;\ 69.6]$`,R`$[47.0;\ 53.0]$`], ans:0,
+ exp:R`$50\pm1.96\cdot\frac{12}{\sqrt{36}}=50\pm3.92$.`},
+
+{src:"extra", topic:"Thống kê",
+ q:R`Sai lầm loại I trong kiểm định giả thuyết là:`,
+ opts:[R`Không bác bỏ $H_0$ khi $H_0$ sai`,R`Bác bỏ $H_0$ khi $H_0$ đúng`,R`Bác bỏ $H_0$ khi $H_0$ sai`,R`Chấp nhận $H_1$ khi $H_1$ đúng`], ans:1,
+ exp:R`Loại I: bác bỏ nhầm $H_0$ đúng, xác suất $=\alpha$. Loại II: không bác bỏ $H_0$ sai, xác suất $=\beta$.`},
+
+{src:"extra", topic:"Thống kê",
+ q:R`Trong hồi quy tuyến tính đơn, hệ số tương quan mẫu $r=-0.8$. Phát biểu đúng là:`,
+ opts:[R`$R^2=0.8$`,R`$R^2=0.64$ và hệ số góc âm`,R`$R^2=-0.64$`,R`Hệ số góc dương`], ans:1,
+ exp:R`Hồi quy đơn: $R^2=r^2=0.64$; dấu hệ số góc cùng dấu với $r$.`},
+
+{src:"extra", topic:"Nhận dạng mẫu",
+ q:R`Tung đồng xu 10 lần được 9 lần ngửa, prior $\text{Beta}(5,5)$. Ước lượng MAP của xác suất ngửa $\theta$ là:`,
+ opts:[R`0.9`,R`13/18 ≈ 0.722`,R`0.70`,R`0.5`], ans:1,
+ exp:R`$\hat\theta_{MAP}=\frac{k+\alpha-1}{n+\alpha+\beta-2}=\frac{9+4}{10+8}=\frac{13}{18}$. (MLE = 0.9; trung bình hậu nghiệm = 14/20 = 0.70.)`},
+
+{src:"extra", topic:"Nhận dạng mẫu",
+ q:R`Trong ước lượng mật độ bằng cửa sổ Parzen, khi độ rộng cửa sổ $h$ quá nhỏ thì:`,
+ opts:[R`Ước lượng quá trơn, mất chi tiết`,R`Ước lượng nhọn, nhiễu (variance cao)`,R`Bias rất cao`,R`Không ảnh hưởng đến kết quả`], ans:1,
+ exp:R`$h$ nhỏ ⇒ mỗi mẫu là một "gai" ⇒ overfit (variance cao). $h$ lớn ⇒ quá trơn (bias cao).`},
+
+{src:"extra", topic:"Nhận dạng mẫu",
+ q:R`Ước lượng mật độ k-NN cố định ___ và thay đổi ___; phân lớp k-NN ước lượng $P(\omega_i|\mathbf x)$ bằng ___.`,
+ opts:[R`$V$; $k$; $k/n$`,R`$k$; $V$; $k_i/k$`,R`$n$; $k$; $k_i/n$`,R`$h$; $n$; $k/V$`], ans:1,
+ exp:R`k-NN: cố định số láng giềng $k$, mở rộng thể tích $V$; $P(\omega_i|\mathbf x)=k_i/k$ (bỏ phiếu đa số). Parzen thì ngược lại: cố định $V$, đếm $k$.`},
+
+{src:"extra", topic:"Machine Learning",
+ q:R`TP = 30, FP = 10, FN = 20. Precision và Recall lần lượt là:`,
+ opts:[R`0.75; 0.6`,R`0.6; 0.75`,R`0.75; 0.4`,R`0.3; 0.2`], ans:0,
+ exp:R`Precision $=\frac{30}{30+10}=0.75$; Recall $=\frac{30}{30+20}=0.6$.`},
+
+{src:"extra", topic:"Machine Learning",
+ q:R`Phát biểu <b>sai</b> về K-means:`,
+ opts:[R`Cần chọn K trước`,R`Luôn hội tụ về cực tiểu toàn cục`,R`Nhạy với khởi tạo`,R`Giả định cụm có dạng cầu`], ans:1,
+ exp:R`K-means luôn hội tụ nhưng chỉ đến cực tiểu <b>địa phương</b> ⇒ chạy nhiều lần / dùng k-means++.`},
+
+{src:"extra", topic:"Machine Learning",
+ q:R`Q-learning cập nhật $Q(s,a)$ với $Q(s,a)=1$, $\alpha=0.1$, $\gamma=0.9$, $r=2$, $\max_{a'}Q(s',a')=5$. Giá trị mới là:`,
+ opts:[R`1.55`,R`1.65`,R`6.5`,R`1.0`], ans:0,
+ exp:R`$Q\leftarrow1+0.1\,[2+0.9\cdot5-1]=1+0.1\cdot5.5=1.55$. Q-learning là off-policy, model-free.`},
+
+{src:"extra", topic:"Deep Learning",
+ q:R`Ảnh $64\times64\times3$ qua lớp conv gồm 32 bộ lọc $3\times3$, stride 1, padding 1. Kích thước đầu ra và số tham số là:`,
+ opts:[R`$64\times64\times32$; 896`,R`$62\times62\times32$; 896`,R`$64\times64\times32$; 864`,R`$32\times32\times32$; 896`], ans:0,
+ exp:R`$W_{out}=\frac{64-3+2}{1}+1=64$; tham số $=(3\cdot3\cdot3+1)\cdot32=896$ (nhớ cộng bias).`},
+
+{src:"extra", topic:"Deep Learning",
+ q:R`Cổng nào trong LSTM quyết định loại bỏ thông tin khỏi cell state, và GRU có bao nhiêu cổng?`,
+ opts:[R`Input gate; 3`,R`Output gate; 2`,R`Forget gate; 2`,R`Reset gate; 3`], ans:2,
+ exp:R`LSTM có 3 cổng (forget, input, output) — forget gate quyết định quên. GRU có 2 cổng (update, reset).`},
+
+{src:"extra", topic:"Deep Learning",
+ q:R`Đạo hàm lớn nhất của hàm sigmoid bằng bao nhiêu, và điều đó gây ra vấn đề gì trong mạng sâu?`,
+ opts:[R`1; exploding gradient`,R`0.5; dying ReLU`,R`0.25; vanishing gradient`,R`0; không vấn đề gì`], ans:2,
+ exp:R`$\sigma'(z)=\sigma(1-\sigma)\le0.25$ (đạt tại $z=0$). Nhân nhiều thừa số ≤ 0.25 qua các lớp ⇒ gradient biến mất.`},
+
+{src:"extra", topic:"Deep Learning",
+ q:R`Trong Transformer, việc chia $QK^\top$ cho $\sqrt{d_k}$ nhằm:`,
+ opts:[R`Tăng tốc tính toán`,R`Tránh tích vô hướng quá lớn làm softmax bão hòa, gradient nhỏ`,R`Chuẩn hóa dữ liệu đầu vào`,R`Giảm số tham số`], ans:1,
+ exp:R`Phương sai của $q^\top k$ tăng theo $d_k$ ⇒ chia $\sqrt{d_k}$ giữ softmax không bị bão hòa.`},
+];
+
+/* ====================== LOGIC ỨNG DỤNG ====================== */
+const $ = s => document.querySelector(s);
+const LETTERS = "ABCDEFGH";
+const STORE = "cs_pretest_quiz_v1";
+let S = null; // trạng thái bài làm
+let timerId = null;
+
+const cntLeak = BANK.filter(b=>b.src==="leak").length;
+const cntExtra = BANK.filter(b=>b.src==="extra").length;
+$("#cntLeak").textContent = `${cntLeak} câu dựng lại từ ảnh chụp (câu 15–49, thiếu ảnh câu 34/35/43, câu 48 trùng 50, tách thêm biến thể 46b).`;
+$("#titleFull").textContent = `Đề thi thử đầy đủ – ${cntLeak + cntExtra} câu / 60 phút`;
+$("#cntExtra").textContent = `${cntExtra} câu bổ sung theo đề cương (Xác suất, Thống kê, Nhận dạng mẫu, ML, DL).`;
+
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function correctSet(q){return Array.isArray(q.ans)?q.ans:[q.ans]}
+
+function buildExam(mode, o){
+  let idx = BANK.map((_,i)=>i).filter(i => mode==="full" || BANK[i].src===mode);
+  if(o.shuffleQ) idx = shuffle(idx);
+  return {
+    mode, opts:o, startedAt:Date.now(), duration:60*60, submitted:false,
+    items: idx.map(i => ({ bi:i, order: o.shuffleA ? shuffle(BANK[i].opts.map((_,k)=>k)) : BANK[i].opts.map((_,k)=>k), pick:null, flag:false }))
+  };
+}
+
+function save(){ if(S) localStorage.setItem(STORE, JSON.stringify(S)); }
+function load(){ try{return JSON.parse(localStorage.getItem(STORE))}catch(e){return null} }
+
+function renderMath(el){
+  if(window.renderMathInElement){
+    renderMathInElement(el,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false});
+  } else {
+    setTimeout(()=>renderMath(el), 150);
+  }
+}
+
+function render(){
+  const box = $("#questions"); box.innerHTML = "";
+  S.items.forEach((it, n) => {
+    const q = BANK[it.bi];
+    const div = document.createElement("div");
+    div.className = "card q"; div.id = "q"+n;
+    const srcTag = q.src==="leak" ? `<span class="tag src">Đề gốc – câu ${q.no}</span>` : `<span class="tag src">Mở rộng</span>`;
+    div.innerHTML = `
+      <div class="q-head">
+        <span class="q-num">Câu ${n+1}</span>
+        <span>${srcTag} <span class="tag">${q.topic}</span>
+          <button class="flag ${it.flag?"on":""}" title="Đặt cờ">🚩</button></span>
+      </div>
+      <div class="q-text">${q.q}</div>
+      <div class="choices">${it.order.map((k,pos)=>`
+        <label class="choice" data-k="${k}">
+          <input type="radio" name="r${n}" value="${k}" ${it.pick===k?"checked":""}>
+          <span class="lbl">${LETTERS[pos]}.</span><span>${q.opts[k]}</span>
+        </label>`).join("")}
+      </div>
+      <div class="explain"><b>💡 Lời giải:</b> ${q.exp}</div>`;
+    div.querySelector(".flag").onclick = () => { it.flag=!it.flag; save(); paint(n); paintNav(); };
+    div.querySelectorAll(".choice input[type=radio]").forEach(inp => inp.onchange = () => {
+      if(isLocked(it)) return;
+      it.pick = +inp.value; current = n; save(); paint(n); paintNav(); updateProgress();
+    });
+    div.addEventListener("mouseenter", ()=> current = n);
+    box.appendChild(div);
+    paint(n);
+  });
+  renderMath(box);
+  paintNav(); updateProgress();
+}
+
+function isLocked(it){ return S.submitted || (S.opts.instant && it.pick!==null); }
+
+function paint(n){
+  const it = S.items[n], q = BANK[it.bi], div = $("#q"+n);
+  const ok = correctSet(q), reveal = S.submitted || (S.opts.instant && it.pick!==null);
+  div.classList.toggle("locked", isLocked(it));
+  div.querySelector(".flag").classList.toggle("on", it.flag);
+  div.querySelectorAll(".choice").forEach(c => {
+    const k = +c.dataset.k;
+    const inp = c.querySelector("input");
+    inp.checked = it.pick===k;
+    inp.disabled = isLocked(it) && it.pick!==k;
+    c.classList.remove("sel","correct","wrong");
+    if(reveal){ if(ok.includes(k)) c.classList.add("correct"); else if(it.pick===k) c.classList.add("wrong"); }
+    else if(it.pick===k) c.classList.add("sel");
+  });
+  div.querySelector(".explain").classList.toggle("show", reveal);
+}
+
+function paintNav(){
+  const nav = $("#nav"); nav.innerHTML = "";
+  S.items.forEach((it,n) => {
+    const b = document.createElement("button"); b.textContent = n+1;
+    const q = BANK[it.bi], reveal = S.submitted || (S.opts.instant && it.pick!==null);
+    if(reveal && it.pick!==null) b.className = correctSet(q).includes(it.pick) ? "ok" : "no";
+    else if(reveal && S.submitted) b.className = "no";
+    else if(it.pick!==null) b.className = "ans";
+    if(it.flag) b.classList.add("fl");
+    b.onclick = () => $("#q"+n).scrollIntoView({behavior:"smooth"});
+    nav.appendChild(b);
+  });
+}
+
+function updateProgress(){
+  const done = S.items.filter(i=>i.pick!==null).length;
+  $("#progress").textContent = `Đã làm ${done}/${S.items.length}`;
+}
+
+function tick(){
+  if(!S || S.submitted || !S.opts.timer) return;
+  const left = Math.max(0, S.duration - Math.floor((Date.now()-S.startedAt)/1000));
+  const t = $("#timer");
+  t.textContent = `${String(Math.floor(left/60)).padStart(2,"0")}:${String(left%60).padStart(2,"0")}`;
+  t.classList.toggle("low", left<=300);
+  if(left===0){ alert("⏰ Hết giờ! Bài làm được nộp tự động."); submit(true); }
+}
+
+function startTimer(){
+  clearInterval(timerId);
+  $("#timer").classList.toggle("hidden", !S.opts.timer);
+  if(S.opts.timer && !S.submitted){ tick(); timerId = setInterval(tick, 1000); }
+}
+
+function showExam(){
+  $("#startScreen").classList.add("hidden");
+  $("#sidebar").classList.remove("hidden");
+  $("#resultScreen").classList.add("hidden");
+  $("#reviewFilter").classList.add("hidden");
+  $("#btnSubmit").disabled = S.submitted;
+  render(); startTimer();
+  if(S.submitted) showResult();
+}
+
+function submit(force){
+  if(!force){
+    const blank = S.items.filter(i=>i.pick===null).length;
+    if(!confirm(blank ? `Còn ${blank} câu chưa làm. Bạn chắc chắn nộp bài?` : "Nộp bài?")) return;
+  }
+  S.submitted = true; S.finishedAt = Date.now(); save();
+  clearInterval(timerId);
+  $("#btnSubmit").disabled = true;
+  S.items.forEach((_,n)=>paint(n)); paintNav();
+  showResult();
+}
+
+function showResult(){
+  const total = S.items.length;
+  const right = S.items.filter(it => it.pick!==null && correctSet(BANK[it.bi]).includes(it.pick)).length;
+  const score10 = (right/total*10).toFixed(2);
+  const used = Math.round(((S.finishedAt||Date.now())-S.startedAt)/1000);
+  const byTopic = {};
+  S.items.forEach(it => { const q=BANK[it.bi]; const t=q.topic.split(" / ")[0];
+    byTopic[t] = byTopic[t] || {r:0,n:0}; byTopic[t].n++;
+    if(it.pick!==null && correctSet(q).includes(it.pick)) byTopic[t].r++; });
+  const msg = score10>=8 ? "🎉 Xuất sắc! Bạn đã sẵn sàng." : score10>=6.5 ? "👍 Khá tốt, ôn lại các câu sai nhé." : score10>=5 ? "🙂 Đạt, cần củng cố thêm." : "📚 Cần ôn lại giáo trình kỹ hơn.";
+  const r = $("#resultScreen");
+  r.innerHTML = `
+    <h2 style="margin:0">Kết quả bài làm</h2>
+    <div class="score">${score10} / 10</div>
+    <div>Đúng <b>${right}/${total}</b> câu · Thời gian làm: <b>${Math.floor(used/60)} phút ${used%60} giây</b></div>
+    <p>${msg}</p>
+    <div class="bars">${Object.entries(byTopic).map(([t,v])=>`
+      <div class="bar">${t}: <b>${v.r}/${v.n}</b><div class="track"><div class="fill" style="width:${v.r/v.n*100}%"></div></div></div>`).join("")}
+    </div>
+    <p style="color:var(--muted);font-size:14px">Kéo xuống để xem lại từng câu cùng lời giải chi tiết. Dùng bộ lọc để chỉ xem câu sai.</p>`;
+  r.classList.remove("hidden");
+  $("#reviewFilter").classList.remove("hidden");
+  r.scrollIntoView({behavior:"smooth"});
+}
+
+/* Bộ lọc xem lại */
+$("#reviewFilter").addEventListener("click", e => {
+  const f = e.target.dataset.f; if(!f) return;
+  document.querySelectorAll("#reviewFilter button").forEach(b=>b.classList.toggle("on", b===e.target));
+  S.items.forEach((it,n) => {
+    const wrong = it.pick===null || !correctSet(BANK[it.bi]).includes(it.pick);
+    $("#q"+n).classList.toggle("hidden", (f==="wrong" && !wrong) || (f==="flag" && !it.flag));
+  });
+});
+
+/* Phím tắt */
+let current = 0;
+document.addEventListener("keydown", e => {
+  if(!S || $("#sidebar").classList.contains("hidden")) return;
+  const it = S.items[current]; if(!it) return;
+  const key = e.key.toUpperCase();
+  let pos = "1234".indexOf(key); if(pos<0) pos = "ABCD".indexOf(key);
+  if(pos>=0 && pos<it.order.length && !isLocked(it)){ it.pick = it.order[pos]; save(); paint(current); paintNav(); updateProgress(); }
+  if(key==="F"){ it.flag=!it.flag; save(); paint(current); paintNav(); }
+});
+
+/* Nút điều khiển */
+$("#btnStart").onclick = () => {
+  const mode = document.querySelector("input[name=mode]:checked").value;
+  S = buildExam(mode, { timer:$("#optTimer").checked, instant:$("#optInstant").checked, shuffleQ:$("#optShuffleQ").checked, shuffleA:$("#optShuffleA").checked });
+  save(); showExam(); window.scrollTo(0,0);
+};
+$("#btnSubmit").onclick = () => submit(false);
+$("#btnRestart").onclick = () => {
+  if(!confirm("Xóa bài làm hiện tại và quay về màn hình chọn đề?")) return;
+  localStorage.removeItem(STORE); S=null; clearInterval(timerId);
+  $("#questions").innerHTML=""; $("#sidebar").classList.add("hidden"); $("#resultScreen").classList.add("hidden");
+  $("#reviewFilter").classList.add("hidden"); $("#timer").classList.add("hidden"); $("#progress").textContent="";
+  $("#startScreen").classList.remove("hidden"); window.scrollTo(0,0);
+};
+$("#btnResume").onclick = () => { S = load(); showExam(); };
+
+window.addEventListener("load", () => {
+  const old = load();
+  if(old && old.items && old.items.every(it=>BANK[it.bi])) $("#btnResume").classList.remove("hidden");
+});
+</script>
+</body>
+</html>

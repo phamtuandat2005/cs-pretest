@@ -25,6 +25,17 @@ Tài liệu ôn tập chi tiết theo dạng giáo trình, bám sát đầy đ�
 
 **Tổng cộng:** 5 chương chi tiết · 50+ hình minh họa trực quan · 80 câu hỏi trắc nghiệm ôn tập có đáp án & lời giải.
 
+### 🖥️ Bài thi thử trắc nghiệm trực tuyến (chọn đáp án trực tiếp)
+
+- **Làm trực tiếp trên web (không cần tải về):** https://phamtuandat2005.github.io/cs-pretest/quiz/ (trang chủ: https://phamtuandat2005.github.io/cs-pretest/) *(cần bật GitHub Pages)*
+- **Hoặc mở offline từ repo:** [`quiz/index.html`](quiz/index.html)
+
+Hỗ trợ chọn đáp án trực tiếp, đồng hồ đếm ngược 60 phút, đặt cờ, trộn câu/đáp án, tự chấm điểm & xem lời giải chi tiết theo từng chủ đề:
+
+- **Đề gốc (33 câu):** Dựng lại từ ảnh chụp đề thi đợt trước (các câu 15–49, đã giải lại & kiểm tra kỹ đáp án, kèm cảnh báo câu bẫy).
+- **Câu mở rộng (18 câu):** Bổ sung theo đúng đề cương cả 5 chương.
+- **Đề đầy đủ (51 câu / 60 phút):** Kết hợp cả hai phần để luyện tốc độ như phòng thi thật.
+
 ---
 
 ## 🗺️ Sơ đồ liên kết kiến thức
@@ -91,7 +102,9 @@ t:\on-pretest\
 ├── 03_Nhan_Dang_Mau.md       # Chương 3: Nhận dạng mẫu
 ├── 04_Machine_Learning.md    # Chương 4: Machine Learning
 ├── 05_Deep_Learning.md       # Chương 5: Deep Learning
-└── images/                   # Toàn bộ hình ảnh minh họa (.png)
+├── images/                   # Toàn bộ hình ảnh minh họa (.png)
+└── quiz/
+    └── index.html            # Web thi thử trắc nghiệm tương tác (chọn đáp án trực tiếp)
 ```
 
 ---
