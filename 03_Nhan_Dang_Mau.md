@@ -201,7 +201,7 @@ $$\boxed{\hat{\boldsymbol\theta}_{MAP}=\arg\max_{\boldsymbol\theta}\ p(\boldsymb
 | Prior trên trọng số $\mathbf w$ | $-\ln p(\mathbf w)$ | Tương đương |
 |---|---|---|
 | Gauss $\mathcal N(0,\tau^2I)$ | $\frac{1}{2\tau^2}\lVert\mathbf w\rVert_2^2$ | **L2 / Ridge / weight decay** |
-| Laplace$(0,b)$ | $\frac1b\lVert\mathbf w\rVert_1$ | **L1 / Lasso** (nghiệm thưa) |
+| Laplace $(0,b)$ | $\frac1b\lVert\mathbf w\rVert_1$ | **L1 / Lasso** (nghiệm thưa) |
 
 ⇒ $\hat{\mathbf w}_{MAP}=\arg\min\ [\text{NLL}(\mathbf w)+\lambda\,\Omega(\mathbf w)]$.
 
@@ -211,15 +211,15 @@ Prior **liên hợp** với likelihood nếu posterior cùng họ với prior �
 
 | Likelihood | Prior liên hợp | Posterior |
 |---|---|---|
-| Bernoulli / Nhị thức$(\theta)$ | Beta$(\alpha,\beta)$ | Beta$(\alpha+k,\ \beta+n-k)$ |
-| Categorical / Đa thức | Dirichlet$(\boldsymbol\alpha)$ | Dirichlet$(\boldsymbol\alpha+\mathbf n)$ |
-| Gauss (biết $\sigma^2$), tham số $\mu$ | Gauss$(\mu_0,\sigma_0^2)$ | Gauss$(\mu_n,\sigma_n^2)$ |
-| Poisson$(\lambda)$ | Gamma$(\alpha,\beta)$ | Gamma$(\alpha+\sum x_i,\ \beta+n)$ |
+| Bernoulli / Nhị thức $(\theta)$ | $\text{Beta}(\alpha,\beta)$ | $\text{Beta}(\alpha+k,\ \beta+n-k)$ |
+| Categorical / Đa thức | $\text{Dirichlet}(\boldsymbol\alpha)$ | $\text{Dirichlet}(\boldsymbol\alpha+\mathbf n)$ |
+| Gauss (biết $\sigma^2$), tham số $\mu$ | $\text{Gauss}(\mu_0,\sigma_0^2)$ | $\text{Gauss}(\mu_n,\sigma_n^2)$ |
+| Poisson $(\lambda)$ | $\text{Gamma}(\alpha,\beta)$ | $\text{Gamma}(\alpha+\sum x_i,\ \beta+n)$ |
 | Gauss (biết $\mu$), tham số độ chính xác $1/\sigma^2$ | Gamma | Gamma |
 
 ### 3.3.4. Ví dụ Beta – Bernoulli
 
-Prior Beta$(\alpha,\beta)$, quan sát $k$ ngửa/$n$ lần:
+Prior $\text{Beta}(\alpha,\beta)$, quan sát $k$ ngửa/$n$ lần:
 
 $$\hat\theta_{MLE}=\frac kn,\qquad \hat\theta_{MAP}=\frac{k+\alpha-1}{n+\alpha+\beta-2},\qquad \hat\theta_{Bayes}=E[\theta\mid\mathcal D]=\frac{k+\alpha}{n+\alpha+\beta}$$
 

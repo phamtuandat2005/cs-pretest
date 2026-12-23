@@ -191,10 +191,10 @@ $$\mathrm{Var}(X)=\sigma^2=E\big[(X-\mu)^2\big]=E[X^2]-(E[X])^2,\qquad \sigma=\s
 
 | Phân phối | Mô tả | PMF $P(X=k)$ | $E[X]$ | $\mathrm{Var}(X)$ |
 |---|---|---|---|---|
-| **Bernoulli**$(p)$ | 1 phép thử, thành công =1 | $p^k(1-p)^{1-k},\ k\in\{0,1\}$ | $p$ | $p(1-p)$ |
+| **Bernoulli** $(p)$ | 1 phép thử, thành công =1 | $p^k(1-p)^{1-k},\ k\in\{0,1\}$ | $p$ | $p(1-p)$ |
 | **Nhị thức** $B(n,p)$ | Số lần thành công trong $n$ phép thử Bernoulli độc lập | $\binom{n}{k}p^k(1-p)^{n-k}$ | $np$ | $np(1-p)$ |
 | **Hình học** $Geo(p)$ | Số lần thử **đến khi** thành công đầu tiên ($k\ge1$) | $(1-p)^{k-1}p$ | $1/p$ | $(1-p)/p^2$ |
-| **Poisson**$(\lambda)$ | Số sự kiện trong một khoảng (thời gian/không gian) | $\dfrac{e^{-\lambda}\lambda^k}{k!}$ | $\lambda$ | $\lambda$ |
+| **Poisson** $(\lambda)$ | Số sự kiện trong một khoảng (thời gian/không gian) | $\dfrac{e^{-\lambda}\lambda^k}{k!}$ | $\lambda$ | $\lambda$ |
 | **Đều rời rạc** $\{a..b\}$ | Mỗi giá trị đồng khả năng | $\dfrac{1}{b-a+1}$ | $\dfrac{a+b}{2}$ | $\dfrac{(b-a+1)^2-1}{12}$ |
 | **Siêu bội** $H(N,K,n)$ | Rút $n$ **không hoàn lại** từ $N$ phần tử có $K$ "tốt" | $\dfrac{\binom{K}{k}\binom{N-K}{n-k}}{\binom{N}{n}}$ | $n\frac{K}{N}$ | $n\frac{K}{N}\frac{N-K}{N}\frac{N-n}{N-1}$ |
 | **Nhị thức âm** $NB(r,p)$ | Số lần thử đến khi đạt $r$ thành công | $\binom{k-1}{r-1}p^r(1-p)^{k-r}$ | $r/p$ | $r(1-p)/p^2$ |
@@ -204,7 +204,7 @@ $$\mathrm{Var}(X)=\sigma^2=E\big[(X-\mu)^2\big]=E[X^2]-(E[X])^2,\qquad \sigma=\s
 - **Tính không nhớ (memoryless)** của phân phối hình học: $P(X>m+n\mid X>m)=P(X>n)$. (Là phân phối rời rạc **duy nhất** có tính chất này.)
 - **Xấp xỉ Poisson cho nhị thức:** khi $n$ lớn, $p$ nhỏ ($np$ vừa phải), $B(n,p)\approx \text{Poisson}(\lambda=np)$.
 - Tổng các Poisson độc lập: $\text{Poisson}(\lambda_1)+\text{Poisson}(\lambda_2)=\text{Poisson}(\lambda_1+\lambda_2)$.
-- Tổng $n$ Bernoulli$(p)$ độc lập = $B(n,p)$.
+- Tổng $n$ Bernoulli $(p)$ độc lập = $B(n,p)$.
 
 > **Ví dụ nhị thức.** Một bài thi 10 câu trắc nghiệm, mỗi câu 4 đáp án, đoán ngẫu nhiên. Xác suất đúng đúng 3 câu:
 > $\binom{10}{3}(0.25)^3(0.75)^7\approx 120\times0.015625\times0.1335\approx 0.250$. $E[X]=2.5$.
@@ -242,9 +242,9 @@ $$E[X]=\int x f(x)\,dx,\quad E[g(X)]=\int g(x)f(x)\,dx,\quad \mathrm{Var}(X)=E[X
 | **Đều** $U(a,b)$ | $\dfrac{1}{b-a}$, $a\le x\le b$ | $\dfrac{a+b}{2}$ | $\dfrac{(b-a)^2}{12}$ | Khởi tạo ngẫu nhiên, không có thông tin |
 | **Mũ** $Exp(\lambda)$ | $\lambda e^{-\lambda x}$, $x\ge0$ | $\dfrac{1}{\lambda}$ | $\dfrac{1}{\lambda^2}$ | Thời gian chờ giữa các sự kiện Poisson |
 | **Chuẩn** $\mathcal N(\mu,\sigma^2)$ | $\dfrac{1}{\sigma\sqrt{2\pi}}e^{-\frac{(x-\mu)^2}{2\sigma^2}}$ | $\mu$ | $\sigma^2$ | Sai số đo, CLT |
-| **Gamma**$(\alpha,\beta)$ | $\dfrac{\beta^\alpha}{\Gamma(\alpha)}x^{\alpha-1}e^{-\beta x}$ | $\dfrac{\alpha}{\beta}$ | $\dfrac{\alpha}{\beta^2}$ | Tổng các biến mũ; prior |
-| **Beta**$(\alpha,\beta)$ | $\dfrac{x^{\alpha-1}(1-x)^{\beta-1}}{B(\alpha,\beta)}$, $0\le x\le 1$ | $\dfrac{\alpha}{\alpha+\beta}$ | $\dfrac{\alpha\beta}{(\alpha+\beta)^2(\alpha+\beta+1)}$ | Prior cho xác suất $p$ |
-| **Laplace**$(\mu,b)$ | $\frac{1}{2b}e^{-\lvert x-\mu\rvert/b}$ | $\mu$ | $2b^2$ | Liên quan L1 |
+| **Gamma** $(\alpha,\beta)$ | $\dfrac{\beta^\alpha}{\Gamma(\alpha)}x^{\alpha-1}e^{-\beta x}$ | $\dfrac{\alpha}{\beta}$ | $\dfrac{\alpha}{\beta^2}$ | Tổng các biến mũ; prior |
+| **Beta** $(\alpha,\beta)$ | $\dfrac{x^{\alpha-1}(1-x)^{\beta-1}}{B(\alpha,\beta)}$, $0\le x\le 1$ | $\dfrac{\alpha}{\alpha+\beta}$ | $\dfrac{\alpha\beta}{(\alpha+\beta)^2(\alpha+\beta+1)}$ | Prior cho xác suất $p$ |
+| **Laplace** $(\mu,b)$ | $\frac{1}{2b}e^{-\lvert x-\mu\rvert/b}$ | $\mu$ | $2b^2$ | Liên quan L1 |
 
 - **Mũ** có CDF $F(x)=1-e^{-\lambda x}$, $P(X>x)=e^{-\lambda x}$, và **không nhớ**: $P(X>s+t\mid X>s)=P(X>t)$ — là phân phối liên tục **duy nhất** có tính chất này.
 - Các phân phối $\chi^2$, Student $t$, Fisher $F$ được trình bày ở [Chương 2](02_Thong_Ke.md).

@@ -92,9 +92,9 @@ Giải $\dfrac{\partial \ln L}{\partial\theta}=0$. Kết quả quen thuộc:
 
 | Mô hình | MLE |
 |---|---|
-| Bernoulli$(p)$ | $\hat p=\bar x$ |
-| Poisson$(\lambda)$ | $\hat\lambda=\bar x$ |
-| Exponential$(\lambda)$ | $\hat\lambda=1/\bar x$ |
+| Bernoulli $(p)$ | $\hat p=\bar x$ |
+| Poisson $(\lambda)$ | $\hat\lambda=\bar x$ |
+| Exponential $(\lambda)$ | $\hat\lambda=1/\bar x$ |
 | $\mathcal N(\mu,\sigma^2)$ | $\hat\mu=\bar x$, $\hat\sigma^2=\frac1n\sum(x_i-\bar x)^2$ |
 | $U(0,\theta)$ | $\hat\theta=\max_i x_i$ (không dùng đạo hàm được!) |
 
