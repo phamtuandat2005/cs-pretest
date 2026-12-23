@@ -3,7 +3,7 @@
 > **Phạm vi đề thi:** (1) Neural Networks · (2) Convolutional Neural Networks · (3) Sequence Models.
 > **Bổ sung thực hành:** Normalization & Loss hiện đại · Transfer Learning 2 giai đoạn · Tokenization, KV Cache, LoRA · Kinh nghiệm train, debug lỗi NaN/không hội tụ & tối ưu GPU VRAM.
 >
-> ⬅️ [Chương 4 – Machine Learning](04_Machine_Learning.md) · 🏠 [Mục lục](README.md)
+> ⬅️ [Chương 4 – Machine Learning](04_Machine_Learning.md) · 🏠 [Mục lục](../README.md)
 
 ---
 
@@ -24,14 +24,14 @@
 
 $$z=\mathbf w^\top\mathbf x+b=\sum_{i}w_ix_i+b,\qquad a=f(z)$$
 
-![Nơ-ron nhân tạo](images/dl_neuron.png)
+![Nơ-ron nhân tạo](../images/dl_neuron.png)
 
 - $\mathbf w$: trọng số, $b$: độ lệch (bias), $f$: **hàm kích hoạt**.
 - Perceptron (Rosenblatt, 1958) dùng hàm bậc thang ⇒ bộ phân lớp tuyến tính; **không giải được XOR** (Minsky & Papert, 1969) ⇒ cần nhiều lớp (MLP) để tạo biên phi tuyến.
 
 ### 5.1.2. Mạng nhiều lớp (MLP / Feedforward Neural Network)
 
-![MLP](images/dl_mlp.png)
+![MLP](../images/dl_mlp.png)
 
 Lan truyền xuôi (forward propagation) với lớp $l=1..L$:
 $$\mathbf z^{[l]}=W^{[l]}\mathbf a^{[l-1]}+\mathbf b^{[l]},\qquad\mathbf a^{[l]}=f^{[l]}(\mathbf z^{[l]}),\qquad\mathbf a^{[0]}=\mathbf x$$
@@ -44,7 +44,7 @@ $$\mathbf z^{[l]}=W^{[l]}\mathbf a^{[l-1]}+\mathbf b^{[l]},\qquad\mathbf a^{[l]}
 
 ### 5.1.3. Hàm kích hoạt (Activation functions) ⭐
 
-![Hàm kích hoạt](images/dl_activations.png)
+![Hàm kích hoạt](../images/dl_activations.png)
 
 | Hàm | Công thức | Miền giá trị | Đạo hàm | Ưu / nhược & Thực hành |
 |---|---|---|---|---|
@@ -147,14 +147,14 @@ Với tensor đầu vào $(N, C, H, W)$ ($N$: batch, $C$: kênh/đặc trưng, $
 - **Data Augmentation:** tăng đa dạng dữ liệu hiệu quả nhất để chống overfit.
 - **Gradient Clipping:** cắt chuẩn $\|\mathbf g\|_2 \le \tau$ (thường $\tau=1.0$) — **bắt buộc** với RNN và rất nên dùng cho Transformer.
 
-![Dropout](images/dl_dropout.png)
+![Dropout](../images/dl_dropout.png)
 
 ### 5.1.8. Vanishing / Exploding gradient
 
 - Gradient ở lớp đầu là **tích** của nhiều đạo hàm qua các lớp. Nếu các thừa số $<1$ (ví dụ sigmoid có đạo hàm $\le 0.25$) ⇒ gradient **biến mất** (lớp đầu không học được); nếu $>1$ ⇒ **bùng nổ** (loss ra `NaN`).
 - **Bộ giải pháp đầy đủ:** ReLU/GELU, khởi tạo Xavier/He, BatchNorm/LayerNorm, **kết nối tắt (residual connections)**, gradient clipping, LSTM/GRU (cho RNN).
 
-![Vanishing gradient](images/dl_vanishing.png)
+![Vanishing gradient](../images/dl_vanishing.png)
 
 ---
 
@@ -172,7 +172,7 @@ Với ảnh 224×224×3, một lớp FC 1000 nơ-ron cần ~150 triệu trọng 
 $$S(i,j)=(I*K)(i,j)=\sum_m\sum_nI(i+m,j+n)\,K(m,n)$$
 (Trong deep learning thực chất là **cross-correlation** – không lật kernel.)
 
-![Phép tích chập](images/dl_convolution.png)
+![Phép tích chập](../images/dl_convolution.png)
 
 **Các siêu tham số:** kích thước kernel $F$ (3×3, 5×5…), **stride** $S$ (bước trượt), **padding** $P$ (đệm 0 viền ảnh), số bộ lọc $K$.
 
@@ -200,7 +200,7 @@ Hai lớp conv 3×3 ($S=1$) có $RF = 5\times5$, ba lớp có $RF = 7\times7$ �
 
 ### 5.2.3. Pooling
 
-![Pooling](images/dl_pooling.png)
+![Pooling](../images/dl_pooling.png)
 
 - **Max pooling** (giữ đặc trưng nổi bật nhất) / **Average pooling**; thường 2×2, stride 2 ⇒ giảm một nửa chiều rộng và cao.
 - **Không có tham số học**; áp dụng độc lập trên từng kênh (độ sâu giữ nguyên).
@@ -211,7 +211,7 @@ Hai lớp conv 3×3 ($S=1$) có $RF = 5\times5$, ba lớp có $RF = 7\times7$ �
 
 $$\text{INPUT}\to[\text{CONV}\to\text{BN}\to\text{ReLU}]\times N\to\text{POOL}\ \ (\text{lặp }M\text{ lần})\to\text{GAP / FLATTEN}\to\text{FC}\to\text{Softmax}$$
 
-![Kiến trúc CNN](images/dl_cnn_arch.png)
+![Kiến trúc CNN](../images/dl_cnn_arch.png)
 
 - Các lớp đầu học đặc trưng cấp thấp (cạnh, góc, kết cấu), lớp giữa học bộ phận, lớp cuối học đối tượng hoàn chỉnh (**học biểu diễn phân cấp**).
 - Càng sâu: chiều rộng/cao **giảm**, số kênh **tăng**.
@@ -229,7 +229,7 @@ $$\text{INPUT}\to[\text{CONV}\to\text{BN}\to\text{ReLU}]\times N\to\text{POOL}\ 
 | **MobileNet / EfficientNet / ConvNeXt** | 2017–2022 | Depthwise separable conv; compound scaling; hiện đại hóa CNN theo triết lý Transformer (ConvNeXt) |
 | **Vision Transformer (ViT)** | 2020 | Cắt ảnh thành các patch (16×16) coi như token rồi đưa vào Transformer Encoder; cần nhiều dữ liệu pretrain |
 
-![Residual block](images/dl_residual.png)
+![Residual block](../images/dl_residual.png)
 
 **Vì sao Residual Block hiệu quả:** Mạng chỉ cần học phần dư $F(\mathbf x)=H(\mathbf x)-\mathbf x$. Nếu một lớp thừa không cần biến đổi gì, đẩy $F(\mathbf x)\to 0$ dễ hơn nhiều so với ép nhiều lớp phi tuyến học ánh xạ đồng nhất $H(\mathbf x)=\mathbf x$. Khi backprop: $\frac{\partial\mathbf y}{\partial\mathbf x}=\frac{\partial F}{\partial\mathbf x}+I$ — số hạng $+I$ giúp gradient chảy thẳng về lớp đầu mà không bị tiêu biến.
 
@@ -262,7 +262,7 @@ $$\text{INPUT}\to[\text{CONV}\to\text{BN}\to\text{ReLU}]\times N\to\text{POOL}\ 
 
 Dữ liệu có thứ tự, độ dài thay đổi: văn bản, giọng nói, chuỗi thời gian, DNA, video.
 
-![Các dạng RNN](images/dl_rnn_types.png)
+![Các dạng RNN](../images/dl_rnn_types.png)
 
 | Dạng | Ví dụ |
 |---|---|
@@ -288,7 +288,7 @@ Dữ liệu có thứ tự, độ dài thay đổi: văn bản, giọng nói, ch
 
 $$\mathbf h_t=\tanh\big(W_{hh}\mathbf h_{t-1}+W_{xh}\mathbf x_t+\mathbf b_h\big),\qquad\hat{\mathbf y}_t=\text{softmax}\big(W_{hy}\mathbf h_t+\mathbf b_y\big)$$
 
-![RNN unrolled](images/dl_rnn_unrolled.png)
+![RNN unrolled](../images/dl_rnn_unrolled.png)
 
 - $\mathbf h_t$ là **trạng thái ẩn** – "bộ nhớ" tóm tắt quá khứ.
 - **Cùng bộ tham số** $W_{hh},W_{xh},W_{hy}$ dùng ở mọi bước thời gian ⇒ xử lý chuỗi độ dài bất kỳ, số tham số không phụ thuộc độ dài.
@@ -367,7 +367,7 @@ $$e_{t,i}=\text{score}(\mathbf s_{t-1},\mathbf h_i),\qquad\alpha_{t,i}=\frac{\ex
 - Score: dot-product, general ($\mathbf s^\top W\mathbf h$ – Luong), additive/MLP (Bahdanau).
 - Bỏ hoàn toàn nút thắt cổ chai của Seq2Seq, xử lý câu dài tốt, trực quan hóa được sự căn chỉnh từ.
 
-![Attention](images/dl_attention.png)
+![Attention](../images/dl_attention.png)
 
 ### 5.3.7. Transformer ("Attention is All You Need", 2017) ⭐
 
@@ -569,4 +569,4 @@ A. Xóa bớt một nửa số tầng của mô hình B. Đóng băng trọng s�
 </details>
 
 ---
-⬅️ [Chương 4 – Machine Learning](04_Machine_Learning.md) · 🏠 [Mục lục](README.md)
+⬅️ [Chương 4 – Machine Learning](04_Machine_Learning.md) · 🏠 [Mục lục](../README.md)

@@ -2,7 +2,7 @@
 
 > **Phạm vi đề thi:** (1) Xác suất có điều kiện và độc lập · (2) Biến ngẫu nhiên rời rạc · (3) Biến ngẫu nhiên liên tục · (4) Xác suất hợp (joint probability) của hai biến ngẫu nhiên.
 >
-> ⬅️ [Về mục lục](README.md) · ➡️ [Chương 2 – Thống kê](02_Thong_Ke.md)
+> ⬅️ [Về mục lục](../README.md) · ➡️ [Chương 2 – Thống kê](02_Thong_Ke.md)
 
 ---
 
@@ -70,7 +70,7 @@ Nếu các kết quả đồng khả năng: $P(A)=\dfrac{|A|}{|\Omega|}$.
 
 $$P(A\mid B)=\frac{P(A\cap B)}{P(B)}$$
 
-![Venn - xác suất có điều kiện](images/p_venn.png)
+![Venn - xác suất có điều kiện](../images/p_venn.png)
 
 **Trực giác:** biết $B$ đã xảy ra ⇒ "không gian mẫu mới" chỉ còn là $B$; trong đó phần thuộc $A$ là $A\cap B$.
 
@@ -187,7 +187,7 @@ $$\mathrm{Var}(X)=\sigma^2=E\big[(X-\mu)^2\big]=E[X^2]-(E[X])^2,\qquad \sigma=\s
 
 ### 1.2.4. Các phân phối rời rạc quan trọng
 
-![Các phân phối rời rạc](images/p_discrete_pmfs.png)
+![Các phân phối rời rạc](../images/p_discrete_pmfs.png)
 
 | Phân phối | Mô tả | PMF $P(X=k)$ | $E[X]$ | $\mathrm{Var}(X)$ |
 |---|---|---|---|---|
@@ -221,7 +221,7 @@ $X$ **liên tục** nếu tồn tại hàm mật độ $f_X(x)\ge0$ sao cho:
 
 $$P(a\le X\le b)=\int_a^b f_X(x)\,dx,\qquad \int_{-\infty}^{\infty}f_X(x)\,dx=1$$
 
-![Diện tích dưới PDF](images/p_pdf_area.png)
+![Diện tích dưới PDF](../images/p_pdf_area.png)
 
 - $F_X(x)=P(X\le x)=\int_{-\infty}^{x}f_X(t)\,dt$ và $f_X(x)=F_X'(x)$.
 - ⚠️ $P(X=a)=0$ với mọi $a$ ⇒ $P(a\le X\le b)=P(a<X<b)=P(a\le X<b)$.
@@ -235,7 +235,7 @@ $$E[X]=\int x f(x)\,dx,\quad E[g(X)]=\int g(x)f(x)\,dx,\quad \mathrm{Var}(X)=E[X
 
 ### 1.3.2. Các phân phối liên tục quan trọng
 
-![Các phân phối liên tục](images/p_continuous_pdfs.png)
+![Các phân phối liên tục](../images/p_continuous_pdfs.png)
 
 | Phân phối | PDF $f(x)$ | $E[X]$ | $\mathrm{Var}(X)$ | Ứng dụng |
 |---|---|---|---|---|
@@ -256,7 +256,7 @@ $$E[X]=\int x f(x)\,dx,\quad E[g(X)]=\int g(x)f(x)\,dx,\quad \mathrm{Var}(X)=E[X
 - Biến đổi tuyến tính: $aX+b\sim\mathcal N(a\mu+b,\ a^2\sigma^2)$.
 - Tổng các chuẩn độc lập: $X+Y\sim\mathcal N(\mu_X+\mu_Y,\ \sigma_X^2+\sigma_Y^2)$.
 
-![Quy tắc 68-95-99.7](images/p_normal_rule.png)
+![Quy tắc 68-95-99.7](../images/p_normal_rule.png)
 
 | Giá trị quan trọng | |
 |---|---|
@@ -292,7 +292,7 @@ $$p_X(x)=\sum_y p_{X,Y}(x,y),\qquad p_Y(y)=\sum_x p_{X,Y}(x,y)$$
 **Phân phối có điều kiện:**
 $$p_{X\mid Y}(x\mid y)=\frac{p_{X,Y}(x,y)}{p_Y(y)}$$
 
-![Bảng xác suất hợp](images/p_joint_table.png)
+![Bảng xác suất hợp](../images/p_joint_table.png)
 
 > **Ví dụ từ bảng trên:**
 > - $P(X=1)=0.2+0.4=0.6$; $P(Y=1)=0.3+0.4=0.7$.
@@ -308,7 +308,7 @@ $$p_{X\mid Y}(x\mid y)=\frac{p_{X,Y}(x,y)}{p_Y(y)}$$
 - **Biên:** $f_X(x)=\int f_{X,Y}(x,y)\,dy$, $f_Y(y)=\int f_{X,Y}(x,y)\,dx$.
 - **Có điều kiện:** $f_{X\mid Y}(x\mid y)=\dfrac{f_{X,Y}(x,y)}{f_Y(y)}$.
 
-![Phân phối Gauss hai chiều và các biên](images/p_joint_gaussian.png)
+![Phân phối Gauss hai chiều và các biên](../images/p_joint_gaussian.png)
 
 > **Ví dụ.** $f(x,y)=x+y$ trên $[0,1]^2$. Kiểm tra: $\iint (x+y)=\tfrac12+\tfrac12=1$ ✓.
 > $f_X(x)=\int_0^1(x+y)dy=x+\tfrac12$. $P(X\le\tfrac12,Y\le\tfrac12)=\int_0^{1/2}\int_0^{1/2}(x+y)dydx=\tfrac18$.
@@ -336,7 +336,7 @@ $$\mathrm{Cov}(X,Y)=E\big[(X-\mu_X)(Y-\mu_Y)\big]=E[XY]-E[X]E[Y]$$
 
 $$\rho_{XY}=\mathrm{Corr}(X,Y)=\frac{\mathrm{Cov}(X,Y)}{\sigma_X\sigma_Y}\in[-1,1]$$
 
-![Hệ số tương quan](images/p_correlation.png)
+![Hệ số tương quan](../images/p_correlation.png)
 
 **Tính chất:**
 - $\mathrm{Cov}(X,X)=\mathrm{Var}(X)$; $\mathrm{Cov}(X,Y)=\mathrm{Cov}(Y,X)$.
@@ -439,4 +439,4 @@ A. 0.2 B. 1/3 C. 0.3 D. 2/3
 </details>
 
 ---
-⬅️ [Về mục lục](README.md) · ➡️ [Chương 2 – Thống kê](02_Thong_Ke.md)
+⬅️ [Về mục lục](../README.md) · ➡️ [Chương 2 – Thống kê](02_Thong_Ke.md)

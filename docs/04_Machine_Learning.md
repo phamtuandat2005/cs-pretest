@@ -3,7 +3,7 @@
 > **Phạm vi đề thi:** (1) Supervised Learning · (2) Unsupervised Learning · (3) Reinforcement Learning.
 > **Bổ sung thực hành:** Tiền xử lý & chống Data Leakage · Kỹ nghệ đặc trưng · Kinh nghiệm train, debug, chọn mô hình & tinh chỉnh siêu tham số.
 >
-> ⬅️ [Chương 3 – Nhận dạng mẫu](03_Nhan_Dang_Mau.md) · 🏠 [Mục lục](README.md) · ➡️ [Chương 5 – Deep Learning](05_Deep_Learning.md)
+> ⬅️ [Chương 3 – Nhận dạng mẫu](03_Nhan_Dang_Mau.md) · 🏠 [Mục lục](../README.md) · ➡️ [Chương 5 – Deep Learning](05_Deep_Learning.md)
 
 ---
 
@@ -25,7 +25,7 @@
 
 > Ví dụ lọc thư rác: T = phân loại thư spam/không spam; E = tập thư đã gán nhãn; P = tỉ lệ phân loại đúng (hoặc F1-score).
 
-![Các loại học máy](images/ml_types.png)
+![Các loại học máy](../images/ml_types.png)
 
 | | Supervised | Unsupervised | Reinforcement |
 |---|---|---|---|
@@ -109,7 +109,7 @@ flowchart LR
 
 ### 4.1.5. Tổng quát hóa, Overfitting và Underfitting ⭐
 
-![Underfitting vs Overfitting](images/ml_fitting.png)
+![Underfitting vs Overfitting](../images/ml_fitting.png)
 
 | | Underfitting | Overfitting |
 |---|---|---|
@@ -118,14 +118,14 @@ flowchart LR
 | Bias / Variance | **High bias** | **High variance** |
 | Khắc phục | Mô hình phức tạp hơn, thêm đặc trưng (feature engineering), giảm $\lambda$, train lâu hơn | Thêm dữ liệu, data augmentation, chính quy hóa (L1/L2, dropout), giảm đặc trưng, early stopping, cross-validation, ensemble (bagging), pruning |
 
-![Lỗi train vs test](images/ml_train_test_error.png)
+![Lỗi train vs test](../images/ml_train_test_error.png)
 
 ### 4.1.6. Phân rã Bias – Variance
 
 Với $y=f(\mathbf x)+\varepsilon$, $\mathrm{Var}(\varepsilon)=\sigma^2$:
 $$E\big[(y-\hat f(\mathbf x))^2\big]=\underbrace{\big(E[\hat f(\mathbf x)]-f(\mathbf x)\big)^2}_{\text{Bias}^2}+\underbrace{\mathrm{Var}\big(\hat f(\mathbf x)\big)}_{\text{Variance}}+\underbrace{\sigma^2}_{\text{nhiễu không giảm được}}$$
 
-![Đánh đổi bias-variance](images/ml_bias_variance.png)
+![Đánh đổi bias-variance](../images/ml_bias_variance.png)
 
 - **Bias:** sai lệch hệ thống do giả định mô hình quá đơn giản (ví dụ dùng đường thẳng khớp dữ liệu cong).
 - **Variance:** độ nhạy của mô hình khi thay đổi tập huấn luyện (ví dụ đa thức bậc 15 thay đổi dữ dội khi đổi vài điểm).
@@ -141,7 +141,7 @@ $$E\big[(y-\hat f(\mathbf x))^2\big]=\underbrace{\big(E[\hat f(\mathbf x)]-f(\ma
 - **Leave-one-out (LOOCV):** $k=n$ (dữ liệu cực ít; ít bias nhưng variance cao và tốn công tính).
 - **Time-series split:** mở rộng cửa sổ trượt theo thời gian (expanding / rolling window).
 
-![k-fold](images/ml_kfold.png)
+![k-fold](../images/ml_kfold.png)
 
 **Tham số vs Siêu tham số:**
 - **Tham số (parameters):** học tự động từ dữ liệu ($\mathbf w, b$, ngưỡng chia của cây).
@@ -156,7 +156,7 @@ $$E\big[(y-\hat f(\mathbf x))^2\big]=\underbrace{\big(E[\hat f(\mathbf x)]-f(\ma
 
 **Phân lớp:**
 
-![Confusion matrix và ROC](images/ml_confusion_roc.png)
+![Confusion matrix và ROC](../images/ml_confusion_roc.png)
 
 | Độ đo | Công thức | Ý nghĩa & Lưu ý |
 |---|---|---|
@@ -187,7 +187,7 @@ $$\boldsymbol\theta\leftarrow\boldsymbol\theta-\eta\,\nabla_{\boldsymbol\theta}J
 | **Stochastic GD (SGD)** | 1 mẫu | Nhanh, nhiễu (giúp thoát cực tiểu địa phương/điểm yên ngựa) |
 | **Mini-batch GD** | Một lô (32–512) | Cân bằng, tận dụng vector hóa/GPU — phổ biến nhất |
 
-![Gradient descent và learning rate](images/ml_gradient_descent.png)
+![Gradient descent và learning rate](../images/ml_gradient_descent.png)
 
 Learning rate $\eta$ quá nhỏ ⇒ hội tụ chậm; quá lớn ⇒ dao động/phân kỳ. Hàm lồi ⇒ GD ($\eta$ phù hợp) hội tụ về cực tiểu toàn cục. (Các optimizer nâng cao: Momentum, RMSProp, Adam — xem [Chương 5](05_Deep_Learning.md#516-thuật-toán-tối-ưu).)
 
@@ -230,7 +230,7 @@ $J(\mathbf w)=-\frac1n\sum\big[y_i\ln\hat p_i+(1-y_i)\ln(1-\hat p_i)\big]$ — *
 - Diễn giải: $e^{w_j}$ là **odds ratio** khi $x_j$ tăng 1 đơn vị.
 - *Thực hành:* Nếu dữ liệu khả tách hoàn toàn mà không có regularization, trọng số $\|\mathbf w\|\to\infty$ ⇒ hầu hết thư viện (scikit-learn) bật mặc định L2 regularization (`C=1.0`). Luôn chuẩn hóa đặc trưng trước khi chạy để hội tụ nhanh và regularization công bằng giữa các biến.
 
-![Sigmoid và cross-entropy](images/ml_logistic.png)
+![Sigmoid và cross-entropy](../images/ml_logistic.png)
 
 ### 4.2.3. Perceptron
 
@@ -278,7 +278,7 @@ flowchart TD
 | **Gini** | $G(S)=1-\sum_k p_k^2$ | CART (nhanh hơn Entropy vì không tính log) |
 | Variance / MSE | Giảm tổng phương sai ở hai nhánh con | Cây hồi quy (CART) |
 
-![Impurity](images/ml_impurity.png)
+![Impurity](../images/ml_impurity.png)
 
 > **Ví dụ.** S có 9 (+), 5 (−): $H=-\frac9{14}\log_2\frac9{14}-\frac5{14}\log_2\frac5{14}\approx0.940$. Gini $=1-(9/14)^2-(5/14)^2\approx0.459$. Entropy cực đại = 1 (2 lớp cân bằng), Gini cực đại = 0.5.
 
@@ -316,7 +316,7 @@ $$J(\mathbf w)=\text{Loss}(\mathbf w)+\lambda\,\Omega(\mathbf w)$$
 
 $\lambda$ lớn ⇒ mô hình đơn giản hơn (bias ↑, variance ↓); $\lambda=0$ ⇒ không chính quy hóa. **Không** chính quy hóa hệ số chặn $b$.
 
-![L1 vs L2](images/ml_regularization.png)
+![L1 vs L2](../images/ml_regularization.png)
 
 ### 4.2.9. Support Vector Machine (SVM) ⭐
 
@@ -329,7 +329,7 @@ $$\min_{\mathbf w,b}\ \tfrac12\|\mathbf w\|^2\quad\text{s.t.}\quad y_i(\mathbf w
 $$\min\ \tfrac12\|\mathbf w\|^2+C\sum_i\xi_i\quad\text{s.t.}\quad y_i(\mathbf w^\top\mathbf x_i+b)\ge1-\xi_i,\ \xi_i\ge0$$
 ⇔ cực tiểu **hinge loss** + L2. **$C$ lớn** ⇒ phạt vi phạm nặng (lề hẹp, dễ **overfit**); **$C$ nhỏ** ⇒ lề rộng, chấp nhận vi phạm (dễ **underfit**).
 
-![SVM](images/ml_svm.png)
+![SVM](../images/ml_svm.png)
 
 - **Support vectors:** các điểm nằm trên lề hoặc vi phạm lề ($\alpha_i>0$); **chỉ chúng quyết định siêu phẳng** (bỏ các điểm khác không làm đổi nghiệm).
 - **Bài toán đối ngẫu:** $\max_\alpha\sum\alpha_i-\frac12\sum_{i,j}\alpha_i\alpha_jy_iy_j\,\mathbf x_i^\top\mathbf x_j$, $0\le\alpha_i\le C$, $\sum\alpha_iy_i=0$. Dự đoán $f(\mathbf x)=\text{sign}(\sum\alpha_iy_iK(\mathbf x_i,\mathbf x)+b)$.
@@ -380,7 +380,7 @@ $$J=\sum_{k=1}^{K}\sum_{\mathbf x_i\in C_k}\|\mathbf x_i-\boldsymbol\mu_k\|^2$$
 3. **Bước cập nhật (Update):** tâm mới = trung bình các điểm trong cụm.
 4. Lặp 2–3 đến khi hội tụ (tâm không đổi).
 
-![K-means](images/ml_kmeans.png)
+![K-means](../images/ml_kmeans.png)
 
 - Luôn **hội tụ** ($J$ giảm đơn điệu) nhưng chỉ đến **cực tiểu địa phương** ⇒ chạy nhiều lần (`n_init=10..20`) chọn kết quả có $J$ nhỏ nhất.
 - Độ phức tạp mỗi vòng $O(nKd)$.
@@ -431,7 +431,7 @@ $$p(\mathbf x)=\sum_{k=1}^K\pi_k\,\mathcal N(\mathbf x\mid\boldsymbol\mu_k,\Sigm
 - PCA là **tuyến tính, không giám sát** (không dùng nhãn — khác Fisher LDA; hướng phương sai lớn nhất chưa chắc là hướng tách lớp tốt nhất!).
 - *Thực hành:* Khi dùng PCA trong bài toán có giám sát, chỉ `fit` PCA trên **train** rồi `transform` val/test. Với ma trận thưa (như TF-IDF), không thể trừ trung bình vì sẽ làm đặc ma trận → dùng **TruncatedSVD (LSA)**.
 
-![PCA](images/ml_pca.png)
+![PCA](../images/ml_pca.png)
 
 > **Ví dụ.** Trị riêng: 4, 2, 1, 0.5, 0.5 (tổng 8). Giữ 2 thành phần ⇒ giữ (4+2)/8 = 75% phương sai.
 
@@ -504,7 +504,7 @@ Q^*(s,a)=\sum_{s'}P(s'\mid s,a)\big[R+\gamma\max_{a'}Q^*(s',a')\big]$$
 
 **Chính sách tối ưu:** $\pi^*(s)=\arg\max_a Q^*(s,a)$. Quan hệ: $V^\pi(s)=\sum_a\pi(a|s)Q^\pi(s,a)$; $V^*(s)=\max_aQ^*(s,a)$.
 
-![Grid world](images/ml_rl_gridworld.png)
+![Grid world](../images/ml_rl_gridworld.png)
 
 ### 4.4.4. Quy hoạch động (Dynamic Programming) – khi biết mô hình
 
@@ -673,4 +673,4 @@ A. Tăng độ phức tạp mô hình B. Tạo thêm đặc trưng tốt hơn C.
 </details>
 
 ---
-⬅️ [Chương 3 – Nhận dạng mẫu](03_Nhan_Dang_Mau.md) · 🏠 [Mục lục](README.md) · ➡️ [Chương 5 – Deep Learning](05_Deep_Learning.md)
+⬅️ [Chương 3 – Nhận dạng mẫu](03_Nhan_Dang_Mau.md) · 🏠 [Mục lục](../README.md) · ➡️ [Chương 5 – Deep Learning](05_Deep_Learning.md)

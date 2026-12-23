@@ -2,7 +2,7 @@
 
 > **Phạm vi đề thi:** (1) Lý thuyết quyết định Bayes · (2) Ước lượng hợp lý cực đại (MLE) · (3) Ước lượng hậu nghiệm cực đại (MAP) · (4) Ước lượng Bayes · (5) Ước lượng phi tham số (Parzen windows, k-nearest-neighbor).
 >
-> ⬅️ [Chương 2 – Thống kê](02_Thong_Ke.md) · 🏠 [Mục lục](README.md) · ➡️ [Chương 4 – Machine Learning](04_Machine_Learning.md)
+> ⬅️ [Chương 2 – Thống kê](02_Thong_Ke.md) · 🏠 [Mục lục](../README.md) · ➡️ [Chương 4 – Machine Learning](04_Machine_Learning.md)
 >
 > *Tài liệu tham khảo chuẩn: Duda, Hart & Stork – Pattern Classification (Ch.2–4); Bishop – Pattern Recognition and Machine Learning (Ch.1–2).*
 
@@ -53,8 +53,8 @@ flowchart LR
 
 $$P(\omega_j\mid\mathbf x)=\frac{p(\mathbf x\mid\omega_j)P(\omega_j)}{p(\mathbf x)}\qquad\text{posterior}=\frac{\text{likelihood}\times\text{prior}}{\text{evidence}}$$
 
-![Hàm hợp lý và quyết định Bayes](images/pr_bayes_decision.png)
-![Xác suất hậu nghiệm](images/pr_posterior.png)
+![Hàm hợp lý và quyết định Bayes](../images/pr_bayes_decision.png)
+![Xác suất hậu nghiệm](../images/pr_posterior.png)
 
 ### 3.1.2. Quy tắc quyết định Bayes cực tiểu xác suất lỗi (Minimum-error-rate)
 
@@ -119,7 +119,7 @@ $$g_i(\mathbf x)=-\tfrac12(\mathbf x-\boldsymbol\mu_i)^\top\Sigma_i^{-1}(\mathbf
 Trường hợp 1, hai lớp: biên là $\mathbf w^\top(\mathbf x-\mathbf x_0)=0$ với $\mathbf w=\boldsymbol\mu_i-\boldsymbol\mu_j$,
 $\mathbf x_0=\tfrac12(\boldsymbol\mu_i+\boldsymbol\mu_j)-\dfrac{\sigma^2}{\|\boldsymbol\mu_i-\boldsymbol\mu_j\|^2}\ln\dfrac{P(\omega_i)}{P(\omega_j)}(\boldsymbol\mu_i-\boldsymbol\mu_j)$.
 
-![Biên quyết định cho các trường hợp Gauss](images/pr_gaussian_boundaries.png)
+![Biên quyết định cho các trường hợp Gauss](../images/pr_gaussian_boundaries.png)
 
 > **Ví dụ 1 chiều.** $p(x\mid\omega_1)=\mathcal N(0,1)$, $p(x\mid\omega_2)=\mathcal N(2,1)$, prior bằng nhau ⇒ biên $x^*=1$ (trung điểm). Nếu $P(\omega_1)=0.8$: $x^*=1+\frac{1}{2}\ln\frac{0.8}{0.2}=1+0.693=1.693$ (biên dịch về phía lớp có prior nhỏ).
 
@@ -156,7 +156,7 @@ $$\boxed{\hat{\boldsymbol\theta}_{ML}=\arg\max_{\boldsymbol\theta}\ \ell(\boldsy
 **(a) Bernoulli / tung đồng xu.** $n$ lần, $k$ lần ngửa: $L(\theta)=\theta^k(1-\theta)^{n-k}$.
 $\ell'=\frac{k}{\theta}-\frac{n-k}{1-\theta}=0\Rightarrow\hat\theta=\frac kn$.
 
-![MLE đồng xu](images/pr_mle_coin.png)
+![MLE đồng xu](../images/pr_mle_coin.png)
 
 **(b) Gauss, chưa biết $\mu$ (biết $\Sigma$):** $\hat{\boldsymbol\mu}=\dfrac1n\sum_k\mathbf x_k$ (trung bình mẫu).
 
@@ -164,7 +164,7 @@ $\ell'=\frac{k}{\theta}-\frac{n-k}{1-\theta}=0\Rightarrow\hat\theta=\frac kn$.
 $$\hat{\boldsymbol\mu}=\frac1n\sum_{k}\mathbf x_k,\qquad \hat\Sigma=\frac1n\sum_k(\mathbf x_k-\hat{\boldsymbol\mu})(\mathbf x_k-\hat{\boldsymbol\mu})^\top$$
 Một chiều: $\hat\sigma^2=\frac1n\sum(x_k-\hat\mu)^2$ — **chệch** ($E[\hat\sigma^2]=\frac{n-1}{n}\sigma^2$), nhưng **tiệm cận không chệch**. Ước lượng không chệch: $C=\frac{1}{n-1}\sum(\cdot)(\cdot)^\top$.
 
-![MLE cho Gauss](images/pr_mle_gauss.png)
+![MLE cho Gauss](../images/pr_mle_gauss.png)
 
 **(d) Phân phối rời rạc/categorical** $K$ giá trị: $\hat\theta_j=\frac{n_j}{n}$ (đếm tần suất).
 **(e) Poisson:** $\hat\lambda=\bar x$. **Exponential:** $\hat\lambda=1/\bar x$. **Uniform(0,θ):** $\hat\theta=\max x_k$.
@@ -227,7 +227,7 @@ $$\hat\theta_{MLE}=\frac kn,\qquad \hat\theta_{MAP}=\frac{k+\alpha-1}{n+\alpha+\
 - Beta(1,1) = Uniform ⇒ MAP = MLE.
 - Ước lượng Bayes với Beta(1,1): $\frac{k+1}{n+2}$ = **làm trơn Laplace (Laplace smoothing / add-one)** — dùng trong Naive Bayes để tránh xác suất 0.
 
-![MLE vs MAP vs Bayes](images/pr_map_vs_mle.png)
+![MLE vs MAP vs Bayes](../images/pr_map_vs_mle.png)
 
 > **Ví dụ.** 10 lần tung, 9 ngửa, prior Beta(5,5):
 > MLE = 0.9; MAP = (9+4)/(10+8) = 13/18 ≈ 0.722; Bayes (trung bình hậu nghiệm) = 14/20 = 0.70.
@@ -279,7 +279,7 @@ Với ví dụ 3.3.5: $p(\mu\mid\mathcal D)=\mathcal N(\mu_n,\sigma_n^2)$ và
 $$p(x\mid\mathcal D)=\mathcal N(\mu_n,\ \sigma^2+\sigma_n^2)$$
 — phương sai dự đoán = nhiễu dữ liệu $\sigma^2$ + **độ bất định về tham số** $\sigma_n^2$.
 
-![Học Bayes tuần tự](images/pr_bayes_learning.png)
+![Học Bayes tuần tự](../images/pr_bayes_learning.png)
 
 ### 3.4.4. Học Bayes đệ quy (incremental / sequential)
 
@@ -339,7 +339,7 @@ $$\boxed{p_n(\mathbf x)=\frac1n\sum_{i=1}^n\frac{1}{V_n}\,\varphi\!\left(\frac{\
 
 Chọn $h$ bằng cross-validation (cực đại log-likelihood trên tập validation) hoặc quy tắc Silverman $h\approx1.06\,\hat\sigma n^{-1/5}$.
 
-![Cửa sổ Parzen](images/pr_parzen.png)
+![Cửa sổ Parzen](../images/pr_parzen.png)
 
 **Phân lớp bằng Parzen:** ước lượng $p(\mathbf x\mid\omega_i)$ cho từng lớp, chọn lớp có $p(\mathbf x\mid\omega_i)P(\omega_i)$ lớn nhất. Biên quyết định phụ thuộc $h$: $h$ nhỏ → biên phức tạp (overfit), $h$ lớn → biên trơn.
 **Mạng nơ-ron xác suất (PNN)** là cài đặt Parzen dưới dạng mạng.
@@ -357,7 +357,7 @@ $$\boxed{p_n(\mathbf x)=\frac{k_n/n}{V_n(\mathbf x)}}$$
 - Nhược: ước lượng **không phải mật độ hợp lệ** (tích phân phân kỳ, có "gai" tại mẫu khi $k=1$), không trơn.
 - Chọn $k_n=\sqrt n$ là một lựa chọn kinh điển.
 
-![Ước lượng mật độ k-NN](images/pr_knn_density.png)
+![Ước lượng mật độ k-NN](../images/pr_knn_density.png)
 
 > **Ví dụ.** $n=100$, $k=5$, 1-D: khoảng cách đến láng giềng thứ 5 của $x$ là 0.25 ⇒ $V=0.5$ ⇒ $p(x)=\frac{5/100}{0.5}=0.1$.
 
@@ -385,7 +385,7 @@ $$P_n(\omega_i\mid\mathbf x)=\frac{p_n(\mathbf x,\omega_i)}{\sum_j p_n(\mathbf x
 | Chi phí | **Lazy learning**: không huấn luyện, nhưng dự đoán $O(nd)$; tăng tốc bằng KD-tree, ball tree, editing/pruning (loại mẫu thừa), prototype, LSH |
 | Số chiều cao | Lời nguyền số chiều: khoảng cách trở nên tương tự nhau |
 
-![Phân lớp k-NN](images/pr_knn_classify.png)
+![Phân lớp k-NN](../images/pr_knn_classify.png)
 
 > **Ví dụ.** Điểm truy vấn có 5 láng giềng gần nhất với nhãn {A, B, A, A, B} ⇒ $P(A\mid x)=3/5$ ⇒ gán **A**.
 
@@ -469,4 +469,4 @@ A. Không chệch B. Chệch nhưng tiệm cận không chệch C. Luôn bằng 
 </details>
 
 ---
-⬅️ [Chương 2 – Thống kê](02_Thong_Ke.md) · 🏠 [Mục lục](README.md) · ➡️ [Chương 4 – Machine Learning](04_Machine_Learning.md)
+⬅️ [Chương 2 – Thống kê](02_Thong_Ke.md) · 🏠 [Mục lục](../README.md) · ➡️ [Chương 4 – Machine Learning](04_Machine_Learning.md)

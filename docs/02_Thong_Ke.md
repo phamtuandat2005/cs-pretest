@@ -2,7 +2,7 @@
 
 > **Phạm vi đề thi:** (1) Ước lượng · (2) Kiểm định giả thuyết · (3) Hồi qui tuyến tính.
 >
-> ⬅️ [Chương 1 – Xác suất](01_Xac_Suat.md) · 🏠 [Mục lục](README.md) · ➡️ [Chương 3 – Nhận dạng mẫu](03_Nhan_Dang_Mau.md)
+> ⬅️ [Chương 1 – Xác suất](01_Xac_Suat.md) · 🏠 [Mục lục](../README.md) · ➡️ [Chương 3 – Nhận dạng mẫu](03_Nhan_Dang_Mau.md)
 
 ---
 
@@ -40,7 +40,7 @@
 $$\frac{\bar X-\mu}{\sigma/\sqrt n}\ \xrightarrow{d}\ \mathcal N(0,1)\quad\Longleftrightarrow\quad \bar X\ \dot\sim\ \mathcal N\!\left(\mu,\frac{\sigma^2}{n}\right)$$
   **bất kể** phân phối gốc là gì.
 
-![Định lý giới hạn trung tâm](images/s_clt.png)
+![Định lý giới hạn trung tâm](../images/s_clt.png)
 
 ### 2.0.3. Các phân phối dùng trong suy diễn thống kê
 
@@ -51,8 +51,8 @@ $$\frac{\bar X-\mu}{\sigma/\sqrt n}\ \xrightarrow{d}\ \mathcal N(0,1)\quad\Longl
 | **Student** $t(k)$ | $\dfrac{Z}{\sqrt{V/k}}$, $V\sim\chi^2(k)$ | $\mu$ khi **chưa biết $\sigma$**: $\frac{\bar X-\mu}{S/\sqrt n}\sim t(n-1)$ |
 | **Fisher** $F(k_1,k_2)$ | $\dfrac{V_1/k_1}{V_2/k_2}$ | So sánh hai phương sai, ANOVA, kiểm định ý nghĩa chung của hồi quy |
 
-![Phân phối t](images/s_t_distribution.png)
-![Phân phối Chi-bình phương](images/s_chi2.png)
+![Phân phối t](../images/s_t_distribution.png)
+![Phân phối Chi-bình phương](../images/s_chi2.png)
 
 ---
 
@@ -72,7 +72,7 @@ $$\frac{\bar X-\mu}{\sigma/\sqrt n}\ \xrightarrow{d}\ \mathcal N(0,1)\quad\Longl
 | **Đủ** (sufficient) | Chứa toàn bộ thông tin của mẫu về $\theta$ |
 | **Sai số bình phương trung bình** | $\mathrm{MSE}(\hat\theta)=E[(\hat\theta-\theta)^2]=\mathrm{Var}(\hat\theta)+\mathrm{Bias}(\hat\theta)^2$ |
 
-![Bias và Variance của ước lượng](images/s_bias_variance_estimator.png)
+![Bias và Variance của ước lượng](../images/s_bias_variance_estimator.png)
 
 > **Ví dụ.** $\hat\sigma^2_{MLE}=\frac1n\sum(X_i-\bar X)^2$ có $E[\hat\sigma^2]=\frac{n-1}{n}\sigma^2$ ⇒ **chệch** (nhưng vững). $S^2$ (chia $n-1$) không chệch.
 > Một ước lượng chệch vẫn có thể có MSE nhỏ hơn ước lượng không chệch (đánh đổi bias–variance).
@@ -116,7 +116,7 @@ Tính chất MLE: vững, tiệm cận chuẩn, tiệm cận hiệu quả, **b�
 
 Giá trị tới hạn: 90% → $z=1.645$; **95% → $z=1.96$**; 99% → $z=2.576$.
 
-![Khoảng tin cậy](images/s_confidence_intervals.png)
+![Khoảng tin cậy](../images/s_confidence_intervals.png)
 
 **Diễn giải đúng ⚠️:** "Nếu lặp lại việc lấy mẫu nhiều lần, khoảng 95% các khoảng được xây dựng sẽ chứa $\mu$ thật." **Không** được nói "$\mu$ có 95% xác suất nằm trong khoảng [a,b] cụ thể này" ($\mu$ là hằng số trong thống kê tần suất).
 
@@ -150,7 +150,7 @@ Giá trị tới hạn: 90% → $z=1.645$; **95% → $z=1.96$**; 99% → $z=2.57
 | **Bác bỏ $H_0$** | ❌ **Sai lầm loại I** (dương tính giả), xác suất $=\alpha$ | ✅ Đúng, xác suất $=1-\beta$ (**lực kiểm định – power**) |
 | **Không bác bỏ $H_0$** | ✅ Đúng, xác suất $=1-\alpha$ | ❌ **Sai lầm loại II** (âm tính giả), xác suất $=\beta$ |
 
-![Sai lầm loại I, II và lực kiểm định](images/s_hypothesis_test.png)
+![Sai lầm loại I, II và lực kiểm định](../images/s_hypothesis_test.png)
 
 - Với $n$ cố định: giảm $\alpha$ ⇒ tăng $\beta$ (và ngược lại).
 - Tăng $n$ ⇒ giảm cả $\alpha$ và $\beta$ (hoặc tăng power với $\alpha$ cố định).
@@ -183,7 +183,7 @@ flowchart LR
 | Phía phải | $\mu>\mu_0$ | $1-\Phi(z)$ |
 | Phía trái | $\mu<\mu_0$ | $\Phi(z)$ |
 
-![Miền bác bỏ một phía và hai phía](images/s_tails.png)
+![Miền bác bỏ một phía và hai phía](../images/s_tails.png)
 
 **Quan hệ với khoảng tin cậy:** kiểm định hai phía mức $\alpha$ bác bỏ $H_0:\mu=\mu_0$ ⇔ $\mu_0$ nằm **ngoài** KTC $(1-\alpha)$.
 
@@ -233,7 +233,7 @@ $$\min_{\beta_0,\beta_1}\ \sum_{i=1}^n\big(y_i-\beta_0-\beta_1x_i\big)^2$$
 Nghiệm:
 $$\boxed{\hat\beta_1=\frac{\sum(x_i-\bar x)(y_i-\bar y)}{\sum(x_i-\bar x)^2}=\frac{S_{xy}}{S_{xx}}=r\frac{s_y}{s_x},\qquad \hat\beta_0=\bar y-\hat\beta_1\bar x}$$
 
-![Hồi quy tuyến tính và phần dư](images/s_linear_regression.png)
+![Hồi quy tuyến tính và phần dư](../images/s_linear_regression.png)
 
 **Tính chất của nghiệm OLS:**
 - Đường hồi quy luôn đi qua điểm $(\bar x,\bar y)$.
@@ -251,7 +251,7 @@ $$\boxed{\hat\beta_1=\frac{\sum(x_i-\bar x)(y_i-\bar y)}{\sum(x_i-\bar x)^2}=\fr
 **Phân rã tổng bình phương:**
 $$\underbrace{\sum(y_i-\bar y)^2}_{SST}=\underbrace{\sum(\hat y_i-\bar y)^2}_{SSR\ (\text{giải thích được})}+\underbrace{\sum(y_i-\hat y_i)^2}_{SSE\ (\text{phần dư})}$$
 
-![R² decomposition](images/s_r2.png)
+![R² decomposition](../images/s_r2.png)
 
 | Chỉ số | Công thức | Ý nghĩa |
 |---|---|---|
@@ -361,4 +361,4 @@ A. 12 B. 7 C. 6 D. 11
 </details>
 
 ---
-⬅️ [Chương 1 – Xác suất](01_Xac_Suat.md) · 🏠 [Mục lục](README.md) · ➡️ [Chương 3 – Nhận dạng mẫu](03_Nhan_Dang_Mau.md)
+⬅️ [Chương 1 – Xác suất](01_Xac_Suat.md) · 🏠 [Mục lục](../README.md) · ➡️ [Chương 3 – Nhận dạng mẫu](03_Nhan_Dang_Mau.md)
