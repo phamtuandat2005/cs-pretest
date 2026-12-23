@@ -1,6 +1,6 @@
-# GIÁO TRÌNH ÔN TẬP KHOA HỌC MÁY TÍNH — PRETEST 12/2025
+# GIÁO TRÌNH ÔN TẬP KHOA HỌC MÁY TÍNH 
 
-Tài liệu ôn tập chi tiết theo dạng giáo trình, bám sát đầy đủ đề cương **Khoa học máy tính Pretest 12/2025**, kèm hình ảnh minh họa, sơ đồ trực quan, ví dụ tính tay và bộ câu hỏi trắc nghiệm có lời giải cho từng chương.
+Tài liệu ôn tập chi tiết theo dạng giáo trình, bám sát đầy đủ đề cương **Khoa học máy tính Pretest **, kèm hình ảnh minh họa, sơ đồ trực quan, ví dụ tính tay và bộ câu hỏi trắc nghiệm có lời giải cho từng chương.
 
 ---
 
