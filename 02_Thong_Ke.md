@@ -31,7 +31,7 @@
 - **Trung bình mẫu:** $\bar X=\dfrac1n\sum_{i=1}^n X_i$, với $E[\bar X]=\mu$, $\mathrm{Var}(\bar X)=\dfrac{\sigma^2}{n}$.
 - **Phương sai mẫu (hiệu chỉnh):** $S^2=\dfrac{1}{n-1}\sum_{i=1}^n (X_i-\bar X)^2$, $E[S^2]=\sigma^2$ (chia $n-1$ – **hiệu chỉnh Bessel** – để không chệch).
 - **Sai số chuẩn (standard error):** $SE(\bar X)=\sigma/\sqrt n$ (ước lượng bởi $S/\sqrt n$).
-- **Tỉ lệ mẫu:** $\hat p=\dfrac{\#\text{thành công}}{n}$, $E[\hat p]=p$, $\mathrm{Var}(\hat p)=\dfrac{p(1-p)}{n}$.
+- **Tỉ lệ mẫu:** $\hat p=\dfrac{\text{số lần thành công}}{n}$, $E[\hat p]=p$, $\mathrm{Var}(\hat p)=\dfrac{p(1-p)}{n}$.
 
 ### 2.0.2. Luật số lớn (LLN) và Định lý giới hạn trung tâm (CLT) ⭐
 
@@ -102,7 +102,7 @@ Tính chất MLE: vững, tiệm cận chuẩn, tiệm cận hiệu quả, **b�
 
 ### 2.1.4. Ước lượng khoảng – Khoảng tin cậy (Confidence Interval)
 
-**Khoảng tin cậy $(1-\alpha)100\%$** là khoảng ngẫu nhiên $[L,U]$ sao cho $P(L\le\theta\le U)=1-\alpha$.
+**Khoảng tin cậy $(1-\alpha)\cdot 100$%** là khoảng ngẫu nhiên $[L,U]$ sao cho $P(L\le\theta\le U)=1-\alpha$.
 
 **Dạng chung:** $\text{ước lượng điểm}\ \pm\ \text{(giá trị tới hạn)}\times\text{(sai số chuẩn)}$. Phần $\pm$ gọi là **biên sai số (margin of error)** $E$.
 
@@ -179,7 +179,7 @@ flowchart LR
 
 | Loại kiểm định | $H_1$ | p-value (với $z$ quan sát) |
 |---|---|---|
-| Hai phía | $\mu\ne\mu_0$ | $2\,[1-\Phi(|z|)]$ |
+| Hai phía | $\mu\ne\mu_0$ | $2\,[1-\Phi(\lvert z\rvert)]$ |
 | Phía phải | $\mu>\mu_0$ | $1-\Phi(z)$ |
 | Phía trái | $\mu<\mu_0$ | $\Phi(z)$ |
 
@@ -198,7 +198,7 @@ flowchart LR
 | Welch t-test | Phương sai khác nhau | $t=\dfrac{\bar x_1-\bar x_2}{\sqrt{s_1^2/n_1+s_2^2/n_2}}$ | $t$ (bậc tự do Welch) |
 | **t-test cặp** (paired) | Đo trước–sau trên cùng đối tượng | $t=\dfrac{\bar d}{s_d/\sqrt n}$, $d_i=x_i-y_i$ | $t(n-1)$ |
 | $\chi^2$ phương sai | Tổng thể chuẩn | $\chi^2=\dfrac{(n-1)s^2}{\sigma_0^2}$ | $\chi^2(n-1)$ |
-| $\chi^2$ phù hợp (goodness of fit) | $E_i\ge5$ | $\chi^2=\sum\dfrac{(O_i-E_i)^2}{E_i}$ | $\chi^2(k-1-\#\text{tham số ước lượng})$ |
+| $\chi^2$ phù hợp (goodness of fit) | $E_i\ge5$ | $\chi^2=\sum\dfrac{(O_i-E_i)^2}{E_i}$ | $\chi^2(k-1-m)$ ($m$: số tham số ước lượng) |
 | $\chi^2$ độc lập (bảng $r\times c$) | | $\chi^2=\sum\dfrac{(O_{ij}-E_{ij})^2}{E_{ij}}$, $E_{ij}=\frac{R_iC_j}{N}$ | $\chi^2((r-1)(c-1))$ |
 | F-test hai phương sai | | $F=s_1^2/s_2^2$ | $F(n_1-1,n_2-1)$ |
 | ANOVA một nhân tố | So sánh ≥3 trung bình | $F=\dfrac{MS_{between}}{MS_{within}}$ | $F(k-1,N-k)$ |
@@ -259,7 +259,7 @@ $$\underbrace{\sum(y_i-\bar y)^2}_{SST}=\underbrace{\sum(\hat y_i-\bar y)^2}_{SS
 | Quan hệ với $r$ | $R^2=r^2$ (hồi quy đơn) | |
 | $R^2$ hiệu chỉnh | $1-\dfrac{SSE/(n-p-1)}{SST/(n-1)}$ | Phạt thêm biến; dùng so sánh mô hình có số biến khác nhau |
 | Ước lượng $\sigma^2$ | $\hat\sigma^2=MSE=\dfrac{SSE}{n-2}$ (đơn) / $\dfrac{SSE}{n-p-1}$ | |
-| RMSE, MAE | $\sqrt{\frac1n\sum e_i^2}$, $\frac1n\sum|e_i|$ | |
+| RMSE, MAE | $\sqrt{\frac1n\sum e_i^2}$, $\frac1n\sum\lvert e_i\rvert$ | |
 
 ⚠️ $R^2$ luôn **không giảm** khi thêm biến (kể cả biến vô nghĩa) ⇒ dùng $R^2$ hiệu chỉnh, AIC, BIC hoặc cross-validation.
 

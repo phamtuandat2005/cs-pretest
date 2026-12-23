@@ -112,7 +112,7 @@ $$g_i(\mathbf x)=-\tfrac12(\mathbf x-\boldsymbol\mu_i)^\top\Sigma_i^{-1}(\mathbf
 
 | Trường hợp | Hàm phân biệt | Biên quyết định | Ghi chú |
 |---|---|---|---|
-| **1.** $\Sigma_i=\sigma^2I$ | $g_i=-\dfrac{\|\mathbf x-\boldsymbol\mu_i\|^2}{2\sigma^2}+\ln P(\omega_i)$ — **tuyến tính** | Siêu phẳng **vuông góc** với $\boldsymbol\mu_i-\boldsymbol\mu_j$ | Prior bằng nhau ⇒ **bộ phân lớp khoảng cách Euclid nhỏ nhất** (minimum-distance / nearest mean). Prior khác nhau ⇒ biên dịch ra xa lớp có prior lớn |
+| **1.** $\Sigma_i=\sigma^2I$ | $g_i=-\dfrac{\lVert\mathbf x-\boldsymbol\mu_i\rVert^2}{2\sigma^2}+\ln P(\omega_i)$ — **tuyến tính** | Siêu phẳng **vuông góc** với $\boldsymbol\mu_i-\boldsymbol\mu_j$ | Prior bằng nhau ⇒ **bộ phân lớp khoảng cách Euclid nhỏ nhất** (minimum-distance / nearest mean). Prior khác nhau ⇒ biên dịch ra xa lớp có prior lớn |
 | **2.** $\Sigma_i=\Sigma$ (chung) | $g_i=-\tfrac12(\mathbf x-\boldsymbol\mu_i)^\top\Sigma^{-1}(\mathbf x-\boldsymbol\mu_i)+\ln P(\omega_i)$ — tuyến tính | Siêu phẳng, nói chung **không** vuông góc với $\boldsymbol\mu_i-\boldsymbol\mu_j$ | Prior bằng nhau ⇒ phân lớp theo **khoảng cách Mahalanobis** nhỏ nhất. Đây là **LDA** |
 | **3.** $\Sigma_i$ tùy ý | Bậc hai (quadratic) | **Siêu bậc hai** (hyperquadric): ellipse, parabol, hyperbol, cặp đường thẳng… | **QDA** |
 
@@ -200,8 +200,8 @@ $$\boxed{\hat{\boldsymbol\theta}_{MAP}=\arg\max_{\boldsymbol\theta}\ p(\boldsymb
 
 | Prior trên trọng số $\mathbf w$ | $-\ln p(\mathbf w)$ | Tương đương |
 |---|---|---|
-| Gauss $\mathcal N(0,\tau^2I)$ | $\frac{1}{2\tau^2}\|\mathbf w\|_2^2$ | **L2 / Ridge / weight decay** |
-| Laplace$(0,b)$ | $\frac1b\|\mathbf w\|_1$ | **L1 / Lasso** (nghiệm thưa) |
+| Gauss $\mathcal N(0,\tau^2I)$ | $\frac{1}{2\tau^2}\lVert\mathbf w\rVert_2^2$ | **L2 / Ridge / weight decay** |
+| Laplace$(0,b)$ | $\frac1b\lVert\mathbf w\rVert_1$ | **L1 / Lasso** (nghiệm thưa) |
 
 ⇒ $\hat{\mathbf w}_{MAP}=\arg\min\ [\text{NLL}(\mathbf w)+\lambda\,\Omega(\mathbf w)]$.
 
@@ -270,7 +270,7 @@ Nếu cần một giá trị điểm, chọn $\hat\theta$ cực tiểu **rủi r
 | Hàm tổn thất | Ước lượng Bayes |
 |---|---|
 | Bình phương $(\hat\theta-\theta)^2$ | **Trung bình hậu nghiệm** $E[\theta\mid\mathcal D]$ (MMSE) |
-| Tuyệt đối $|\hat\theta-\theta|$ | **Trung vị hậu nghiệm** |
+| Tuyệt đối $\lvert\hat\theta-\theta\rvert$ | **Trung vị hậu nghiệm** |
 | 0–1 | **Mốt hậu nghiệm** = **MAP** |
 
 ### 3.4.3. Ví dụ Gauss: phân phối dự đoán

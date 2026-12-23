@@ -101,9 +101,9 @@ flowchart LR
 | Hàm mất mát | Công thức | Dùng cho & Đặc tính |
 |---|---|---|
 | Squared (MSE / L2) | $(y-\hat y)^2$ | Hồi quy; trơn, khả vi, nhưng **rất nhạy ngoại lai** (bình phương sai số lớn) |
-| Absolute (MAE / L1) | $|y-\hat y|$ | Hồi quy; **bền vững với ngoại lai**, không khả vi tại 0 (dự đoán trung vị) |
-| **Huber / Smooth L1** | $\frac12 e^2$ khi $|e|\le\delta$; $\delta(|e|-\frac12\delta)$ khi $|e|>\delta$ | Kết hợp ưu điểm MSE (trơn gần 0) và MAE (bền với ngoại lai) |
-| 0–1 | $\mathbb 1[y\ne\hat y]$ | Phân lớp lý tưởng nhưng **không lồi, không khả vi** (đạo hàm = 0 hầu khắp nơi) |
+| Absolute (MAE / L1) | $\lvert y-\hat y\rvert$ | Hồi quy; **bền vững với ngoại lai**, không khả vi tại 0 (dự đoán trung vị) |
+| **Huber / Smooth L1** | $\frac12 e^2$ khi $\lvert e\rvert\le\delta$; $\delta(\lvert e\rvert-\frac12\delta)$ khi $\lvert e\rvert>\delta$ | Kết hợp ưu điểm MSE (trơn gần 0) và MAE (bền với ngoại lai) |
+| 0–1 | $\mathbf{1}[y\ne\hat y]$ | Phân lớp lý tưởng nhưng **không lồi, không khả vi** (đạo hàm = 0 hầu khắp nơi) |
 | Cross-entropy / log loss | $-[y\ln p+(1-y)\ln(1-p)]$ | Logistic, mạng nơ-ron; phạt rất nặng dự đoán **tự tin nhưng sai** |
 | Hinge | $\max(0,1-y\,f(\mathbf x))$, $y\in\{-1,1\}$ | SVM; chỉ phạt các mẫu nằm trong lề hoặc sai phía |
 
@@ -273,7 +273,7 @@ flowchart TD
 | Độ đo | Công thức | Thuật toán |
 |---|---|---|
 | **Entropy** | $H(S)=-\sum_k p_k\log_2p_k$ | ID3, C4.5 |
-| **Information Gain** | $IG(S,A)=H(S)-\sum_v\frac{|S_v|}{|S|}H(S_v)$ | ID3 (thiên về thuộc tính nhiều giá trị như ID!) |
+| **Information Gain** | $IG(S,A)=H(S)-\sum_v\frac{\lvert S_v\rvert}{\lvert S\rvert}H(S_v)$ | ID3 (thiên về thuộc tính nhiều giá trị như ID!) |
 | Gain Ratio | $IG/\text{SplitInfo}$ | C4.5 (khắc phục thiên lệch của ID3) |
 | **Gini** | $G(S)=1-\sum_k p_k^2$ | CART (nhanh hơn Entropy vì không tính log) |
 | Variance / MSE | Giảm tổng phương sai ở hai nhánh con | Cây hồi quy (CART) |
@@ -309,7 +309,7 @@ $$J(\mathbf w)=\text{Loss}(\mathbf w)+\lambda\,\Omega(\mathbf w)$$
 
 | | Ridge (L2) | Lasso (L1) | Elastic Net |
 |---|---|---|---|
-| $\Omega(\mathbf w)$ | $\|\mathbf w\|_2^2=\sum w_j^2$ | $\|\mathbf w\|_1=\sum|w_j|$ | $\alpha\|\mathbf w\|_1+(1-\alpha)\|\mathbf w\|_2^2$ |
+| $\Omega(\mathbf w)$ | $\lVert\mathbf w\rVert_2^2=\sum w_j^2$ | $\lVert\mathbf w\rVert_1=\sum\lvert w_j\rvert$ | $\alpha\lVert\mathbf w\rVert_1+(1-\alpha)\lVert\mathbf w\rVert_2^2$ |
 | Hiệu ứng | Co nhỏ đều các trọng số, không về 0; xử lý tốt đa cộng tuyến | **Đưa nhiều trọng số về đúng 0** ⇒ chọn đặc trưng (sparse) | Kết hợp cả hai (khi có nhóm biến tương quan mạnh) |
 | Nghiệm đóng | $(X^\top X+\lambda I)^{-1}X^\top y$ | Không (dùng coordinate descent / LARS) | Không |
 | Góc nhìn Bayes | Prior Gauss (MAP) | Prior Laplace (MAP) | |

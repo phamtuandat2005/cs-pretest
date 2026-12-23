@@ -53,7 +53,7 @@ Nếu các kết quả đồng khả năng: $P(A)=\dfrac{|A|}{|\Omega|}$.
 
 | Công thức | Ý nghĩa |
 |---|---|
-| Hoán vị $n! $ | Số cách sắp xếp $n$ phần tử |
+| Hoán vị $n!$ | Số cách sắp xếp $n$ phần tử |
 | Chỉnh hợp $A_n^k=\dfrac{n!}{(n-k)!}$ | Chọn $k$ từ $n$ **có thứ tự** |
 | Tổ hợp $C_n^k=\binom{n}{k}=\dfrac{n!}{k!(n-k)!}$ | Chọn $k$ từ $n$ **không thứ tự** |
 | Chỉnh hợp lặp $n^k$ | Chọn $k$ lần, có hoàn lại, có thứ tự |
@@ -244,7 +244,7 @@ $$E[X]=\int x f(x)\,dx,\quad E[g(X)]=\int g(x)f(x)\,dx,\quad \mathrm{Var}(X)=E[X
 | **Chuẩn** $\mathcal N(\mu,\sigma^2)$ | $\dfrac{1}{\sigma\sqrt{2\pi}}e^{-\frac{(x-\mu)^2}{2\sigma^2}}$ | $\mu$ | $\sigma^2$ | Sai số đo, CLT |
 | **Gamma**$(\alpha,\beta)$ | $\dfrac{\beta^\alpha}{\Gamma(\alpha)}x^{\alpha-1}e^{-\beta x}$ | $\dfrac{\alpha}{\beta}$ | $\dfrac{\alpha}{\beta^2}$ | Tổng các biến mũ; prior |
 | **Beta**$(\alpha,\beta)$ | $\dfrac{x^{\alpha-1}(1-x)^{\beta-1}}{B(\alpha,\beta)}$, $0\le x\le 1$ | $\dfrac{\alpha}{\alpha+\beta}$ | $\dfrac{\alpha\beta}{(\alpha+\beta)^2(\alpha+\beta+1)}$ | Prior cho xác suất $p$ |
-| **Laplace**$(\mu,b)$ | $\frac{1}{2b}e^{-|x-\mu|/b}$ | $\mu$ | $2b^2$ | Liên quan L1 |
+| **Laplace**$(\mu,b)$ | $\frac{1}{2b}e^{-\lvert x-\mu\rvert/b}$ | $\mu$ | $2b^2$ | Liên quan L1 |
 
 - **Mũ** có CDF $F(x)=1-e^{-\lambda x}$, $P(X>x)=e^{-\lambda x}$, và **không nhớ**: $P(X>s+t\mid X>s)=P(X>t)$ — là phân phối liên tục **duy nhất** có tính chất này.
 - Các phân phối $\chi^2$, Student $t$, Fisher $F$ được trình bày ở [Chương 2](02_Thong_Ke.md).
