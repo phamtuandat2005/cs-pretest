@@ -9,64 +9,85 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <style>
   :root{
-    --bg:#f4f6fb; --card:#fff; --text:#1f2937; --muted:#6b7280; --line:#e5e7eb;
-    --primary:#2563eb; --primary-soft:#dbeafe; --ok:#16a34a; --ok-soft:#dcfce7;
+    --bg:#f3f5fa; --card:#ffffff; --text:#1f2937; --muted:#6b7280; --line:#e5e7eb;
+    --primary:#2563eb; --primary-hover:#1d4ed8; --primary-soft:#eff6ff; --primary-ring:#bfdbfe;
+    --ok:#16a34a; --ok-soft:#dcfce7;
     --bad:#dc2626; --bad-soft:#fee2e2; --warn:#d97706; --warn-soft:#fef3c7;
   }
   *{box-sizing:border-box}
-  body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
-  header{background:linear-gradient(120deg,#1e3a8a,#2563eb);color:#fff;padding:14px 20px;position:sticky;top:0;z-index:10;box-shadow:0 2px 8px rgba(0,0,0,.15)}
-  header .row{max-width:1200px;margin:auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-  header h1{font-size:18px;margin:0;flex:1;min-width:220px}
-  .timer{font-variant-numeric:tabular-nums;font-size:20px;font-weight:700;background:rgba(255,255,255,.15);padding:4px 12px;border-radius:8px}
+  body{margin:0;font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased}
+  header{min-height:60px;background:linear-gradient(90deg,#1e3a8a,#2563eb);color:#fff;padding:10px 20px;position:sticky;top:0;z-index:10;box-shadow:0 2px 10px rgba(30,58,138,.18);display:flex;align-items:center}
+  header .row{width:100%;max-width:960px;margin:auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap;transition:max-width .2s}
+  body.exam-active header .row{max-width:1200px}
+  .brand{display:flex;align-items:center;gap:10px;flex:1;min-width:220px}
+  .brand-icon{flex-shrink:0;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center}
+  header h1{font-size:18px;font-weight:700;margin:0;letter-spacing:-.01em}
+  .timer{font-variant-numeric:tabular-nums;font-size:18px;font-weight:700;background:rgba(255,255,255,.16);padding:4px 12px;border-radius:8px;letter-spacing:.02em}
   .timer.low{background:#dc2626}
-  .progress{font-size:14px;opacity:.9}
-  main{max-width:1200px;margin:20px auto;padding:0 16px;display:grid;grid-template-columns:1fr 280px;gap:20px}
-  @media(max-width:900px){main{grid-template-columns:1fr}aside{order:-1}}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
-  .start h2{margin-top:0}
-  .opts{display:grid;gap:10px;margin:14px 0}
-  .mode{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer}
-  .mode:hover{border-color:var(--primary)}
-  .mode input{margin-top:4px}
-  .mode b{display:block}
-  .mode small{color:var(--muted)}
-  .switches{display:flex;flex-wrap:wrap;gap:16px;margin:10px 0 16px}
-  .switches label{display:flex;gap:6px;align-items:center;cursor:pointer}
-  button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:#fff;padding:8px 16px}
-  button.primary{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
-  button.primary:hover{filter:brightness(1.08)}
+  .progress{font-size:14px;opacity:.92}
+  main{max-width:960px;margin:28px auto 0;padding:0 16px;display:block}
+  body.exam-active main{max-width:1200px;margin:20px auto 0;display:grid;grid-template-columns:1fr 280px;gap:20px}
+  @media(max-width:900px){body.exam-active main{grid-template-columns:1fr}aside{order:-1}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;box-shadow:0 2px 8px rgba(15,23,42,.04)}
+  .start h2{margin:0 0 10px;font-size:24px;font-weight:700;color:#111827}
+  .start p{margin:0 0 18px;font-size:15px;color:#374151}
+  .opts{display:grid;gap:10px;margin:0 0 18px}
+  .mode{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:14px 16px;cursor:pointer;background:#fff;transition:border-color .15s,background-color .15s,box-shadow .15s}
+  .mode:hover{border-color:#93c5fd;background:#f8fafc}
+  .mode:has(input:checked){border-color:var(--primary);background:var(--primary-soft);box-shadow:0 0 0 1px var(--primary-ring)}
+  .mode input[type="radio"]{margin:3px 0 0;accent-color:var(--primary);width:16px;height:16px;cursor:pointer;flex-shrink:0}
+  .mode b{display:block;font-size:15px;font-weight:600;color:#111827;margin-bottom:2px}
+  .mode small{display:block;font-size:13.5px;color:var(--muted)}
+  .switches{display:flex;flex-wrap:wrap;gap:12px 20px;margin:0 0 22px}
+  .switches label{display:flex;gap:7px;align-items:center;cursor:pointer;font-size:14.5px;color:#374151;user-select:none}
+  .switches input[type="checkbox"]{accent-color:var(--primary);width:16px;height:16px;cursor:pointer;margin:0}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  button{font:inherit;font-size:15px;cursor:pointer;border-radius:9px;border:1px solid #d1d5db;background:#fff;color:#111827;padding:10px 18px;transition:background-color .15s,border-color .15s,transform .08s,box-shadow .15s}
+  button:hover:not(:disabled){background:#f8fafc;border-color:#9ca3af}
+  button:active:not(:disabled){transform:translateY(1px) scale(.99)}
+  button.primary{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600;box-shadow:0 1px 2px rgba(37,99,235,.25)}
+  button.primary:hover:not(:disabled){background:var(--primary-hover);border-color:var(--primary-hover)}
   button.danger{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:600}
+  button.danger:hover:not(:disabled){background:#b91c1c;border-color:#b91c1c}
   button:disabled{opacity:.5;cursor:not-allowed}
+  @media(max-width:600px){
+    main{margin-top:16px;padding:0 12px}
+    .card{padding:18px}
+    .actions{flex-direction:column;align-items:stretch}
+    .actions button{width:100%}
+    .switches{flex-direction:column;gap:10px}
+    footer{padding:0 12px}
+  }
   .q{margin-bottom:18px;scroll-margin-top:80px}
-  .q-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+  .q-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
   .q-num{font-weight:700;color:var(--primary)}
-  .tag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--primary-soft);color:#1e40af;white-space:nowrap}
+  .tag{font-size:12px;padding:2px 8px;border-radius:999px;background:#dbeafe;color:#1e40af;white-space:nowrap}
   .tag.src{background:#ede9fe;color:#5b21b6}
-  .flag{border:none;background:none;font-size:18px;padding:0 4px;opacity:.35}
+  .flag{border:none;background:none;font-size:18px;padding:0 4px;opacity:.35;box-shadow:none}
+  .flag:hover:not(:disabled){background:none;opacity:.75}
   .flag.on{opacity:1}
   .q-text{margin:6px 0 12px}
   .choice{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:8px 0;cursor:pointer;transition:.15s}
   .choice:hover{background:#f8fafc;border-color:#93c5fd}
-  .choice input{margin-top:5px}
+  .choice input{margin-top:5px;accent-color:var(--primary)}
   .choice .lbl{font-weight:700;min-width:18px}
-  .choice.sel{border-color:var(--primary);background:var(--primary-soft)}
+  .choice.sel{border-color:var(--primary);background:#dbeafe}
   .choice.correct{border-color:var(--ok);background:var(--ok-soft)}
   .choice.wrong{border-color:var(--bad);background:var(--bad-soft)}
   .locked .choice{cursor:default}
   .explain{display:none;margin-top:10px;padding:12px 14px;border-left:4px solid var(--warn);background:var(--warn-soft);border-radius:8px;font-size:15px}
   .explain.show{display:block}
   .explain b.k{color:var(--ok)}
-  aside .card{position:sticky;top:80px}
+  aside .card{position:sticky;top:80px;padding:20px}
   .nav{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0 14px}
-  .nav button{padding:6px 0;font-size:13px;position:relative}
-  .nav button.ans{background:var(--primary-soft);border-color:#93c5fd}
+  .nav button{padding:6px 0;font-size:13px;position:relative;border-radius:7px}
+  .nav button.ans{background:#dbeafe;border-color:#93c5fd;color:#1e3a8a}
   .nav button.ok{background:var(--ok-soft);border-color:var(--ok);color:#166534}
   .nav button.no{background:var(--bad-soft);border-color:var(--bad);color:#991b1b}
   .nav button.fl::after{content:"";position:absolute;top:2px;right:2px;width:7px;height:7px;border-radius:50%;background:var(--warn)}
   .legend{font-size:12px;color:var(--muted);display:grid;gap:4px}
   .legend span{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;margin-right:6px;border:1px solid var(--line)}
-  .result{text-align:center}
+  .result{text-align:center;margin-bottom:18px}
   .score{font-size:48px;font-weight:800;margin:6px 0}
   .bars{display:grid;gap:8px;text-align:left;margin:16px 0}
   .bar{font-size:14px}
@@ -78,13 +99,26 @@
   .hidden{display:none!important}
   .filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
   .filter button.on{background:var(--primary);color:#fff;border-color:var(--primary)}
-  footer{max-width:1200px;margin:10px auto 30px;padding:0 16px;color:var(--muted);font-size:13px}
+  footer{max-width:960px;margin:16px auto 32px;padding:0 16px;color:var(--muted);font-size:13px;text-align:left}
+  body.exam-active footer{max-width:1200px}
+  footer a{color:var(--primary);text-decoration:underline}
+  footer a:hover{color:var(--primary-hover)}
 </style>
 </head>
 <body>
 <header>
   <div class="row">
-    <h1>📝 Thi thử Khoa học máy tính – Pretest</h1>
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <rect x="4" y="2.5" width="16" height="19" rx="2.5" fill="#ffffff"/>
+          <path d="M8 7.5h8M8 11.5h8M8 15.5h5" stroke="#1e3a8a" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="17.5" cy="17.5" r="4" fill="#f97316"/>
+          <path d="M16 17.6l1.1 1.1 2-2.2" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <h1>Thi thử Khoa học máy tính – Pretest</h1>
+    </div>
     <span class="progress" id="progress"></span>
     <span class="timer hidden" id="timer">60:00</span>
   </div>
@@ -95,14 +129,14 @@
     <!-- Màn hình bắt đầu -->
     <div class="card start" id="startScreen">
       <h2>Chọn đề thi</h2>
-      <p>Bộ câu hỏi được dựng lại từ <b>ảnh chụp đề Pretest đợt trước</b> (đáp án đã được kiểm tra & giải chi tiết lại, không lấy theo lựa chọn trong ảnh), kèm thêm phần <b>câu hỏi mở rộng</b> bám đề cương để luyện cho đủ 50 câu.</p>
+      <p>Bộ câu hỏi được dựng lại từ <b>ảnh chụp đề Pretest đợt trước</b> (đáp án đã được kiểm tra &amp; giải chi tiết lại, không lấy theo lựa chọn trong ảnh), kèm thêm phần <b>câu hỏi mở rộng</b> bám đề cương.</p>
       <div class="opts">
         <label class="mode"><input type="radio" name="mode" value="leak" checked>
-          <div><b>Đề gốc (ảnh chụp đề thi thật)</b><small id="cntLeak"></small></div></label>
+          <div><b>Đề gốc (ảnh chụp đề thi thật)</b><small id="cntLeak">33 câu dựng lại từ ảnh chụp, có ghi chú các câu thiếu ảnh hoặc trùng lặp.</small></div></label>
         <label class="mode"><input type="radio" name="mode" value="full">
-          <div><b id="titleFull">Đề thi thử đầy đủ – 51 câu / 60 phút</b><small>Toàn bộ câu đề gốc + câu mở rộng, sát cấu trúc phòng thi.</small></div></label>
+          <div><b id="titleFull">Đề thi thử đầy đủ – 51 câu / 60 phút</b><small>Toàn bộ câu đề gốc cộng câu mở rộng, sát cấu trúc phòng thi.</small></div></label>
         <label class="mode"><input type="radio" name="mode" value="extra">
-          <div><b>Chỉ câu hỏi mở rộng</b><small id="cntExtra"></small></div></label>
+          <div><b>Chỉ câu hỏi mở rộng</b><small id="cntExtra">18 câu bổ sung theo đề cương (Xác suất, Thống kê, Nhận dạng mẫu, ML, DL).</small></div></label>
       </div>
       <div class="switches">
         <label><input type="checkbox" id="optTimer" checked> Bấm giờ 60 phút</label>
@@ -110,8 +144,10 @@
         <label><input type="checkbox" id="optShuffleQ"> Trộn thứ tự câu hỏi</label>
         <label><input type="checkbox" id="optShuffleA"> Trộn thứ tự đáp án</label>
       </div>
-      <button class="primary" id="btnStart">Bắt đầu làm bài ▶</button>
-      <button id="btnResume" class="hidden">Tiếp tục bài đang làm dở</button>
+      <div class="actions">
+        <button class="primary" id="btnStart">Bắt đầu làm bài ▶</button>
+        <button id="btnResume" class="hidden">Tiếp tục bài đang làm dở</button>
+      </div>
     </div>
 
     <!-- Kết quả -->
@@ -469,7 +505,7 @@ let timerId = null;
 
 const cntLeak = BANK.filter(b=>b.src==="leak").length;
 const cntExtra = BANK.filter(b=>b.src==="extra").length;
-$("#cntLeak").textContent = `${cntLeak} câu dựng lại từ ảnh chụp (câu 15–49, thiếu ảnh câu 34/35/43, câu 48 trùng 50, tách thêm biến thể 46b).`;
+$("#cntLeak").textContent = `${cntLeak} câu dựng lại từ ảnh chụp, có ghi chú các câu thiếu ảnh (34, 35, 43) hoặc trùng lặp (48=50, thêm biến thể 46b).`;
 $("#titleFull").textContent = `Đề thi thử đầy đủ – ${cntLeak + cntExtra} câu / 60 phút`;
 $("#cntExtra").textContent = `${cntExtra} câu bổ sung theo đề cương (Xác suất, Thống kê, Nhận dạng mẫu, ML, DL).`;
 
@@ -584,6 +620,7 @@ function startTimer(){
 }
 
 function showExam(){
+  document.body.classList.add("exam-active");
   $("#startScreen").classList.add("hidden");
   $("#sidebar").classList.remove("hidden");
   $("#resultScreen").classList.add("hidden");
@@ -661,9 +698,10 @@ $("#btnSubmit").onclick = () => submit(false);
 $("#btnRestart").onclick = () => {
   if(!confirm("Xóa bài làm hiện tại và quay về màn hình chọn đề?")) return;
   localStorage.removeItem(STORE); S=null; clearInterval(timerId);
+  document.body.classList.remove("exam-active");
   $("#questions").innerHTML=""; $("#sidebar").classList.add("hidden"); $("#resultScreen").classList.add("hidden");
   $("#reviewFilter").classList.add("hidden"); $("#timer").classList.add("hidden"); $("#progress").textContent="";
-  $("#startScreen").classList.remove("hidden"); window.scrollTo(0,0);
+  $("#startScreen").classList.remove("hidden"); $("#btnResume").classList.add("hidden"); window.scrollTo(0,0);
 };
 $("#btnResume").onclick = () => { S = load(); showExam(); };
 
