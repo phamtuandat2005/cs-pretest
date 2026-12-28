@@ -36,6 +36,8 @@ Hỗ trợ chọn đáp án trực tiếp, đồng hồ đếm ngược 60 phút
 - **Câu mở rộng (18 câu):** Bổ sung theo đúng đề cương cả 5 chương.
 - **Đề đầy đủ (51 câu / 60 phút):** Kết hợp cả hai phần để luyện tốc độ như phòng thi thật.
 
+> 💡 **Khóa học mở rộng (từ học nền tảng đến đi làm):** Xem thêm thư mục [`ai-engineer/`](ai-engineer/README.md) — **10 học phần AI Engineer thực chiến** (Python/FastAPI/Docker, LLM & Context Eng., Hybrid Search/Vector DB, Production RAG, Agents/MCP, LoRA/QLoRA/DPO, Evals & Guardrails, vLLM/LLMOps, AI System Design, Portfolio & 35+ câu phỏng vấn).
+
 ---
 
 ## 🗺️ Sơ đồ liên kết kiến thức
@@ -103,6 +105,7 @@ t:\on-pretest\
 │   ├── 03_Nhan_Dang_Mau.md   # Chương 3: Nhận dạng mẫu
 │   ├── 04_Machine_Learning.md # Chương 4: Machine Learning
 │   └── 05_Deep_Learning.md   # Chương 5: Deep Learning
+├── ai-engineer/              # Khóa học AI Engineer đầy đủ 10 bài + code mẫu & phỏng vấn
 ├── images/                   # Toàn bộ hình ảnh minh họa (.png)
 └── quiz/
     └── index.html            # Web thi thử trắc nghiệm tương tác (chọn đáp án trực tiếp)
