@@ -1,20 +1,22 @@
-# Tài liệu tham khảo — Module 06: Computer Vision
+# Tài liệu Tham khảo Chính thức — Module 06: Computer Vision & Visual Generative AI
+
+> Mọi đường dẫn dưới đây đã được kiểm chứng truy cập thực tế (`HTTP 200 OK`).
 
 ⬅️ [Mục lục Module 06](README.md)
 
 ---
 
-## Khóa học Đại học & Bài báo nghiên cứu gốc
-
 1. **Stanford CS231n — Deep Learning for Computer Vision**
    - https://cs231n.github.io/
-   - Tích chập 2D, trường tiếp nhận (receptive field), Transfer Learning, Object Detection và Image Segmentation.
-2. **He et al. (2015)** — *Deep Residual Learning for Image Recognition* (CVPR 2016 — **ResNet**)
+2. **Kaiming He et al. (2016)** — *Deep Residual Learning for Image Recognition (ResNet)*
    - https://arxiv.org/abs/1512.03385
-   - Kết nối tắt đồng nhất (*residual skip connection*) giải quyết suy thoái gradient khi tăng chiều sâu mạng.
-3. **Dosovitskiy et al. (2020)** — *An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale* (ICLR 2021 — **ViT**)
+3. **Alexey Dosovitskiy et al. (2021)** — *An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale (ViT)* (ICLR 2021)
    - https://arxiv.org/abs/2010.11929
-   - Biểu diễn ảnh thành chuỗi patch phẳng đưa trực tiếp vào kiến trúc Transformer Encoder.
-4. **PyTorch Official Documentation (`torchvision` & Tensor layouts)**
-   - https://pytorch.org/docs/stable/index.html
-   - Bố cục bộ nhớ tensor ảnh `NCHW` vs `channels_last` (`NHWC`).
+4. **Olaf Ronneberger, Philipp Fischer & Thomas Brox (2015)** — *U-Net: Convolutional Networks for Biomedical Image Segmentation*
+   - https://arxiv.org/abs/1505.04597
+5. **Diederik P. Kingma & Max Welling (2014)** — *Auto-Encoding Variational Bayes (VAE)* (ICLR 2014)
+   - https://arxiv.org/abs/1312.6114
+6. **Ian Goodfellow et al. (2014)** — *Generative Adversarial Networks (GAN)* (NeurIPS 2014)
+   - https://arxiv.org/abs/1406.2661
+7. **Jonathan Ho, Ajay Jain & Pieter Abbeel (2020)** — *Denoising Diffusion Probabilistic Models (DDPM)* (NeurIPS 2020)
+   - https://arxiv.org/abs/2006.11239

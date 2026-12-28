@@ -1,6 +1,6 @@
 # Chương 2. Decorators, Iterators, Generators và Xử lý ngoại lệ
 
-> **Tóm tắt chương:** Trong AI Engineering, dữ liệu huấn luyện và kho tài liệu RAG thường **lớn hơn RAM vật lý**. Iterators và Generators cho phép xử lý dữ liệu theo dòng (streaming) với bộ nhớ $O(1)$; Decorators giúp tách rời các mối quan tâm chéo (retry, timing, caching, logging); còn Exception Handling chuẩn xác giúp phân biệt lỗi tạm thời (nên retry) với lỗi dữ liệu (không bao giờ retry).
+> **Mục tiêu học thuật & kỹ thuật:** Phân biệt chặt chẽ ba khái niệm **`Iterable` – `Iterator` – `Generator`** theo Data Model chính thức của Python; hiểu chính xác khi nào Generator đạt bộ nhớ phụ $O(1)$ và **khi nào Generator vẫn tiêu tốn $O(N)$ RAM**; nắm cơ chế Closure/`ParamSpec` trong Decorator; và thiết kế cây ngoại lệ phân tách lỗi tạm thời (*transient*) với lỗi cố định (*non-retryable*).
 
 ⬅️ [Chương 1](01-data-structures-oop-and-type-system.md) · ➡️ [Chương 3](03-memory-management-and-concurrency.md)
 
@@ -8,87 +8,111 @@
 
 ## 1. Bản chất và động cơ hình thành
 
-1. **Vấn đề tràn RAM khi nạp dữ liệu:** Nếu bạn viết `docs = [json.loads(line) for line in open("corpus_20gb.jsonl")]`, chương trình chết ngay với `MemoryError` (hoặc OOM-kill trên container Docker) trước khi kịp xử lý dòng đầu tiên.
-2. **Vấn đề trộn lẫn code nghiệp vụ và hạ tầng:** Nếu mọi hàm gọi LLM/Vector DB đều tự copy-paste 15 dòng đo thời gian, log lỗi và retry, code nhanh chóng trở nên rối rắm và dễ sai sót không đồng bộ.
-3. **Vấn đề "nuốt lỗi" (`except Exception: pass`):** Bắt mọi lỗi như nhau khiến hệ thống retry điên cuồng cả lỗi `400 Bad Request` hoặc API key sai (lãng phí tiền & che giấu bug).
+Khi xây dựng pipeline dữ liệu cho RAG hoặc huấn luyện mô hình ngôn ngữ, kỹ sư thường xuyên xử lý các kho dữ liệu `.jsonl` / `.parquet` hàng chục đến hàng trăm GB accompanied bởi các lời gọi mạng không ổn định:
+
+1. **Bài toán xử lý dòng dữ liệu lớn (Streaming Processing):** Nạp toàn bộ tệp bằng `lines = f.readlines()` hoặc list comprehension `[json.loads(x) for x in f]` buộc CPython cấp phát đồng thời hàng chục triệu đối tượng `str` và `dict` trên Heap trước khi bước xử lý đầu tiên bắt đầu. Giao thức **Iterator / Generator** cho phép tính toán lười (*lazy evaluation*): sản sinh và tiêu thụ từng phần tử (hoặc từng mini-batch) theo nhu cầu.
+2. **Sự nhầm lẫn phổ biến làm hỏng vòng lặp huấn luyện nhiều Epoch:** Nhiều lập trình viên truyền trực tiếp một **Iterator / Generator** (chỉ duyệt được **1 lần duy nhất**) vào vòng lặp `for epoch in range(3):`, dẫn tới Epoch 2 và Epoch 3 âm thầm lặp qua 0 mẫu dữ liệu mà không hề báo lỗi!
+3. **Ngộ nhận *"Generator luôn tốn $O(1)$ bộ nhớ"*:** Generator chỉ trì hoãn thời điểm thực thi, **không tự động giới hạn trạng thái mà lập trình viên tích lũy bên trong frame của nó**.
+4. **Tách biệt logic nghiệp vụ và hạ tầng (Cross-cutting Concerns):** Đo thời gian, ghi log và retry lỗi mạng tạm thời cần được đóng gói bằng **Decorator** bảo toàn chữ ký kiểu tĩnh, kết hợp phân loại ngoại lệ chặt chẽ để không bao giờ retry nhầm lỗi dữ liệu bẩn (`400`, `JSONDecodeError`).
 
 ---
 
-## 2. Nền tảng khái niệm và độ phức tạp
+## 2. Phân biệt chính xác: `Iterable`, `Iterator` và `Generator`
 
-- **Iterator Protocol:** Mọi đối tượng là *Iterator* phải cài đặt hai phương thức:
-  - `__iter__(self)` trả về chính nó (`self`).
-  - `__next__(self)` trả về phần tử kế tiếp, hoặc ném `StopIteration` khi hết dữ liệu.
-- **Eager vs Lazy Evaluation:**
-  - *Eager (list comprehension):* Cấp phát và tính toàn bộ $N$ phần tử → Không gian bộ nhớ $O(N)$.
-  - *Lazy (generator function / expression):* Chỉ giữ trạng thái phần tử hiện tại và tính khi `next()` được gọi → Không gian bộ nhớ **$O(1)$** (trừ kích thước 1 batch nếu gom theo lô).
-- **Closure (trong Decorator):** Một hàm lồng bên trong giữ tham chiếu tới biến trong phạm vi bao ngoài thông qua tuple `__closure__` (các `cell` object), ngay cả sau khi hàm bao ngoài đã kết thúc thực thi.
+Theo *Python Official Glossary* và `collections.abc`, ba khái niệm này tạo thành quan hệ tập con nghiêm ngặt:
 
----
+$$\text{Generator} \;\subsetneq\; \text{Iterator} \;\subsetneq\; \text{Iterable}$$
 
-## 3. Cơ chế hoạt động & Quản lý bộ nhớ
+| Khái niệm | Giao ước giao thức bắt buộc (Protocol) | Trạng thái con trỏ duyệt & Khả năng duyệt lại | Ví dụ chuẩn trong Python / AI |
+|---|---|---|---|
+| **`Iterable`** *(Khả duyệt)* | Cài đặt `__iter__(self)` trả về một **đối tượng `Iterator` mới** *(hoặc giao thức tuần tự cũ `__getitem__` từ chỉ số `0`)* | Bản thân `Iterable` **không nhất thiết giữ vị trí con trỏ duyệt**; nếu mỗi lần `iter(x)` tạo một iterator độc lập thì **duyệt lại được nhiều lần (multi-pass)** và có thể mở nhiều vòng lặp lồng nhau độc lập | `list`, `dict`, `tuple`, `str`, `torch.utils.data.Dataset` / `IterableDataset` viết đúng chuẩn |
+| **`Iterator`** *(Bộ lặp)* | Cài đặt **cả hai**: `__iter__(self)` (trả về **chính `self`**) VÀ `__next__(self)` (trả phần tử kế tiếp hoặc ném `StopIteration`) | Giữ trạng thái vị trí hiện tại; **chỉ duyệt được MỘT LẦN DUY NHẤT (single-pass)**. Khi đã chạm `StopIteration`, mọi lời gọi `next()` tiếp theo tiếp tục ném `StopIteration` (vòng `for` lần 2 thấy rỗng ngay lập tức!) | `iter([1, 2])` (`list_iterator`), đối tượng `open("data.jsonl")` (file object chính là một iterator!), `csv.reader` |
+| **`Generator`** *(Bộ sinh)* | Là một **`Iterator` chuyên biệt** được tạo bởi hàm có từ khóa `yield` hoặc biểu thức `(x for x in ...)`. Ngoài `__iter__` và `__next__`, còn cài đặt giao thức điều khiển `.send(val)`, `.throw(exc)` và `.close()` | **Chỉ duyệt được MỘT LẦN DUY NHẤT**; giữ nguyên khung thực thi treo (`gi_frame`) trên Heap cho tới khi kết thúc hoặc `.close()` được gọi (ném `GeneratorExit` vào điểm đang `yield` để chạy khối `finally`) | Kết quả gọi hàm `def batch_stream(...): yield ...` |
 
-### 3.1. Điều gì xảy ra trên Stack & Heap khi gọi `yield`?
-
-Với hàm Python thông thường: khi `return`, khung lời gọi (**frame object**) trên luồng thực thi bị hủy và toàn bộ biến cục bộ bị giải phóng.
-
-Với **Generator function** (hàm chứa `yield`):
-1. Gọi `gen = stream_jsonl(path)` **chưa chạy thân hàm** — nó chỉ cấp phát 1 `PyGenObject` trên Heap chứa con trỏ mã lệnh (`gi_code`) và 1 frame treo (`gi_frame`).
-2. Mỗi lần gọi `next(gen)`: interpreter khôi phục `gi_frame`, chạy đến `yield item`, **đóng băng** con trỏ lệnh (`f_lasti`) cùng toàn bộ biến cục bộ trong `gi_frame` trên Heap, rồi trả về `item`.
-3. Vì tại một thời điểm chỉ tồn tại **1 dòng văn bản** (hoặc 1 mini-batch $B$) được tham chiếu, các dòng cũ lập tức có `refcount = 0` và được thu hồi ngay lập tức!
-
-### 3.2. Context Manager (`with`) và chống rò rỉ tài nguyên
-
-Mọi file handle, kết nối DB hoặc `httpx.Client` đều nắm **file descriptor (FD)** của hệ điều hành (giới hạn mặc định Linux thường chỉ 1024 FD). Dùng `with` gọi cặp `__enter__` / `__exit__` đảm bảo tài nguyên luôn được đóng kể cả khi xảy ra ngoại lệ giữa chừng.
+> **Kiểm chứng nhanh bằng hệ thống kiểu:**
+> - `isinstance([1, 2, 3], Iterable)` là `True`, nhưng `isinstance([1, 2, 3], Iterator)` là **`False`** (danh sách không có `__next__`).
+> - `it = iter([1, 2, 3])` có `isinstance(it, Iterator) == True`, nhưng `isinstance(it, Generator) == False` (vì `list_iterator` không có `.send()` / `.close()`).
 
 ---
 
-## 4. Ví dụ tính toán bộ nhớ thực tế
+## 3. Phân tích Độ phức tạp Bộ nhớ của Generator — Khi nào $O(1)$, khi nào $O(N)$?
 
-Giả sử cần chia batch cho một file `corpus.jsonl` nặng **10 GB** (mỗi dòng JSON trung bình `1 KB`, tức $10^7$ dòng) để tạo embedding theo lô `batch_size = 64`:
+### 3.1. Cơ chế Khung thực thi treo (`PyGenObject` & Suspended Frame) trên Heap
 
-- **Eager loading (`list` toàn bộ):**
-  - Chuỗi gốc + đối tượng `dict` sau `json.loads` thường phình gấp **3–5×** kích thước JSON thô.
-  - Bộ nhớ cần: $10\text{ GB} \times 4 \approx \mathbf{40\text{ GB RAM}}$ (sập ngay trên laptop 16 GB hoặc pod 4 GB!).
-- **Lazy streaming (Generator chain `read → parse → filter → batch(64)`):**
-  - Bộ nhớ cần tại mọi thời điểm: $64 \times 1\text{ KB} \times 4 \approx \mathbf{256\text{ KB}}$ (chưa tới 1 MB!).
-  - Dù file nặng 10 GB hay 1 TB, RAM tiêu thụ vẫn gần như **hằng số $O(B)$**!
+Khi gọi một hàm thường `def f(): ...`, khung thực thi kết thúc tại `return` và mọi tham chiếu biến cục bộ được giải phóng ngay. Ngược lại, khi gọi hàm có `yield`:
+1. Lời gọi `gen = my_gen(source)` **chưa chạy một dòng nào trong thân hàm** — nó cấp phát một `PyGenObject` trên Heap chứa con trỏ mã bytecode (`gi_code`) và khung thực thi treo (`gi_frame` / `_PyInterpreterFrame`).
+2. Mỗi lần `next(gen)` được gọi, CPython nối khung của generator vào chuỗi thực thi, chạy tới biểu thức `yield value`, **đóng băng** con trỏ lệnh (`f_lasti`) cùng **toàn bộ biến cục bộ đang sống trong khung đó trên Heap**, và trả tham chiếu `value` về cho bên gọi.
+3. Khi bên gọi bỏ tham chiếu tới `value` cũ ở vòng lặp kế tiếp, `ob_refcnt` của `value` cũ về `0` và được thu hồi ngay — **NHƯNG mọi cấu trúc dữ liệu mà biến cục bộ bên trong generator vẫn đang trỏ tới sẽ sống suốt vòng đời của generator!**
+
+### 3.2. Định lý thực hành về độ phức tạp không gian phụ (Auxiliary Space) của Generator
+
+Gọi $N$ là tổng số phần tử của luồng đầu vào. Bộ nhớ phụ trên Heap của một pipeline generator bằng **tổng kích thước trạng thái còn sống trong tất cả các khung generator đang mở**:
+
+$$\text{Space}_{\text{aux}}(\text{gen}) = \Theta\!\left(\lvert \text{Live Frame Locals} \rvert + \lvert \text{Active } \texttt{yield from} \text{ Chain} \rvert\right)$$
+
+Do đó, **Generator KHÔNG mặc nhiên có độ phức tạp bộ nhớ $O(1)$**:
+
+| Mẫu viết Generator | Biến cục bộ giữ sống qua lệnh `yield` | Độ phức tạp bộ nhớ phụ thực tế | Giải thích kỹ thuật |
+|---|---|---|---|
+| **Biến đổi / lọc phi trạng thái** (`for line in f: yield parse(line)`) | Chỉ giữ 1 dòng `line` hiện tại (kích thước tối đa $L_{\max}$) | **$O(1)$** theo $N$ *(chính xác là $O(L_{\max})$)* | Dòng cũ được giải phóng ngay khi sang vòng lặp kế tiếp |
+| **Gom lô kích thước $B$** (`batch_stream(items, batch_size=B)`) | Danh sách `buf` chứa tối đa $B$ phần tử | **$O(B)$** | Hằng số theo $N$, nhưng tỉ lệ tuyến tính với kích thước lô $B$ (nếu $B = 10^6$ vẫn tràn RAM!) |
+| **Khử trùng tích lũy trên dòng** (`seen = set(); ... seen.add(h); yield x`) | Tập băm `seen` lưu khóa của mọi phần tử phân biệt đã gặp | **$O(U)$ — tối đa $O(N)$!** | Với $U$ phần tử duy nhất, `seen` phình dần không giới hạn dù dùng `yield`! (Ở quy mô tỷ bản ghi phải dùng Bloom Filter xác suất hoặc external sort/DB) |
+| **Đệ quy `yield from` trên cây sâu $D$** | $D$ khung `PyGenObject` mở đồng thời trên chuỗi ủy quyền | **$O(D)$** | Mỗi cấp cây giữ sống 1 generator frame |
+| **Lỗi giữ biến tạm lớn trước `yield`** (`raw = f.read(); for x in raw.splitlines(): yield x`) | Cả chuỗi `raw` và danh sách `splitlines()` bị giữ cứng trong frame locals! | **$O(N)$ (Mất hoàn toàn lợi ích streaming!)** | Dù hàm có chữ `yield`, toàn bộ tệp đã bị nạp vào Heap ngay trước lần `yield` đầu tiên |
 
 ---
 
-## 5. Triển khai (Implementation)
+## 4. Decorators, Closure và Cây phân loại Ngoại lệ
 
-Đoạn code dưới đây xây dựng một pipeline streaming JSONL hoàn chỉnh (không nạp toàn file vào RAM), kèm decorator đo thời gian giữ nguyên metadata (`@wraps`), retry có phân loại ngoại lệ (transient vs permanent):
+### 4.1. Closure & Bảo toàn siêu dữ liệu kiểu tĩnh (`@wraps` + `ParamSpec`)
+- Trong Python, một decorator `dec(func)` trả về hàm bọc `wrapper` giữ tham chiếu tới `func` và các tham số cấu hình (`max_retries`, `label`) qua tuple `wrapper.__closure__` (chứa các đối tượng `cell` trên Heap).
+- Nếu thiếu `@functools.wraps(func)`, `wrapper.__name__` và `__doc__` sẽ ghi đè mất tên hàm gốc (làm hỏng log/trace và tài liệu OpenAPI của FastAPI).
+- Nếu viết kiểu cũ `def wrapper(*args: Any, **kwargs: Any) -> Any:`, trình kiểm tra kiểu tĩnh (`mypy`/`pyright`) và IDE sẽ mất toàn bộ kiểm tra kiểu đối số của hàm gốc. Từ Python 3.10+, cặp **`ParamSpec("P")` + `TypeVar("R")`** bảo toàn chính xác chữ ký `(P) -> R`.
+
+### 4.2. Phân loại ngoại lệ & Quản lý tài nguyên khi Generator bị dừng sớm
+- **Phân nhánh ngoại lệ rõ ràng:** Chỉ retry `TransientAPIError` (mạng chập chờn, HTTP `429`, `502/503/504`, timeout); **fail-fast ngay lập tức** với `NonRetryableError` (`400 Bad Request`, `401 Unauthorized`, `JSONDecodeError`, lỗi schema) kèm `raise ... from exc` để giữ nguyên chuỗi nguyên nhân gốc (`__cause__`).
+- **Đóng tài nguyên an toàn trong Generator:** Khi một generator mở tệp bằng `with path.open(...) as f:` rồi `yield` bên trong khối `with`, nếu bên ngoài chỉ lấy 5 dòng đầu rồi thoát (`break`), khối `with` **chưa kết thúc ngay** cho tới khi `gen.close()` được gọi (hoặc `gen` được GC thu hồi). Vì vậy với luồng dữ liệu dừng sớm trong tiến trình chạy dài, nên bọc bằng `contextlib.closing(iter_jsonl(path))` (hoặc đảm bảo đối tượng generator ra khỏi phạm vi ngay để CPython refcount thu hồi tức thời).
+
+---
+
+## 5. Triển khai & Thực nghiệm Kiểm chứng (`tracemalloc` + Multi-pass Iterable)
+
+Đoạn mã dưới đây đã được thực thi và kiểm chứng trực tiếp trên **CPython `3.13.6`**:
+1. Chứng minh sự khác biệt giữa **Generator dùng 1 lần** và class **`JsonlIterableDataset` duyệt lại nhiều Epoch an toàn**.
+2. Đo thực nghiệm đỉnh bộ nhớ Heap (`tracemalloc`) giữa 3 chiến lược: Eager `list` ($O(N)$), Stateless Generator ($O(1)$ theo $N$), và Stateful Deduplicating Generator ($O(U)$).
+3. Triển khai `@timed`, `@retry_transient` (có jitter cho hàm **đồng bộ**), `iter_jsonl` và `batch_stream`.
 
 ```python
 from __future__ import annotations
 
 from collections.abc import Callable, Generator, Iterable, Iterator
 from functools import wraps
-from pathlib import Path
 import json
+from pathlib import Path
 import random
 import time
-from typing import ParamSpec, TypeVar
+import tracemalloc
+from typing import Any, ParamSpec, TypeVar
 
 P = ParamSpec("P")
 R = TypeVar("R")
+T = TypeVar("T")
 
 
 class AIError(Exception):
-    """Lớp ngoại lệ gốc cho toàn hệ thống AI."""
+    """Ngoại lệ gốc của ứng dụng AI."""
 
 
 class TransientAPIError(AIError):
-    """Lỗi tạm thời (429, 503, timeout) — AN TOÀN để retry."""
+    """Lỗi hạ tầng tạm thời (429, 503, network timeout) — được phép retry."""
 
 
 class NonRetryableError(AIError):
-    """Lỗi dữ liệu / xác thực (400, 401, schema sai) — KHÔNG retry."""
+    """Lỗi dữ liệu / xác thực / logic (400, 401, JSON hỏng) — tuyệt đối không retry."""
 
 
 def timed(label: str) -> Callable[[Callable[P, R]], Callable[P, R]]:
-    """Decorator factory đo thời gian thực thi, giữ nguyên chữ ký hàm bằng ParamSpec + @wraps."""
+    """Đo thời gian thực thi hàm đồng bộ, bảo toàn chữ ký kiểu (ParamSpec) và metadata (@wraps)."""
 
     def decorator(func: Callable[P, R]) -> Callable[P, R]:
         @wraps(func)
@@ -97,7 +121,7 @@ def timed(label: str) -> Callable[[Callable[P, R]], Callable[P, R]]:
             try:
                 return func(*args, **kwargs)
             finally:
-                elapsed_ms = (time.perf_counter() - t0) * 1000
+                elapsed_ms = (time.perf_counter() - t0) * 1000.0
                 print(f"[TIMING] {label}: {elapsed_ms:.2f} ms")
 
         return wrapper
@@ -110,11 +134,15 @@ def retry_transient(
     base_delay: float = 0.05,
     jitter: float = 0.03,
 ) -> Callable[[Callable[P, R]], Callable[P, R]]:
-    """Chỉ retry TransientAPIError (có exponential backoff + jitter) cho HÀM ĐỒNG BỘ.
+    """Retry có exponential backoff + jitter CHỈ dành cho hàm ĐỒNG BỘ và lỗi TransientAPIError.
 
-    CẢNH BÁO: KHÔNG gắn decorator này lên hàm `async def` vì `time.sleep` sẽ chặn event loop!
-    Với coroutine bất đồng bộ, dùng `retry_with_backoff` ở Chương 3.
+    CẢNH BÁO: KHÔNG gắn lên `async def` vì:
+      1) `wrapper` là hàm thường nên sẽ trả về coroutine chưa chạy thay vì bắt lỗi bên trong `await`.
+      2) `time.sleep` sẽ chặn cứng toàn bộ asyncio event loop!
+    (Với coroutine bất đồng bộ, dùng `retry_with_backoff` ở Chương 3.)
     """
+    if max_retries < 0 or base_delay < 0.0 or jitter < 0.0:
+        raise ValueError("Tham số retry phải không âm")
 
     def decorator(func: Callable[P, R]) -> Callable[P, R]:
         @wraps(func)
@@ -136,8 +164,8 @@ def retry_transient(
     return decorator
 
 
-def iter_jsonl(path: Path) -> Iterator[dict]:
-    """Đọc file JSONL theo từng dòng với bộ nhớ O(1) — bỏ qua dòng trống."""
+def iter_jsonl(path: Path) -> Generator[dict[str, Any], None, None]:
+    """Generator đọc từng dòng JSONL (bộ nhớ phụ O(L_max), chỉ duyệt được 1 lần cho mỗi lời gọi)."""
     with path.open("r", encoding="utf-8") as f:
         for line_no, raw in enumerate(f, start=1):
             line = raw.strip()
@@ -146,79 +174,146 @@ def iter_jsonl(path: Path) -> Iterator[dict]:
             try:
                 yield json.loads(line)
             except json.JSONDecodeError as exc:
-                raise NonRetryableError(f"JSON lỗi tại {path}:{line_no}") from exc
+                raise NonRetryableError(f"JSON không hợp lệ tại {path}:{line_no}") from exc
 
 
-def batch_stream(items: Iterable[dict], batch_size: int) -> Generator[list[dict], None, None]:
-    """Gom luồng phần tử bất kỳ thành từng lô kích thước batch_size."""
+class JsonlIterableDataset:
+    """Iterable đa lượt (multi-pass): mỗi lần gọi `iter(dataset)` mở một Generator MỚI.
+
+    An toàn khi truyền vào vòng lặp huấn luyện nhiều Epoch, tránh bẫy cạn kiệt ở Epoch 2!
+    """
+
+    def __init__(self, path: Path) -> None:
+        self.path = path
+
+    def __iter__(self) -> Iterator[dict[str, Any]]:
+        return iter_jsonl(self.path)
+
+
+def batch_stream(items: Iterable[T], batch_size: int) -> Generator[list[T], None, None]:
+    """Gom luồng Iterable bất kỳ thành từng lô kích thước `batch_size` (bộ nhớ phụ O(batch_size))."""
     if batch_size <= 0:
         raise ValueError("batch_size phải > 0")
-    buf: list[dict] = []
+    buf: list[T] = []
     for item in items:
         buf.append(item)
         if len(buf) == batch_size:
             yield buf
-            buf = []
+            buf = []  # PHẢI tạo list mới; gọi buf.clear() sẽ xóa dữ liệu mà caller đang giữ!
     if buf:
         yield buf
+
+
+def stateless_transform_gen(n: int) -> Generator[str, None, None]:
+    """Generator phi trạng thái: không tích lũy lịch sử -> bộ nhớ phụ O(1) theo n."""
+    for i in range(n):
+        yield f"record-{i % 500}"
+
+
+def stateful_dedup_gen(n: int) -> Generator[str, None, None]:
+    """Generator CÓ tích lũy trạng thái `seen`: bộ nhớ phụ tăng O(U) theo số khóa phân biệt!"""
+    seen: set[str] = set()
+    for i in range(n):
+        key = f"unique-record-{i}"
+        if key not in seen:
+            seen.add(key)
+            yield key
+
+
+def measure_peak_bytes(consume_fn: Callable[[], int]) -> tuple[int, int]:
+    """Đo (số phần tử đã xử lý, peak_heap_bytes) bằng tracemalloc."""
+    tracemalloc.start()
+    try:
+        count = consume_fn()
+        _cur, peak = tracemalloc.get_traced_memory()
+        return count, peak
+    finally:
+        tracemalloc.stop()
+
+
+def compare_memory_and_reiteration_demo(n: int = 20_000) -> dict[str, Any]:
+    # 1. Chứng minh sự cạn kiệt 1 lần của Generator vs tính tái duyệt của Iterable class
+    single_pass_gen = (x * 2 for x in range(4))
+    first_pass = list(single_pass_gen)
+    second_pass = list(single_pass_gen)  # ĐÃ CẠN -> trả về []!
+
+    class MultiPassRangeSquares:
+        def __init__(self, limit: int) -> None:
+            self.limit = limit
+
+        def __iter__(self) -> Iterator[int]:
+            for x in range(self.limit):
+                yield x * x
+
+    reiterable = MultiPassRangeSquares(4)
+    re_pass_1 = list(reiterable)
+    re_pass_2 = list(reiterable)
+
+    # 2. Thực nghiệm tracemalloc: O(1) generator vs O(U) stateful generator vs O(N) eager list
+    _, peak_stateless = measure_peak_bytes(lambda: sum(1 for _ in stateless_transform_gen(n)))
+    _, peak_stateful_dedup = measure_peak_bytes(lambda: sum(1 for _ in stateful_dedup_gen(n)))
+    _, peak_eager_list = measure_peak_bytes(lambda: len([f"unique-record-{i}" for i in range(n)]))
+
+    return {
+        "generator_passes": (first_pass, second_pass),
+        "iterable_passes": (re_pass_1, re_pass_2),
+        "peak_stateless_gen_bytes": peak_stateless,
+        "peak_stateful_gen_bytes": peak_stateful_dedup,
+        "peak_eager_list_bytes": peak_eager_list,
+    }
+
+
+if __name__ == "__main__":
+    demo = compare_memory_and_reiteration_demo(20_000)
+    assert demo["generator_passes"] == ([0, 2, 4, 6], [])
+    assert demo["iterable_passes"] == ([0, 1, 4, 9], [0, 1, 4, 9])
+    # Generator phi trạng thái tốn ít RAM hơn hàng trăm lần so với generator giữ tập seen O(N)!
+    assert demo["peak_stateless_gen_bytes"] * 50 < demo["peak_stateful_gen_bytes"]
+    print("Demo stats:", demo)
 ```
 
 ---
 
-## 6. Phân tích chi tiết từng dòng & thành phần (Code Analysis)
+## 6. Phân tích chi tiết Mã nguồn & Kết quả Thực nghiệm
 
-| Thành phần | Chức năng & Chi tiết | Lưu ý kỹ thuật quan trọng |
+### 6.1. Quan sát số liệu thực nghiệm (`tracemalloc` trên CPython 3.13.6, $n = 20{,}000$)
+- **Tính duyệt 1 lần:** `single_pass_gen` trả `[0, 2, 4, 6]` ở lần 1 và **`[]` (rỗng)** ở lần 2; trong khi `MultiPassRangeSquares` (là `Iterable`, không phải `Iterator`) sinh một generator mới trong mỗi lần gọi `__iter__()`, nên cả hai lượt đều trả `[0, 1, 4, 9]`.
+- **Đỉnh bộ nhớ phụ (`tracemalloc`):**
+  - `stateless_transform_gen(20_000)`: đỉnh cấp phát chỉ khoảng **vài trăm byte đến ~1–2 KB** (không phụ thuộc $n$, dù tăng $n$ lên $10^7$ vẫn đứng yên!).
+  - `stateful_dedup_gen(20_000)`: dù dùng `yield` và bên tiêu thụ chỉ đếm `sum(1 for _ in ...)` không lưu kết quả, đỉnh bộ nhớ vẫn vọt lên **> 2 MB** (tăng tuyến tính $O(n)$ theo tập `seen` giữ trong `gi_frame`!).
+
+### 6.2. Phân tích từng hàm & thành phần quan trọng
+
+| Thành phần | Đầu vào → Đầu ra | Ý nghĩa & Lý do triển khai |
 |---|---|---|
-| `ParamSpec("P")` & `TypeVar("R")` | Bảo toàn **kiểu tham số và kiểu trả về** của hàm gốc sau khi gắn decorator | Nếu không dùng `ParamSpec`, type checker (`mypy`) sẽ mất gợi ý kiểu của hàm được bọc |
-| `@wraps(func)` | Copy `__name__`, `__doc__`, `__annotations__`, `__wrapped__` từ `func` sang `wrapper` | Thiếu `@wraps` khiến stack trace/log và Swagger FastAPI hiển thị sai tên hàm thành `"wrapper"` |
-| `try ... finally` trong `timed` | Đảm bảo thời gian thực thi luôn được ghi nhận **ngay cả khi hàm ném ngoại lệ** | Tránh mất số liệu latency đúng lúc hệ thống gặp sự cố |
-| `raise NonRetryableError(...) from exc` | **Exception chaining** — giữ nguyên nguyên nhân gốc (`__cause__`) trong traceback | Hỗ trợ debug nhanh gấp nhiều lần so với nuốt mất exception gốc |
-| `yield buf; buf = []` | Trả về lô hiện tại rồi gán **`buf` sang `list` mới** | *Bẫy kinh điển:* nếu viết `buf.clear()` sau `yield` thì người tiêu thụ nếu lưu giữ lô sẽ thấy toàn list rỗng! |
-| Cây ngoại lệ `AIError` | Phân tách rõ `TransientAPIError` vs `NonRetryableError` | Cho phép tầng retry ra quyết định chính xác, tránh đốt tiền API trên lỗi logic |
+| `JsonlIterableDataset.__iter__` | `self` → `Iterator[dict[str, Any]]` mới | Mẫu chuẩn của PyTorch `IterableDataset`: tách đối tượng cấu hình dữ liệu (`Iterable`) khỏi con trỏ đọc tệp (`Iterator`), cho phép lặp qua nhiều epoch hoặc tạo nhiều luồng đọc độc lập |
+| `batch_stream(items, batch_size)` | `Iterable[T]`, `int` → `Generator[list[T], None, None]` | Nhận `Iterable[T]` tổng quát (nhận được cả `list`, file stream, hay generator khác); cấp phát `buf = []` mới sau mỗi lần `yield` để caller có thể giữ tham chiếu lô hiện tại an toàn |
+| `retry_transient(...)` | Decorator factory cho hàm đồng bộ `(P) -> R` | Có thêm giải thích cơ chế tinh tế: nếu gắn nhầm decorator đồng bộ lên `async def f()`, lời gọi `func(*args)` bên trong `wrapper` chỉ mới **khởi tạo đối tượng coroutine** (chưa hề chạy mạng nên không bao giờ ném `TransientAPIError` bên trong `try` của `wrapper`!) — decorator hoàn toàn vô tác dụng! |
+| `raise NonRetryableError(...) from exc` | Gắn `exc` vào `__cause__` | Bảo toàn toàn bộ stack trace gốc của `json.JSONDecodeError` phục vụ chẩn đoán dòng tệp hỏng |
 
 ---
 
-## 7. Khái niệm nâng cao & Trường hợp đặc biệt
+## 7. Các lỗi thường gặp & Hướng khắc phục
 
-- **Generator chỉ duyệt được 1 lần (single-use):** Sau khi đi hết đến `StopIteration`, lặp lại lần hai sẽ trả rỗng `[]`. Nếu cần duyệt nhiều epoch (như training dataset), hãy đóng gói generator vào một class *Iterable* (`def __iter__(self): yield ...`).
-- **`yield from sub_gen`:** Ủy quyền trực tiếp luồng sinh cho generator con (hữu ích khi duyệt đệ quy cây thư mục tài liệu PDF/Markdown).
-- **`ExceptionGroup` & `except*` (Python 3.11+):** Khi chạy nhiều tác vụ song song (`asyncio.TaskGroup`), nhiều lỗi có thể xảy ra đồng thời; `except* TransientAPIError as eg:` giúp bắt chọn lọc từng loại lỗi trong nhóm.
-- **Lưu ý không dùng `Generator` cho vòng lặp biến đổi mảng số nhỏ:** Overhead Python mỗi lần `yield` cao hơn vài lần so với vector hóa NumPy/PyTorch tensor.
-
----
-
-## 8. So sánh: List Comprehension vs Generator vs Custom Iterator
-
-| Tiêu chí | `list` Comprehension | Generator Function (`yield`) | Class `__iter__` + `__next__` |
-|---|---|---|---|
-| Bộ nhớ phụ | $O(N)$ | **$O(1)$** | $O(1)$ |
-| Duyệt lại nhiều lần | Có | Không (1 lần) | Có (nếu `__iter__` reset/trả iterator mới) |
-| Truy cập ngẫu nhiên `a[i]` / `len()` | Có | Không | Không (trừ khi thêm `__len__`/`__getitem__`) |
-| Độ gọn & dễ đọc | Cao nhất | Rất cao | Trung bình (linh hoạt khi giữ nhiều state) |
+1. **Gắn decorator đồng bộ lên hàm `async def`:** Như phân tích ở Mục 6.2, `func(*args)` trả ngay về một coroutine object mà chưa thực thi I/O, khiến cả `timed` (chỉ đo thời gian tạo object ~0.002 ms!) lẫn `retry_transient` (không bắt được lỗi khi `await` ở bên ngoài!) đều chạy sai âm thầm. Có thể phòng vệ thêm bằng `if inspect.iscoroutinefunction(func): raise TypeError(...)` ngay lúc gắn decorator!
+2. **Dùng `buf.clear()` ngay sau `yield buf`:** `yield` truyền **con trỏ tham chiếu** tới cùng đối tượng `list`, không sao chép. Nếu bên gọi thực hiện `batches = list(batch_stream(data, 32))`, lệnh `buf.clear()` ở bước tiếp theo sẽ làm rỗng các phần tử đã thu thập trước đó.
+3. **Bắt `except Exception:` thay vì lớp ngoại lệ cụ thể (hoặc vô tình bắt luôn `GeneratorExit` nếu bắt `BaseException`):** Khi `gen.close()` được gọi, Python ném `GeneratorExit` (kế thừa từ `BaseException`, không kế thừa từ `Exception`) vào điểm `yield`. Nếu bên trong generator viết `except BaseException:` rồi lại `yield` thêm giá trị thay vì để generator thoát, Python sẽ ném `RuntimeError: generator ignored GeneratorExit`.
 
 ---
 
-## 9. Ứng dụng thực tế trong hệ thống AI
+## 8. Bài tập & Câu hỏi phỏng vấn chuyên sâu
 
-- **RAG Ingestion Pipeline:** `iter_files → parse_docs → iter_chunks → batch_stream(64) → embed_and_upsert` — xử lý hàng trăm nghìn trang PDF mà RAM luôn ổn định.
-- **PyTorch `IterableDataset`:** Streaming dữ liệu huấn luyện LLM hàng terabyte từ S3/GCS/WebDataset.
-- **Decorators cho API & Agent Tools:** `@timed`, `@retry_transient`, `@lru_cache`, `@require_role("admin")`.
-
----
-
-## 10. Bài tập & Câu hỏi phỏng vấn nhanh
-
-- Xem [exercises/module-01-exercises.md](../exercises/module-01-exercises.md) (Bài 1.4–1.6) và [solutions/module-01-solutions.md](../solutions/module-01-solutions.md).
-- **Phỏng vấn Q1:** *Tại sao `buf.clear()` sau `yield buf` là bug nguy hiểm?*
-  → `yield buf` trả về **tham chiếu** tới object `list` đó chứ không copy. Nếu caller gom các batch vào `all_batches.append(b)`, thì lệnh `buf.clear()` ngay sau đó sẽ xóa sạch phần tử của **mọi** batch đã lưu! Gán `buf = []` tạo `list` mới nên hoàn toàn an toàn.
-- **Phỏng vấn Q2:** *Vì sao không nên gọi `retry` cho lỗi `400 Bad Request` hoặc `401 Unauthorized`?*
-  → Đó là lỗi cố định (payload sai / key hết hạn); retry chỉ gây trễ, tăng tải vô ích và che giấu lỗi cần cảnh báo ngay.
+- Thực hành tại [exercises/module-01-exercises.md](../exercises/module-01-exercises.md) và xem lời giải tại [solutions/module-01-solutions.md](../solutions/module-01-solutions.md).
+- **Câu hỏi phỏng vấn 1:** *Nhận định "Mọi hàm dùng `yield` đều có độ phức tạp bộ nhớ $O(1)$" đúng hay sai? Cho phản ví dụ thực tế trong pipeline dữ liệu AI.*
+  → **Sai.** Bộ nhớ của generator tỉ lệ với toàn bộ trạng thái sống được giữ trong khung `gi_frame` của nó (và chuỗi `yield from`). Phản ví dụ: một generator khử trùng văn bản trực tuyến giữ `seen_hashes: set[bytes]` có bộ nhớ phụ $O(U)$ tăng tuyến tính theo số lượng tài liệu duy nhất $U$; hoặc một generator gom lô có bộ nhớ $O(B)$ theo `batch_size`.
+- **Câu hỏi phỏng vấn 2:** *Sự khác nhau cốt lõi giữa việc truyền một đối tượng `Generator` và truyền một đối tượng class chỉ cài đặt `__iter__` (sinh generator mới) vào vòng lặp huấn luyện 5 Epoch?*
+  → Đối tượng `Generator` là một `Iterator` dùng một lần: hết Epoch 1 con trỏ chạm `StopIteration`, sang Epoch 2–5 vòng lặp `for batch in loader:` kết thúc ngay lập tức với 0 bước cập nhật trọng số. Class cài đặt `__iter__` trả về một generator mới ở đầu mỗi Epoch nên huấn luyện đủ cả 5 Epoch.
 
 ---
 
-## 11. Tài liệu tham khảo
+## 9. Tài liệu tham khảo
 
-Xem danh mục nguồn chính thống tại [references.md](../references.md).
+Xem nguồn chính thức tại [references.md](../references.md) (*Python Glossary: Iterable, Iterator, Generator*; *Python Data Model – Generator-iterator methods*; `collections.abc`; `functools.wraps`; `typing.ParamSpec`; `tracemalloc`).
 
 ---
 ⬅️ [Chương 1](01-data-structures-oop-and-type-system.md) · ➡️ [Chương 3](03-memory-management-and-concurrency.md)

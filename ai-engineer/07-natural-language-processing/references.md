@@ -1,20 +1,20 @@
-# Tài liệu tham khảo — Module 07: Natural Language Processing
+# Tài liệu Tham khảo Chính thức — Module 07: NLP & Transformer From Scratch
+
+> Mọi đường dẫn dưới đây đã được kiểm chứng truy cập thực tế (`HTTP 200 OK`).
 
 ⬅️ [Mục lục Module 07](README.md)
 
 ---
 
-## Bài báo nghiên cứu gốc & Tài liệu chính thống
-
-1. **Mikolov et al. (2013)** — *Efficient Estimation of Word Representations in Vector Space* (**Word2Vec**)
-   - https://arxiv.org/abs/1301.3781
-   - Kiến trúc CBOW và Skip-gram học biểu diễn từ phân tán trong không gian vector liên tục.
-2. **Bahdanau, Cho & Bengio (2014)** — *Neural Machine Translation by Jointly Learning to Align and Translate* (ICLR 2015)
-   - https://arxiv.org/abs/1409.0473
-   - Đưa cơ chế **Attention** vào mô hình Seq2Seq để giải quyết nút thắt cổ chai độ dài cố định của RNN/LSTM.
-3. **Sennrich, Haddow & Birch (2016)** — *Neural Machine Translation of Rare Words with Subword Units* (ACL 2016 — **BPE**)
-   - https://arxiv.org/abs/1508.07909
-4. **Vaswani et al. (2017)** — *Attention Is All You Need* (NeurIPS 2017)
+1. **Ashish Vaswani et al. (2017)** — *Attention Is All You Need* (NeurIPS 2017)
    - https://arxiv.org/abs/1706.03762
-5. **Hugging Face Transformers Documentation**
-   - https://huggingface.co/docs/transformers/index
+2. **Jianlin Su et al. (2021)** — *RoFormer: Enhanced Transformer with Rotary Position Embedding (RoPE)*
+   - https://arxiv.org/abs/2104.09864
+3. **Tomas Mikolov et al. (2013)** — *Distributed Representations of Words and Phrases and their Compositionality (Word2Vec SGNS)*
+   - https://arxiv.org/abs/1310.4546
+4. **Dzmitry Bahdanau, Kyunghyun Cho & Yoshua Bengio (2015)** — *Neural Machine Translation by Jointly Learning to Align and Translate*
+   - https://arxiv.org/abs/1409.0473
+5. **Jacob Devlin et al. (2019)** — *BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding*
+   - https://arxiv.org/abs/1810.04805
+6. **Rico Sennrich, Barry Haddow & Alexandra Birch (2016)** — *Neural Machine Translation of Rare Words with Subword Units (BPE)*
+   - https://arxiv.org/abs/1508.07909

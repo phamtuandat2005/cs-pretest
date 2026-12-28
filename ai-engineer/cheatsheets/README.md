@@ -48,7 +48,7 @@
 |---|---|
 | RAG trả lời sai | Parse đúng chưa? → Top 30 có chưa (`Recall@30`)? → Top 5 có chưa? → Prompt/Faithfulness? |
 | JSON vỡ / thiếu key | Bật Structured Outputs + kiểm tra `finish_reason == "length"` |
-| `429` khi chạy batch | Thêm `asyncio.Semaphore(N)` + exponential backoff + jitter |
+| `429` khi chạy batch | Thêm Token-Bucket Rate Limiter (`RPM`/`TPM` theo thời gian) + `asyncio.Semaphore(N)` (giới hạn in-flight) + exponential backoff + jitter |
 | Chi phí API tăng vọt | Kiểm tra Prompt Cache miss (đưa timestamp xuống cuối!), cắt bớt chunk/output, thêm model router |
 | Agent lặp vô hạn | Thêm `max_steps`, `seen_calls` loop detector, trả thông báo lỗi chỉ rõ cách sửa |
 | Fine-tune bị lặp không dừng | Kiểm tra `<EOS>` có bị mask chung với `<PAD>` không + kiểm tra chat template |

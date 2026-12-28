@@ -433,17 +433,17 @@
 <div id="homeView" class="home-wrap">
   <section class="hero">
     <span class="eyebrow">OPEN TEXTBOOK · HOSTED FREE ON GITHUB PAGES</span>
-    <h1>AI Engineering<br><span>From Fundamentals</span></h1>
-    <p class="lead">Giáo trình chuyên sâu <strong>13 modules</strong> bằng tiếng Việt: bản chất toán học, cơ chế bộ nhớ (CPU RAM / GPU VRAM / Stride), code mẫu phân tích từng hàm ngay trong bài, RAG, Agents, Fine-tuning và LLMOps.</p>
+    <h1>AI Engineering<br><span>From Scratch</span></h1>
+    <p class="lead">Giáo trình mở <strong>14 modules (00–13)</strong> bằng tiếng Việt đi từ <strong>con số 0</strong> (phần cứng, Big-O, Linux/Git, Python cơ bản) tới Toán học, Classical ML, Deep Learning, PyTorch, CV/VAE/Diffusion, NLP/Transformer, LLM, RAG, AI Agents, MLOps &amp; 7 Capstone Projects.</p>
     <div class="cta-row">
-      <a class="btn-primary" href="#/doc/01-python-for-ai/chapters/01-data-structures-oop-and-type-system.md">Bắt đầu đọc Module 01 →</a>
-      <a class="btn-secondary" href="#/doc/learning-paths/README.md">Chọn lộ trình học</a>
+      <a class="btn-primary" href="#/doc/00-cs-and-dev-foundations/lessons/01-computer-architecture-cpu-ram-gpu-and-data-representation.md">Bắt đầu từ Con số 0 (Module 00) →</a>
+      <a class="btn-secondary" href="#/doc/learning-paths/README.md">Chọn 1 trong 8 Lộ trình</a>
       <a class="btn-secondary" href="https://github.com/phamtuandat2005/cs-pretest/tree/main/ai-engineer" target="_blank" rel="noopener">Xem trên GitHub ↗</a>
     </div>
     <div class="stats-row">
-      <div class="stat"><div class="num">13</div><div class="lbl">Modules giáo trình</div></div>
-      <div class="stat"><div class="num" id="statLessons">0</div><div class="lbl">Bài học đang mở</div></div>
-      <div class="stat"><div class="num">10</div><div class="lbl">Sơ đồ minh họa PNG</div></div>
+      <div class="stat"><div class="num">14</div><div class="lbl">Modules (00 → 13)</div></div>
+      <div class="stat"><div class="num" id="statLessons">0</div><div class="lbl">Tài liệu &amp; Bài học</div></div>
+      <div class="stat"><div class="num">8</div><div class="lbl">Lộ trình học tập</div></div>
       <div class="stat"><div class="num" id="statDone">0%</div><div class="lbl">Tiến độ của bạn</div></div>
     </div>
     <div class="progress-track" title="Tiến độ đọc lưu trong trình duyệt"><div class="progress-fill" id="homeProgress"></div></div>
@@ -460,12 +460,11 @@
   </div>
 
   <div class="section-head">
-    <h2>Chương trình 13 Modules</h2>
+    <h2>Chương trình 14 Modules (00 → 13)</h2>
     <div class="filters" id="modFilters">
-      <button class="filter-btn on" data-f="all">Tất cả (13)</button>
+      <button class="filter-btn on" data-f="all">Tất cả (14)</button>
       <button class="filter-btn" data-f="done">Hoàn thành</button>
-      <button class="filter-btn" data-f="live">Đang có nội dung thực chiến</button>
-      <button class="filter-btn" data-f="soon">Sắp biên soạn</button>
+      <button class="filter-btn" data-f="live">Kèm Deep-Dive Phases</button>
     </div>
   </div>
   <div class="module-grid" id="moduleGrid"></div>
@@ -516,129 +515,199 @@ const STORE_THEME = "ai_eng_theme_v1";
 
 /* ====================== DANH MỤC 13 MODULES & BÀI HỌC ====================== */
 const MODULES = [
+  { id: "00", dir: "00-cs-and-dev-foundations", status: "done", badge: "Hoàn thành",
+    title: "CS & Dev Foundations (From Zero)",
+    desc: "CPU/RAM/GPU, Nhị phân/UTF-8/IEEE 754, Big-O, Linux/Git/venv, Traceback & Pytest.",
+    entry: "00-cs-and-dev-foundations/README.md" },
   { id: "01", dir: "01-python-for-ai", status: "done", badge: "Hoàn thành",
     title: "Python for AI Engineering",
-    desc: "Data Structures, OOP, Decorators, Generators, Memory/GC/GIL, Async, NumPy, Pandas, FastAPI SSE & Docker.",
+    desc: "Từ cơ bản (00a–00b) lên CPython Internals, Generators, Memory/GC/GIL, Async, NumPy/Pandas & FastAPI SSE.",
     entry: "01-python-for-ai/README.md" },
-  { id: "02", dir: "02-mathematics-for-ml", status: "soon", badge: "Đợt 2",
-    title: "Mathematics for Machine Learning",
-    desc: "Vector Space, SVD, Eigenvalues, Jacobian, Hessian và Optimization ứng dụng sâu cho ML.",
+  { id: "02", dir: "02-mathematics-for-ml", status: "done", badge: "Hoàn thành",
+    title: "Mathematics for AI From Scratch",
+    desc: "Vector, Ma trận, SVD/Power Iteration, Gradient/Jacobian/Hessian, Bayes/MLE/Cross-Entropy & Gradient Descent.",
     entry: "02-mathematics-for-ml/README.md" },
-  { id: "03", dir: "03-advanced-machine-learning", status: "soon", badge: "Đợt 3",
-    title: "Advanced Machine Learning",
-    desc: "Suy dẫn toán & triển khai từ đầu bằng NumPy/Scikit-learn, Feature Engineering & Hyperparameter Opt.",
+  { id: "03", dir: "03-advanced-machine-learning", status: "done", badge: "Hoàn thành",
+    title: "Data Engineering, SQL & Classical ML",
+    desc: "Làm sạch dữ liệu, SQL Window Functions, 10 thuật toán ML từ đầu, Data Leakage, Bias–Variance & Metrics.",
     entry: "03-advanced-machine-learning/README.md" },
-  { id: "04", dir: "04-deep-learning", status: "soon", badge: "Đợt 3",
-    title: "Deep Learning Fundamentals",
-    desc: "Computational Graph, suy dẫn Backpropagation ma trận, Optimizers, Normalization & Regularization.",
+  { id: "04", dir: "04-deep-learning", status: "done", badge: "Hoàn thành",
+    title: "Deep Learning Foundations",
+    desc: "MLP, Activations/Losses, Matrix Backprop & NumPy Mini-NN (Spiral 100%), AdamW, Xavier/He, RMSNorm & Residual.",
     entry: "04-deep-learning/README.md" },
-  { id: "05", dir: "05-pytorch-engineering", status: "soon", badge: "Đợt 2",
+  { id: "05", dir: "05-pytorch-engineering", status: "done", badge: "Hoàn thành",
     title: "PyTorch Engineering",
-    desc: "Tensor Storage/Stride/View/Reshape, Autograd internals, DataLoader, GPU VRAM, AMP & Distributed.",
+    desc: "Storage/Stride/View, Micro-Autograd DAG, Dynamic Padding DataLoader, Atomic Checkpoint, AMP BF16/FP16 & VRAM.",
     entry: "05-pytorch-engineering/README.md" },
-  { id: "06", dir: "06-computer-vision", status: "soon", badge: "Đợt 4",
-    title: "Computer Vision",
-    desc: "CNN, ResNet, EfficientNet, Transfer Learning, Object Detection (YOLO), Segmentation & ViT.",
+  { id: "06", dir: "06-computer-vision", status: "done", badge: "Hoàn thành",
+    title: "Computer Vision & Visual GenAI",
+    desc: "Conv2D/MaxPool, ResNet/ViT, IoU/NMS/YOLO, U-Net/Dice + Autoencoder, VAE (ELBO), GAN & Diffusion (DDPM).",
     entry: "06-computer-vision/README.md" },
-  { id: "07", dir: "07-natural-language-processing", status: "soon", badge: "Đợt 4",
-    title: "Natural Language Processing",
-    desc: "Tokenization, Word2Vec/GloVe, RNN/LSTM/GRU, Seq2Seq, Attention & Transformer NLP.",
+  { id: "07", dir: "07-natural-language-processing", status: "done", badge: "Hoàn thành",
+    title: "NLP & Transformer From Scratch",
+    desc: "BPE Tokenizer, Word2Vec SGNS, RNN/LSTM, Multi-Head Attention, Causal Mask, RoPE, SwiGLU & Tiny Transformer.",
     entry: "07-natural-language-processing/README.md" },
-  { id: "08", dir: "08-generative-ai-llm", status: "live", badge: "Bản thực chiến",
+  { id: "08", dir: "08-generative-ai-llm", status: "live", badge: "Hoàn thành + Phases",
     title: "Generative AI & Large Language Models",
-    desc: "LLM internals, BPE, Prefill/Decode, Prompt Caching, LoRA/QLoRA/DoRA, DPO & GRPO.",
-    entry: "phases/02-llm-foundations-and-prompting/README.md" },
-  { id: "09", dir: "09-rag-engineering", status: "live", badge: "Bản thực chiến",
+    desc: "Tiny Causal LM, Temp/Top-k/Top-p, KV Cache, INT8 Quantization, LoRA/DoRA/QLoRA, DPO & GRPO.",
+    entry: "08-generative-ai-llm/README.md" },
+  { id: "09", dir: "09-rag-engineering", status: "live", badge: "Hoàn thành + Phases",
     title: "RAG Engineering",
-    desc: "Parsing PDF, Chunking, Embeddings, BM25, HNSW, Hybrid RRF, Reranking, ACL & Citations.",
-    entry: "phases/03-embeddings-vectordb-and-search/README.md" },
-  { id: "10", dir: "10-agentic-ai", status: "live", badge: "Bản thực chiến",
+    desc: "Dense + Okapi BM25 + RRF, pgvector HNSW SQL, Chunking, ACL, Citations & RAG Evaluation không framework.",
+    entry: "09-rag-engineering/README.md" },
+  { id: "10", dir: "10-agentic-ai", status: "live", badge: "Hoàn thành + Phases",
     title: "Agentic AI & Safety",
-    desc: "Workflow vs Agent, ReAct an toàn, HITL, MCP, Evals Pyramid, Tracing & OWASP Top 10.",
-    entry: "phases/05-agents-tools-and-mcp/README.md" },
-  { id: "11", dir: "11-mlops-deployment", status: "live", badge: "Bản thực chiến",
-    title: "MLOps & AI Deployment",
-    desc: "Quantization, vLLM PagedAttention, Continuous Batching, LLM Gateway, Fallback & Monitoring.",
-    entry: "phases/08-serving-inference-and-llmops/README.md" },
-  { id: "12", dir: "12-ai-research", status: "soon", badge: "Đợt 6",
-    title: "AI Research & Advanced Engineering",
-    desc: "Reading Papers, Experimental Design, Ablation Study, Benchmarking & Research-to-Production.",
+    desc: "Chatbot vs Workflow vs Agent, Safe ReAct Loop (Idempotency/Budget), MCP JSON-RPC & OWASP Rule of Two.",
+    entry: "10-agentic-ai/README.md" },
+  { id: "11", dir: "11-mlops-deployment", status: "live", badge: "Hoàn thành + Phases",
+    title: "AI App Engineering, MLOps & LLMOps",
+    desc: "LRU/TTL Cache, SQLite Log, p50/p95/p99, Registry/Docker/CI-CD, vLLM Serving & Drift PSI.",
+    entry: "11-mlops-deployment/README.md" },
+  { id: "12", dir: "12-ai-research", status: "done", badge: "Hoàn thành",
+    title: "AI Research & Responsible AI",
+    desc: "3-Pass Paper Reading, Ablation Study, Paired Bootstrap Significance, PII Redaction & Fairness Metrics.",
     entry: "12-ai-research/README.md" },
-  { id: "13", dir: "13-practical-projects", status: "live", badge: "Bản thực chiến",
-    title: "Practical Projects & System Design",
-    desc: "4 Case Study System Design, ước lượng QPS/RAM/VRAM/Cost, Portfolio & 37 câu phỏng vấn.",
-    entry: "phases/09-ai-system-design/README.md" }
+  { id: "13", dir: "13-practical-projects", status: "live", badge: "Hoàn thành + Phases",
+    title: "AI System Design & 7 Capstones",
+    desc: "Trade-off kiến trúc mở rộng, 4 Case Study System Design, 7 Dự án Capstone tăng dần độ khó & Phỏng vấn.",
+    entry: "13-practical-projects/README.md" }
 ];
 
 const NAV_GROUPS = [
-  { label: "Tổng quan & Lộ trình", items: [
+  { label: "Tổng quan & 8 Lộ trình", open: true, items: [
     { title: "Trang chủ Giáo trình (MD)", path: "README.md" },
-    { title: "Roadmap 13 Modules", path: "ROADMAP.md" },
-    { title: "Lộ trình rút gọn", path: "learning-paths/README.md" },
+    { title: "Roadmap 14 Modules", path: "ROADMAP.md" },
+    { title: "8 Lộ trình học theo mục tiêu", path: "learning-paths/README.md" },
+    { title: "Tiến độ (PROGRESS.md)", path: "PROGRESS.md" },
+    { title: "Báo cáo Kiểm định Cuối", path: "FINAL_AUDIT_REPORT.md" },
+    { title: "Khuôn mẫu Bài học", path: "LESSON_TEMPLATE.md" },
+    { title: "Hướng dẫn Đóng góp", path: "CONTRIBUTING.md" },
     { title: "Cheatsheets nhanh", path: "cheatsheets/README.md" },
-    { title: "Glossary (20 thuật ngữ)", path: "glossary/README.md" },
+    { title: "Glossary (Thuật ngữ chuẩn)", path: "glossary/README.md" },
     { title: "Dự án Portfolio", path: "projects/README.md" },
     { title: "Phỏng vấn 4 vòng", path: "interviews/README.md" },
   ]},
-  { label: "Module 01 · Python for AI ✅", open: true, items: [
+  { label: "00 · CS & Dev Foundations ✅", items: [
+    { title: "Tổng quan Module 00", path: "00-cs-and-dev-foundations/README.md" },
+    { title: "01: CPU/RAM/GPU & Dữ liệu", path: "00-cs-and-dev-foundations/lessons/01-computer-architecture-cpu-ram-gpu-and-data-representation.md" },
+    { title: "02: Tư duy Giải thuật & Big-O", path: "00-cs-and-dev-foundations/lessons/02-algorithmic-thinking-and-big-o-from-scratch.md" },
+    { title: "03: Linux, Git & Python Env", path: "00-cs-and-dev-foundations/lessons/03-terminal-linux-git-and-python-environment.md" },
+    { title: "04: Debug, Traceback & Pytest", path: "00-cs-and-dev-foundations/lessons/04-debugging-reading-tracebacks-testing-and-project-structure.md" },
+    { title: "Bài tập Module 00", path: "00-cs-and-dev-foundations/exercises/module-00-exercises.md" },
+    { title: "Lời giải Module 00", path: "00-cs-and-dev-foundations/solutions/module-00-solutions.md" },
+    { title: "Tham khảo Module 00", path: "00-cs-and-dev-foundations/references.md" },
+  ]},
+  { label: "01 · Python for AI ✅", items: [
     { title: "Tổng quan Module 01", path: "01-python-for-ai/README.md" },
-    { title: "Ch 1: Data Structures, OOP & Types", path: "01-python-for-ai/chapters/01-data-structures-oop-and-type-system.md" },
-    { title: "Ch 2: Decorators, Generators & Errors", path: "01-python-for-ai/chapters/02-decorators-generators-iterators-and-exceptions.md" },
-    { title: "Ch 3: Memory, GC, GIL & Async", path: "01-python-for-ai/chapters/03-memory-management-and-concurrency.md" },
-    { title: "Ch 4: NumPy & Pandas chuyên sâu", path: "01-python-for-ai/chapters/04-numpy-and-pandas-for-ai.md" },
-    { title: "Ch 5: FastAPI SSE, Testing & Docker", path: "01-python-for-ai/chapters/05-production-python-fastapi-and-docker.md" },
+    { title: "Ch 00a: Python Cơ bản", path: "01-python-for-ai/chapters/00a-python-programming-basics-variables-control-flow-and-functions.md" },
+    { title: "Ch 00b: Containers, Files & Modules", path: "01-python-for-ai/chapters/00b-core-containers-mutability-files-and-modules.md" },
+    { title: "Ch 01: Data Structures, OOP & Types", path: "01-python-for-ai/chapters/01-data-structures-oop-and-type-system.md" },
+    { title: "Ch 02: Decorators, Generators & Errors", path: "01-python-for-ai/chapters/02-decorators-generators-iterators-and-exceptions.md" },
+    { title: "Ch 03: Memory, GC, GIL & Async", path: "01-python-for-ai/chapters/03-memory-management-and-concurrency.md" },
+    { title: "Ch 04: NumPy & Pandas chuyên sâu", path: "01-python-for-ai/chapters/04-numpy-and-pandas-for-ai.md" },
+    { title: "Ch 05: FastAPI SSE & Docker", path: "01-python-for-ai/chapters/05-production-python-fastapi-and-docker.md" },
     { title: "Bài tập Module 01", path: "01-python-for-ai/exercises/module-01-exercises.md" },
-    { title: "Lời giải chi tiết Module 01", path: "01-python-for-ai/solutions/module-01-solutions.md" },
-    { title: "Tài liệu tham khảo (Refs)", path: "01-python-for-ai/references.md" },
+    { title: "Lời giải Module 01", path: "01-python-for-ai/solutions/module-01-solutions.md" },
+    { title: "Tham khảo Module 01", path: "01-python-for-ai/references.md" },
   ]},
-  { label: "Applied AI (Đã kiểm định)", open: true, items: [
-    { title: "LLM Foundations & Prompting", path: "phases/02-llm-foundations-and-prompting/README.md" },
-    { title: "Embeddings, Vector DB & BM25/RRF", path: "phases/03-embeddings-vectordb-and-search/README.md" },
-    { title: "RAG Production End-to-End", path: "phases/04-rag-production-end-to-end/README.md" },
-    { title: "AI Agents, Tool Calling & MCP", path: "phases/05-agents-tools-and-mcp/README.md" },
-    { title: "Fine-Tuning, LoRA/DoRA/QLoRA & DPO", path: "phases/06-finetuning-peft-and-post-training/README.md" },
-    { title: "Evals, Tracing & Guardrails", path: "phases/07-evals-observability-and-guardrails/README.md" },
-    { title: "Serving, vLLM & LLMOps", path: "phases/08-serving-inference-and-llmops/README.md" },
-    { title: "AI System Design (4 Cases)", path: "phases/09-ai-system-design/README.md" },
-    { title: "Portfolio, CV & 37 câu PV", path: "phases/10-capstone-and-interviews/README.md" },
+  { label: "02 · Mathematics for AI ✅", items: [
+    { title: "Tổng quan Module 02", path: "02-mathematics-for-ml/README.md" },
+    { title: "01: Vector, Chuẩn & Cosine", path: "02-mathematics-for-ml/lessons/01-vectors-norms-inner-products-and-geometric-intuition.md" },
+    { title: "02: Ma trận, Tensor & Condition", path: "02-mathematics-for-ml/lessons/02-matrices-tensors-multiplication-and-memory-layout.md" },
+    { title: "03: Trị riêng & SVD từ Đầu", path: "02-mathematics-for-ml/lessons/03-eigenvalues-eigenvectors-and-svd-from-scratch.md" },
+    { title: "04: Gradient, Jacobian & Hessian", path: "02-mathematics-for-ml/lessons/04-calculus-partial-derivatives-chain-rule-jacobian-and-hessian.md" },
+    { title: "05: Xác suất, Bayes, MLE & CE", path: "02-mathematics-for-ml/lessons/05-probability-statistics-and-bayes-for-ai.md" },
+    { title: "06: Optimization & Gradient Descent", path: "02-mathematics-for-ml/lessons/06-optimization-and-gradient-descent-from-scratch.md" },
+    { title: "Bài tập Module 02", path: "02-mathematics-for-ml/exercises/module-02-exercises.md" },
+    { title: "Lời giải Module 02", path: "02-mathematics-for-ml/solutions/module-02-solutions.md" },
+    { title: "Tham khảo Module 02", path: "02-mathematics-for-ml/references.md" },
   ]},
-  { label: "Bài tập, Lời giải & Refs (02–10)", items: [
-    { title: "Bài 02 · Bài tập", path: "phases/02-llm-foundations-and-prompting/exercises/exercises.md" },
-    { title: "Bài 02 · Lời giải", path: "phases/02-llm-foundations-and-prompting/solutions/solutions.md" },
-    { title: "Bài 02 · Tài liệu tham khảo", path: "phases/02-llm-foundations-and-prompting/references.md" },
-    { title: "Bài 03 · Bài tập", path: "phases/03-embeddings-vectordb-and-search/exercises/exercises.md" },
-    { title: "Bài 03 · Lời giải", path: "phases/03-embeddings-vectordb-and-search/solutions/solutions.md" },
-    { title: "Bài 03 · Tài liệu tham khảo", path: "phases/03-embeddings-vectordb-and-search/references.md" },
-    { title: "Bài 04 · Bài tập", path: "phases/04-rag-production-end-to-end/exercises/exercises.md" },
-    { title: "Bài 04 · Lời giải", path: "phases/04-rag-production-end-to-end/solutions/solutions.md" },
-    { title: "Bài 04 · Tài liệu tham khảo", path: "phases/04-rag-production-end-to-end/references.md" },
-    { title: "Bài 05 · Bài tập", path: "phases/05-agents-tools-and-mcp/exercises/exercises.md" },
-    { title: "Bài 05 · Lời giải", path: "phases/05-agents-tools-and-mcp/solutions/solutions.md" },
-    { title: "Bài 05 · Tài liệu tham khảo", path: "phases/05-agents-tools-and-mcp/references.md" },
-    { title: "Bài 06 · Bài tập", path: "phases/06-finetuning-peft-and-post-training/exercises/exercises.md" },
-    { title: "Bài 06 · Lời giải", path: "phases/06-finetuning-peft-and-post-training/solutions/solutions.md" },
-    { title: "Bài 06 · Tài liệu tham khảo", path: "phases/06-finetuning-peft-and-post-training/references.md" },
-    { title: "Bài 07 · Bài tập", path: "phases/07-evals-observability-and-guardrails/exercises/exercises.md" },
-    { title: "Bài 07 · Lời giải", path: "phases/07-evals-observability-and-guardrails/solutions/solutions.md" },
-    { title: "Bài 07 · Tài liệu tham khảo", path: "phases/07-evals-observability-and-guardrails/references.md" },
-    { title: "Bài 08 · Bài tập", path: "phases/08-serving-inference-and-llmops/exercises/exercises.md" },
-    { title: "Bài 08 · Lời giải", path: "phases/08-serving-inference-and-llmops/solutions/solutions.md" },
-    { title: "Bài 08 · Tài liệu tham khảo", path: "phases/08-serving-inference-and-llmops/references.md" },
-    { title: "Bài 09 · Bài tập", path: "phases/09-ai-system-design/exercises/exercises.md" },
-    { title: "Bài 09 · Lời giải", path: "phases/09-ai-system-design/solutions/solutions.md" },
-    { title: "Bài 09 · Tài liệu tham khảo", path: "phases/09-ai-system-design/references.md" },
-    { title: "Bài 10 · Bài tập", path: "phases/10-capstone-and-interviews/exercises/exercises.md" },
-    { title: "Bài 10 · Lời giải", path: "phases/10-capstone-and-interviews/solutions/solutions.md" },
-    { title: "Bài 10 · Tài liệu tham khảo", path: "phases/10-capstone-and-interviews/references.md" },
+  { label: "03 · Data, SQL & Classical ML ✅", items: [
+    { title: "Tổng quan Module 03", path: "03-advanced-machine-learning/README.md" },
+    { title: "01: Data Cleaning, SQL & Pipeline", path: "03-advanced-machine-learning/lessons/01-data-engineering-cleaning-feature-pipelines-and-sql.md" },
+    { title: "02: Linear, Ridge, Lasso & Logistic", path: "03-advanced-machine-learning/lessons/02-linear-and-logistic-regression-with-regularization-from-scratch.md" },
+    { title: "03: KNN, Naive Bayes & SVM", path: "03-advanced-machine-learning/lessons/03-knn-naive-bayes-and-support-vector-machines-from-scratch.md" },
+    { title: "04: CART, Random Forest & GBDT", path: "03-advanced-machine-learning/lessons/04-decision-trees-random-forest-and-gradient-boosting-from-scratch.md" },
+    { title: "05: K-Means++, DBSCAN & PCA", path: "03-advanced-machine-learning/lessons/05-unsupervised-learning-kmeans-and-pca-from-scratch.md" },
+    { title: "06: Data Leakage, Bias–Var & Metrics", path: "03-advanced-machine-learning/lessons/06-model-evaluation-data-leakage-bias-variance-and-hyperparameter-tuning.md" },
+    { title: "Bài tập Module 03", path: "03-advanced-machine-learning/exercises/module-03-exercises.md" },
+    { title: "Lời giải Module 03", path: "03-advanced-machine-learning/solutions/module-03-solutions.md" },
+    { title: "Tham khảo Module 03", path: "03-advanced-machine-learning/references.md" },
   ]},
-  { label: "Modules chờ biên soạn", items: [
-    { title: "02 · Mathematics for ML", path: "02-mathematics-for-ml/README.md" },
-    { title: "03 · Advanced Machine Learning", path: "03-advanced-machine-learning/README.md" },
-    { title: "04 · Deep Learning Fundamentals", path: "04-deep-learning/README.md" },
-    { title: "05 · PyTorch Engineering", path: "05-pytorch-engineering/README.md" },
-    { title: "06 · Computer Vision", path: "06-computer-vision/README.md" },
-    { title: "07 · Natural Language Processing", path: "07-natural-language-processing/README.md" },
-    { title: "12 · AI Research & Eng.", path: "12-ai-research/README.md" },
+  { label: "04 · Deep Learning Foundations ✅", items: [
+    { title: "Tổng quan Module 04", path: "04-deep-learning/README.md" },
+    { title: "01: Perceptron, MLP & XOR", path: "04-deep-learning/lessons/01-perceptron-mlp-and-universal-approximation.md" },
+    { title: "02: Activations & Loss Functions", path: "04-deep-learning/lessons/02-activation-functions-and-loss-functions.md" },
+    { title: "03: Matrix Backprop & NumPy NN", path: "04-deep-learning/lessons/03-computational-graph-and-matrix-backpropagation-from-scratch.md" },
+    { title: "04: AdamW & Cosine LR Schedule", path: "04-deep-learning/lessons/04-optimizers-sgd-momentum-rmsprop-adam-and-adamw.md" },
+    { title: "05: Init, Norm, Dropout & Residual", path: "04-deep-learning/lessons/05-initialization-normalization-dropout-and-residual-connections.md" },
+    { title: "Bài tập Module 04", path: "04-deep-learning/exercises/module-04-exercises.md" },
+    { title: "Lời giải Module 04", path: "04-deep-learning/solutions/module-04-solutions.md" },
+    { title: "Tham khảo Module 04", path: "04-deep-learning/references.md" },
+  ]},
+  { label: "05 · PyTorch Engineering ✅", items: [
+    { title: "Tổng quan Module 05", path: "05-pytorch-engineering/README.md" },
+    { title: "01: Storage, Strides & View", path: "05-pytorch-engineering/lessons/01-tensor-storage-strides-views-and-broadcasting.md" },
+    { title: "02: Micro-Autograd DAG Engine", path: "05-pytorch-engineering/lessons/02-autograd-engine-and-computational-graph-from-scratch.md" },
+    { title: "03: nn.Module & Dynamic DataLoader", path: "05-pytorch-engineering/lessons/03-nn-module-dataset-dataloader-and-batching.md" },
+    { title: "04: Loop Tái lập & Atomic Ckpt", path: "05-pytorch-engineering/lessons/04-reproducible-training-loop-checkpointing-and-inference.md" },
+    { title: "05: GPU, AMP BF16/FP16 & VRAM", path: "05-pytorch-engineering/lessons/05-gpu-computing-mixed-precision-amp-and-vram-optimization.md" },
+    { title: "Bài tập Module 05", path: "05-pytorch-engineering/exercises/module-05-exercises.md" },
+    { title: "Lời giải Module 05", path: "05-pytorch-engineering/solutions/module-05-solutions.md" },
+    { title: "Tham khảo Module 05", path: "05-pytorch-engineering/references.md" },
+  ]},
+  { label: "06 · CV & Visual GenAI ✅", items: [
+    { title: "Tổng quan Module 06", path: "06-computer-vision/README.md" },
+    { title: "01: Conv2D & MaxPool2D", path: "06-computer-vision/lessons/01-image-representation-convolution-and-pooling-from-scratch.md" },
+    { title: "02: ResNet, Transfer & ViT", path: "06-computer-vision/lessons/02-cnn-architectures-resnet-transfer-learning-and-vit.md" },
+    { title: "03: YOLO (IoU/NMS) & U-Net (Dice)", path: "06-computer-vision/lessons/03-object-detection-yolo-iou-nms-and-segmentation-unet.md" },
+    { title: "04: Autoencoder & VAE (ELBO)", path: "06-computer-vision/lessons/04-generative-models-autoencoder-and-vae-from-scratch.md" },
+    { title: "05: GAN & Diffusion (DDPM)", path: "06-computer-vision/lessons/05-generative-models-gan-and-diffusion-ddpm-from-scratch.md" },
+    { title: "Bài tập Module 06", path: "06-computer-vision/exercises/module-06-exercises.md" },
+    { title: "Lời giải Module 06", path: "06-computer-vision/solutions/module-06-solutions.md" },
+    { title: "Tham khảo Module 06", path: "06-computer-vision/references.md" },
+  ]},
+  { label: "07 · NLP & Transformer ✅", items: [
+    { title: "Tổng quan Module 07", path: "07-natural-language-processing/README.md" },
+    { title: "01: BPE Tokenization & PPL", path: "07-natural-language-processing/lessons/01-text-representation-ngram-and-bpe-tokenization-from-scratch.md" },
+    { title: "02: Word2Vec SGNS từ Đầu", path: "07-natural-language-processing/lessons/02-word-embeddings-and-word2vec-skipgram-from-scratch.md" },
+    { title: "03: RNN, LSTM, GRU & Attention", path: "07-natural-language-processing/lessons/03-sequence-modeling-rnn-lstm-gru-and-seq2seq-attention.md" },
+    { title: "04: Q/K/V & Multi-Head Attention", path: "07-natural-language-processing/lessons/04-transformer-self-attention-and-multi-head-attention-from-scratch.md" },
+    { title: "05: RoPE, SwiGLU & Tiny Transformer", path: "07-natural-language-processing/lessons/05-transformer-positional-encoding-rope-ffn-and-full-architecture.md" },
+    { title: "Bài tập Module 07", path: "07-natural-language-processing/exercises/module-07-exercises.md" },
+    { title: "Lời giải Module 07", path: "07-natural-language-processing/solutions/module-07-solutions.md" },
+    { title: "Tham khảo Module 07", path: "07-natural-language-processing/references.md" },
+  ]},
+  { label: "08–13 · LLM, RAG, Agents, MLOps ✅", items: [
+    { title: "08 · Tổng quan LLM & Post-Training", path: "08-generative-ai-llm/README.md" },
+    { title: "08 · 01: Tiny Causal LM & KV Cache", path: "08-generative-ai-llm/lessons/01-tiny-causal-lm-and-decoding-from-scratch.md" },
+    { title: "08 · 02: Quant, LoRA/DoRA & DPO", path: "08-generative-ai-llm/lessons/02-lora-dora-quantization-and-alignment.md" },
+    { title: "09 · Tổng quan RAG Engineering", path: "09-rag-engineering/README.md" },
+    { title: "09 · 01: BM25, RRF & pgvector", path: "09-rag-engineering/lessons/01-semantic-search-bm25-rrf-and-hnsw-from-scratch.md" },
+    { title: "09 · 02: RAG Không Framework & Eval", path: "09-rag-engineering/lessons/02-rag-without-frameworks-and-evaluation.md" },
+    { title: "10 · Tổng quan Agentic AI", path: "10-agentic-ai/README.md" },
+    { title: "10 · 01: Safe ReAct Loop từ Đầu", path: "10-agentic-ai/lessons/01-chatbot-vs-workflow-vs-agent-and-react-from-scratch.md" },
+    { title: "10 · 02: MCP & OWASP Rule of Two", path: "10-agentic-ai/lessons/02-memory-multi-agent-mcp-and-owasp-guardrails.md" },
+    { title: "11 · Tổng quan MLOps & LLMOps", path: "11-mlops-deployment/README.md" },
+    { title: "11 · 01: TTLCache, Log & p95/p99", path: "11-mlops-deployment/lessons/01-ai-app-engineering-fastapi-caching-and-observability.md" },
+    { title: "11 · 02: Registry, vLLM & Drift PSI", path: "11-mlops-deployment/lessons/02-mlops-llmops-registry-drift-and-serving.md" },
+    { title: "12 · Nghiên cứu AI & Safety", path: "12-ai-research/README.md" },
+    { title: "12 · 01: Paper Reading & Bootstrap", path: "12-ai-research/lessons/01-reading-papers-ablation-and-reproducibility.md" },
+    { title: "12 · 02: PII Redaction & Fairness", path: "12-ai-research/lessons/02-ai-safety-privacy-and-responsible-ai.md" },
+    { title: "12 · Bài tập & Lời giải", path: "12-ai-research/exercises/module-12-exercises.md" },
+    { title: "12 · Lời giải", path: "12-ai-research/solutions/module-12-solutions.md" },
+    { title: "13 · AI System Design & 7 Capstones", path: "13-practical-projects/README.md" },
+  ]},
+  { label: "Deep-Dive Applied Phases (02–10)", items: [
+    { title: "Phase 02 · LLM & Prompting", path: "phases/02-llm-foundations-and-prompting/README.md" },
+    { title: "Phase 03 · Embeddings & Vector DB", path: "phases/03-embeddings-vectordb-and-search/README.md" },
+    { title: "Phase 04 · RAG Production", path: "phases/04-rag-production-end-to-end/README.md" },
+    { title: "Phase 05 · Agents, Tools & MCP", path: "phases/05-agents-tools-and-mcp/README.md" },
+    { title: "Phase 06 · Fine-Tuning & PEFT", path: "phases/06-finetuning-peft-and-post-training/README.md" },
+    { title: "Phase 07 · Evals & Guardrails", path: "phases/07-evals-observability-and-guardrails/README.md" },
+    { title: "Phase 08 · Serving & vLLM", path: "phases/08-serving-inference-and-llmops/README.md" },
+    { title: "Phase 09 · AI System Design", path: "phases/09-ai-system-design/README.md" },
+    { title: "Phase 10 · Capstone & Interviews", path: "phases/10-capstone-and-interviews/README.md" },
   ]},
 ];
 
@@ -648,7 +717,7 @@ NAV_GROUPS.forEach(g => g.items.forEach(it => {
 }));
 
 const TRACKABLE_LESSONS = FLAT_LESSONS.filter(x =>
-  x.path.startsWith("01-python-for-ai/") || x.path.startsWith("phases/")
+  /^(0\d|1\d)-/.test(x.path) || x.path.startsWith("phases/")
 );
 
 /* ====================== STATE & HELPERS ====================== */
