@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Engineering — Giáo trình chuyên sâu | Từ nền tảng đến đi làm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" id="hljs-theme" href="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/styles/github.min.css">
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/lib/core.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/lib/languages/python.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/lib/languages/bash.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/lib/languages/json.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/lib/languages/dockerfile.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/lib/languages/sql.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<style>
+  :root {
+    --font-display: 'VT323', ui-monospace, 'JetBrains Mono', monospace;
+    --font-body: 'Source Serif 4', 'Iowan Old Style', Georgia, serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+
+    --bg: #fafaf5;
+    --bg-surface: #f3f1e8;
+    --bg-surface-hover: #ece9dc;
+    --ink: #1a1a1a;
+    --ink-soft: #4a4a4a;
+    --ink-mute: #646460;
+    --rule: #1a1a1a;
+    --rule-soft: rgba(26, 26, 26, 0.16);
+    --paper-rule: rgba(26, 26, 26, 0.08);
+    --blueprint: #3553ff;
+    --blueprint-hover: #2840d6;
+    --blueprint-tint: rgba(53, 83, 255, 0.08);
+    --blueprint-tint-strong: rgba(53, 83, 255, 0.16);
+    --ok: #15803d;
+    --ok-bg: rgba(21, 128, 61, 0.10);
+    --warn: #b45309;
+    --warn-bg: rgba(180, 83, 9, 0.10);
+    --code-bg: #efece0;
+    --header-bg: rgba(250, 250, 245, 0.94);
+    --shadow-hard: 3px 3px 0 var(--ink);
+    --shadow-hard-lg: 5px 5px 0 var(--ink);
+  }
+
+  [data-theme="dark"] {
+    --bg: #0a0d1a;
+    --bg-surface: #131830;
+    --bg-surface-hover: #1b2244;
+    --ink: #e8e6dc;
+    --ink-soft: #b2b0a8;
+    --ink-mute: #8e909c;
+    --rule: #4b5580;
+    --rule-soft: rgba(232, 230, 220, 0.18);
+    --paper-rule: rgba(130, 150, 255, 0.08);
+    --blueprint: #6b84ff;
+    --blueprint-hover: #8ba0ff;
+    --blueprint-tint: rgba(107, 132, 255, 0.14);
+    --blueprint-tint-strong: rgba(107, 132, 255, 0.24);
+    --ok: #4ade80;
+    --ok-bg: rgba(74, 222, 128, 0.14);
+    --warn: #fbbf24;
+    --warn-bg: rgba(251, 191, 36, 0.14);
+    --code-bg: #11162b;
+    --header-bg: rgba(10, 13, 26, 0.94);
+    --shadow-hard: 3px 3px 0 rgba(107, 132, 255, 0.55);
+    --shadow-hard-lg: 5px 5px 0 rgba(107, 132, 255, 0.55);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--font-body);
+    background-color: var(--bg);
+    background-image: radial-gradient(var(--paper-rule) 1px, transparent 1px);
+    background-size: 20px 20px;
+    color: var(--ink);
+    line-height: 1.68;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Header */
+  header.topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: var(--header-bg);
+    backdrop-filter: blur(8px);
+    border-bottom: 1.5px solid var(--rule);
+    height: 62px;
+  }
+  .topbar-inner {
+    max-width: 1380px; height: 100%; margin: 0 auto; padding: 0 20px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    text-decoration: none; color: var(--ink); font-family: var(--font-mono);
+    font-weight: 700; font-size: 14px; letter-spacing: -0.02em; white-space: nowrap;
+  }
+  .brand-mark {
+    display: inline-grid; place-items: center; width: 28px; height: 28px;
+    background: var(--blueprint); color: #fff; border: 1.5px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink); font-family: var(--font-display); font-size: 19px;
+  }
+  nav.top-links { display: flex; gap: 4px; margin-left: 8px; }
+  nav.top-links a {
+    font-family: var(--font-mono); font-size: 12.5px; color: var(--ink-soft);
+    text-decoration: none; padding: 6px 10px; border: 1px solid transparent;
+    transition: 150ms;
+  }
+  nav.top-links a:hover, nav.top-links a.active {
+    color: var(--blueprint); background: var(--blueprint-tint); border-color: var(--blueprint);
+  }
+  .top-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .icon-btn {
+    font-family: var(--font-mono); font-size: 12px; color: var(--ink);
+    background: var(--bg-surface); border: 1.5px solid var(--rule);
+    padding: 6px 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    box-shadow: 2px 2px 0 var(--ink); transition: transform 120ms, box-shadow 120ms, background 120ms;
+  }
+  .icon-btn:hover { background: var(--bg-surface-hover); }
+  .icon-btn:active { transform: translate(2px, 2px); box-shadow: none; }
+  .menu-toggle { display: none; }
+  kbd {
+    font-family: var(--font-mono); font-size: 10.5px;
+    padding: 1px 5px; border: 1px solid var(--rule-soft); background: var(--bg); color: var(--ink-mute);
+  }
+
+  /* Home Landing */
+  .home-wrap { max-width: 1120px; margin: 0 auto; padding: 48px 20px 80px; }
+  .hero {
+    border: 1.5px solid var(--rule); background: var(--bg);
+    padding: 42px 40px; box-shadow: var(--shadow-hard-lg); margin-bottom: 36px;
+    position: relative;
+  }
+  .eyebrow {
+    font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--blueprint); background: var(--blueprint-tint); border: 1px solid var(--blueprint);
+    display: inline-block; padding: 3px 10px; margin-bottom: 18px; font-weight: 700;
+  }
+  .hero h1 {
+    font-family: var(--font-display); font-size: clamp(46px, 7vw, 76px);
+    line-height: 0.96; margin: 0 0 16px; letter-spacing: 0.01em; font-weight: 400;
+  }
+  .hero h1 span { color: var(--blueprint); }
+  .hero p.lead {
+    font-size: 19px; color: var(--ink-soft); max-width: 720px; margin: 0 0 26px;
+  }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn-primary, .btn-secondary {
+    font-family: var(--font-mono); font-size: 13.5px; font-weight: 700;
+    padding: 11px 20px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+    border: 1.5px solid var(--ink); cursor: pointer;
+    transition: transform 140ms, box-shadow 140ms, background 140ms;
+  }
+  .btn-primary {
+    background: var(--blueprint); color: #fff; box-shadow: var(--shadow-hard);
+  }
+  .btn-primary:hover { background: var(--blueprint-hover); }
+  .btn-secondary {
+    background: var(--bg-surface); color: var(--ink); box-shadow: var(--shadow-hard);
+  }
+  .btn-secondary:hover { background: var(--bg-surface-hover); }
+  .btn-primary:active, .btn-secondary:active { transform: translate(3px, 3px); box-shadow: none; }
+
+  .stats-row {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 30px;
+    padding-top: 24px; border-top: 1px dashed var(--rule-soft);
+  }
+  .stat .num { font-family: var(--font-display); font-size: 38px; line-height: 1; color: var(--blueprint); }
+  .stat .lbl { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-mute); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+
+  .section-head {
+    display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    margin: 44px 0 18px; border-bottom: 1.5px solid var(--rule); padding-bottom: 10px;
+  }
+  .section-head h2 {
+    font-family: var(--font-display); font-size: 34px; margin: 0; font-weight: 400; letter-spacing: 0.02em;
+  }
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filter-btn {
+    font-family: var(--font-mono); font-size: 12px; padding: 5px 11px;
+    border: 1.5px solid var(--rule-soft); background: var(--bg); color: var(--ink-soft); cursor: pointer;
+  }
+  .filter-btn.on, .filter-btn:hover {
+    border-color: var(--blueprint); color: var(--blueprint); background: var(--blueprint-tint); font-weight: 700;
+  }
+
+  /* 4-step loop */
+  .loop-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .loop-card {
+    background: var(--bg-surface); border: 1.5px solid var(--rule); padding: 18px;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .loop-card .step { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; color: var(--blueprint); }
+  .loop-card h3 { font-family: var(--font-mono); font-size: 14.5px; margin: 6px 0 6px; }
+  .loop-card p { font-size: 14px; color: var(--ink-soft); margin: 0; line-height: 1.5; }
+
+  /* Module grid */
+  .module-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .mod-card {
+    display: flex; flex-direction: column; text-decoration: none; color: inherit;
+    background: var(--bg); border: 1.5px solid var(--rule); padding: 18px;
+    box-shadow: var(--shadow-hard); transition: transform 150ms, box-shadow 150ms, border-color 150ms;
+  }
+  .mod-card:hover { transform: translate(-2px, -2px); box-shadow: var(--shadow-hard-lg); border-color: var(--blueprint); }
+  .mod-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .mod-num { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--ink-mute); }
+  .badge {
+    font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; padding: 2px 7px;
+    border: 1px solid currentColor; text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap;
+  }
+  .badge.done { color: var(--blueprint); background: var(--blueprint-tint); }
+  .badge.live { color: var(--ok); background: var(--ok-bg); }
+  .badge.soon { color: var(--ink-mute); background: var(--bg-surface); border-color: var(--rule-soft); }
+  .mod-card h3 { font-family: var(--font-body); font-size: 18px; font-weight: 700; margin: 0 0 6px; line-height: 1.3; }
+  .mod-card p { font-size: 14px; color: var(--ink-soft); margin: 0 0 14px; flex: 1; line-height: 1.5; }
+  .mod-foot { font-family: var(--font-mono); font-size: 11.5px; color: var(--blueprint); display: flex; justify-content: space-between; align-items: center; }
+
+  .hub-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .hub-card {
+    text-decoration: none; color: inherit; background: var(--bg-surface);
+    border: 1.5px solid var(--rule); padding: 16px 18px; box-shadow: 2px 2px 0 var(--ink);
+    transition: transform 140ms, border-color 140ms;
+  }
+  .hub-card:hover { transform: translate(-1px, -1px); border-color: var(--blueprint); }
+  .hub-card b { font-family: var(--font-mono); font-size: 13.5px; color: var(--blueprint); display: block; margin-bottom: 4px; }
+  .hub-card span { font-size: 14px; color: var(--ink-soft); }
+
+  /* Progress bar */
+  .progress-track { height: 7px; background: var(--bg-surface); border: 1px solid var(--rule); margin-top: 10px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--blueprint); width: 0%; transition: width 250ms ease; }
+
+  /* Reader Layout */
+  .reader-shell {
+    max-width: 1420px; margin: 0 auto; display: grid;
+    grid-template-columns: 290px minmax(0, 1fr) 230px; min-height: calc(100vh - 62px);
+  }
+  aside.sidebar {
+    border-right: 1px solid var(--rule-soft); background: var(--bg-surface);
+    padding: 18px 14px 40px; position: sticky; top: 62px; height: calc(100vh - 62px); overflow-y: auto;
+  }
+  .side-group { margin-bottom: 12px; }
+  .side-group summary {
+    font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--ink);
+    cursor: pointer; padding: 6px 8px; list-style: none; display: flex; justify-content: space-between; align-items: center;
+    border-left: 2px solid transparent;
+  }
+  .side-group summary::-webkit-details-marker { display: none; }
+  .side-group summary:hover { background: var(--bg-surface-hover); }
+  .side-group[open] summary { border-left-color: var(--blueprint); color: var(--blueprint); }
+  .side-items { padding: 2px 0 4px 10px; display: grid; gap: 2px; }
+  .side-link {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    font-family: var(--font-mono); font-size: 11.8px; color: var(--ink-soft);
+    text-decoration: none; padding: 5px 8px; border-left: 2px solid transparent; line-height: 1.35;
+  }
+  .side-link:hover { color: var(--ink); background: var(--bg-surface-hover); }
+  .side-link.active { color: var(--blueprint); background: var(--blueprint-tint); border-left-color: var(--blueprint); font-weight: 700; }
+  .side-link .chk { color: var(--ok); font-weight: 700; flex-shrink: 0; }
+
+  article.doc-main { padding: 34px 44px 80px; min-width: 0; max-width: 860px; width: 100%; margin: 0 auto; }
+  .doc-meta {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    font-family: var(--font-mono); font-size: 12px; color: var(--ink-mute);
+    margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px dashed var(--rule-soft);
+  }
+  .doc-meta a { color: var(--blueprint); text-decoration: none; }
+  .doc-meta a:hover { text-decoration: underline; }
+
+  /* Rendered Markdown Typography */
+  .md-body { font-size: 17.5px; color: var(--ink); }
+  .md-body h1 { font-family: var(--font-display); font-size: 44px; line-height: 1.05; font-weight: 400; margin: 0 0 18px; color: var(--ink); border-bottom: 2px solid var(--rule); padding-bottom: 10px; }
+  .md-body h2 { font-family: var(--font-body); font-size: 26px; font-weight: 700; margin: 38px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--rule-soft); scroll-margin-top: 82px; }
+  .md-body h3 { font-family: var(--font-body); font-size: 20px; font-weight: 700; margin: 26px 0 8px; scroll-margin-top: 82px; }
+  .md-body p { margin: 12px 0; }
+  .md-body a { color: var(--blueprint); text-decoration: underline; text-underline-offset: 3px; }
+  .md-body blockquote {
+    margin: 18px 0; padding: 12px 18px; border-left: 4px solid var(--blueprint);
+    background: var(--blueprint-tint); color: var(--ink); font-size: 16px;
+  }
+  .md-body blockquote p { margin: 4px 0; }
+  .md-body ul, .md-body ol { padding-left: 24px; margin: 10px 0; }
+  .md-body li { margin: 5px 0; }
+  .md-body img {
+    max-width: 100%; height: auto; display: block; margin: 20px auto;
+    border: 1.5px solid var(--rule); background: #fff; box-shadow: var(--shadow-hard); padding: 6px;
+  }
+  .md-body hr { border: none; border-top: 1px dashed var(--rule-soft); margin: 28px 0; }
+  .md-body code {
+    font-family: var(--font-mono); font-size: 0.84em; background: var(--code-bg);
+    padding: 2px 5px; border: 1px solid var(--paper-rule);
+  }
+  .code-wrap { position: relative; margin: 18px 0; border: 1.5px solid var(--rule); background: var(--code-bg); box-shadow: 2px 2px 0 var(--ink); }
+  .code-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 5px 10px; border-bottom: 1px solid var(--rule-soft);
+    font-family: var(--font-mono); font-size: 11px; color: var(--ink-mute); background: var(--bg-surface);
+  }
+  .copy-btn {
+    font-family: var(--font-mono); font-size: 11px; background: var(--bg); color: var(--ink);
+    border: 1px solid var(--rule-soft); padding: 2px 8px; cursor: pointer;
+  }
+  .copy-btn:hover { border-color: var(--blueprint); color: var(--blueprint); }
+  .md-body pre { margin: 0; padding: 14px 16px; overflow-x: auto; font-size: 13.5px; line-height: 1.55; background: transparent; }
+  .md-body pre code { background: none; border: none; padding: 0; font-size: inherit; }
+  .table-scroll { overflow-x: auto; margin: 18px 0; border: 1.5px solid var(--rule); box-shadow: 2px 2px 0 var(--ink); }
+  .md-body table { width: 100%; border-collapse: collapse; font-size: 14.5px; background: var(--bg); }
+  .md-body th, .md-body td { border-bottom: 1px solid var(--rule-soft); border-right: 1px solid var(--paper-rule); padding: 9px 12px; text-align: left; vertical-align: top; }
+  .md-body th { background: var(--bg-surface); font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; border-bottom: 1.5px solid var(--rule); }
+  .md-body tr:last-child td { border-bottom: none; }
+  .md-body .katex-display { overflow-x: auto; padding: 8px 0; }
+  .mermaid-box {
+    margin: 20px 0; padding: 16px; background: var(--bg-surface);
+    border: 1.5px solid var(--rule); overflow-x: auto; text-align: center;
+  }
+
+  /* Lesson Footer Controls */
+  .doc-actions {
+    margin-top: 38px; padding-top: 22px; border-top: 1.5px solid var(--rule);
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .done-toggle {
+    align-self: flex-start; font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+    padding: 9px 16px; border: 1.5px solid var(--ink); background: var(--bg-surface); color: var(--ink);
+    box-shadow: 2px 2px 0 var(--ink); cursor: pointer;
+  }
+  .done-toggle.checked { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); box-shadow: 2px 2px 0 var(--ok); }
+  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .pager a {
+    text-decoration: none; color: var(--ink); background: var(--bg-surface);
+    border: 1.5px solid var(--rule); padding: 12px 14px; font-family: var(--font-mono); font-size: 12.5px;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+  .pager a:hover { border-color: var(--blueprint); color: var(--blueprint); }
+  .pager a.next { text-align: right; }
+  .pager a small { display: block; color: var(--ink-mute); font-size: 10.5px; margin-bottom: 3px; }
+
+  /* Right TOC */
+  aside.toc {
+    padding: 34px 16px 40px; position: sticky; top: 62px; height: calc(100vh - 62px); overflow-y: auto;
+    border-left: 1px solid var(--rule-soft);
+  }
+  .toc h4 { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-mute); margin: 0 0 10px; }
+  .toc a {
+    display: block; font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-soft);
+    text-decoration: none; padding: 4px 0 4px 10px; border-left: 2px solid transparent; line-height: 1.38;
+  }
+  .toc a.h3 { padding-left: 20px; font-size: 11px; }
+  .toc a:hover, .toc a.active { color: var(--blueprint); border-left-color: var(--blueprint); }
+
+  /* Search Modal */
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 90; background: rgba(10, 13, 26, 0.55);
+    display: grid; place-items: start center; padding: 80px 16px 20px;
+  }
+  .modal {
+    width: 100%; max-width: 600px; background: var(--bg); border: 2px solid var(--rule);
+    box-shadow: var(--shadow-hard-lg); overflow: hidden;
+  }
+  .modal input {
+    width: 100%; border: none; border-bottom: 1.5px solid var(--rule);
+    padding: 14px 16px; font-family: var(--font-mono); font-size: 14px;
+    background: var(--bg); color: var(--ink); outline: none;
+  }
+  .search-results { max-height: 380px; overflow-y: auto; }
+  .sr-item {
+    display: block; padding: 10px 16px; text-decoration: none; color: var(--ink);
+    border-bottom: 1px solid var(--paper-rule); font-family: var(--font-mono); font-size: 12.5px;
+  }
+  .sr-item:hover { background: var(--blueprint-tint); color: var(--blueprint); }
+  .sr-item small { display: block; color: var(--ink-mute); font-size: 11px; margin-top: 2px; }
+
+  footer.site-foot {
+    border-top: 1.5px solid var(--rule); background: var(--bg-surface);
+    padding: 20px; text-align: center; font-family: var(--font-mono); font-size: 12px; color: var(--ink-mute);
+  }
+  footer.site-foot a { color: var(--blueprint); text-decoration: none; }
+
+  .loading { font-family: var(--font-mono); font-size: 14px; color: var(--ink-mute); padding: 40px 0; }
+  .hidden { display: none !important; }
+
+  @media (max-width: 1160px) {
+    .reader-shell { grid-template-columns: 260px minmax(0, 1fr); }
+    aside.toc { display: none; }
+  }
+  @media (max-width: 900px) {
+    .loop-grid, .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .module-grid, .hub-grid { grid-template-columns: repeat(2, 1fr); }
+    .reader-shell { grid-template-columns: 1fr; }
+    aside.sidebar {
+      position: fixed; left: 0; top: 62px; width: 290px; z-index: 50;
+      transform: translateX(-105%); transition: transform 220ms ease; box-shadow: var(--shadow-hard-lg);
+    }
+    aside.sidebar.open { transform: translateX(0); }
+    .menu-toggle { display: inline-flex; }
+    article.doc-main { padding: 24px 18px 60px; }
+    nav.top-links { display: none; }
+  }
+  @media (max-width: 580px) {
+    .hero { padding: 26px 20px; }
+    .module-grid, .hub-grid, .loop-grid, .pager { grid-template-columns: 1fr; }
+    .pager a.next { text-align: left; }
+    kbd { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <button class="icon-btn menu-toggle" id="btnMenu" aria-label="Mở menu">☰</button>
+    <a class="brand" href="#/">
+      <span class="brand-mark">AI</span>
+      <span>AI Engineering</span>
+    </a>
+    <nav class="top-links">
+      <a href="#/" id="navHome">Trang chủ</a>
+      <a href="#/doc/01-python-for-ai/README.md" id="navStart">Module 01</a>
+      <a href="#/doc/ROADMAP.md">Roadmap</a>
+      <a href="#/doc/cheatsheets/README.md">Cheatsheets</a>
+      <a href="#/doc/glossary/README.md">Glossary</a>
+      <a href="../quiz/">Pretest Quiz ↗</a>
+    </nav>
+    <div class="top-actions">
+      <button class="icon-btn" id="btnSearch">🔍 Tìm kiếm <kbd>Ctrl K</kbd></button>
+      <button class="icon-btn" id="btnTheme" title="Đổi giao diện Sáng / Tối">☾</button>
+    </div>
+  </div>
+</header>
+
+<!-- LANDING VIEW -->
+<div id="homeView" class="home-wrap">
+  <section class="hero">
+    <span class="eyebrow">OPEN TEXTBOOK · HOSTED FREE ON GITHUB PAGES</span>
+    <h1>AI Engineering<br><span>From Fundamentals</span></h1>
+    <p class="lead">Giáo trình chuyên sâu <strong>13 modules</strong> bằng tiếng Việt: bản chất toán học, cơ chế bộ nhớ (CPU RAM / GPU VRAM / Stride), code mẫu phân tích từng hàm ngay trong bài, RAG, Agents, Fine-tuning và LLMOps.</p>
+    <div class="cta-row">
+      <a class="btn-primary" href="#/doc/01-python-for-ai/chapters/01-data-structures-oop-and-type-system.md">Bắt đầu đọc Module 01 →</a>
+      <a class="btn-secondary" href="#/doc/learning-paths/README.md">Chọn lộ trình học</a>
+      <a class="btn-secondary" href="https://github.com/phamtuandat2005/cs-pretest/tree/main/ai-engineer" target="_blank" rel="noopener">Xem trên GitHub ↗</a>
+    </div>
+    <div class="stats-row">
+      <div class="stat"><div class="num">13</div><div class="lbl">Modules giáo trình</div></div>
+      <div class="stat"><div class="num" id="statLessons">0</div><div class="lbl">Bài học đang mở</div></div>
+      <div class="stat"><div class="num">10</div><div class="lbl">Sơ đồ minh họa PNG</div></div>
+      <div class="stat"><div class="num" id="statDone">0%</div><div class="lbl">Tiến độ của bạn</div></div>
+    </div>
+    <div class="progress-track" title="Tiến độ đọc lưu trong trình duyệt"><div class="progress-fill" id="homeProgress"></div></div>
+  </section>
+
+  <div class="section-head">
+    <h2>Phương pháp học 4 bước</h2>
+  </div>
+  <div class="loop-grid">
+    <div class="loop-card"><div class="step">01 / PROBLEM</div><h3>Vấn đề &amp; động cơ</h3><p>Vì sao kỹ thuật này ra đời? Hệ thống AI thật sẽ hỏng như thế nào nếu không nắm nó?</p></div>
+    <div class="loop-card"><div class="step">02 / CONCEPT &amp; MATH</div><h3>Nguyên lý &amp; Toán</h3><p>Giải thích trực giác, sơ đồ, công thức LaTeX từng ký hiệu và ví dụ tính tay đầy đủ.</p></div>
+    <div class="loop-card"><div class="step">03 / MEMORY &amp; CODE</div><h3>Bộ nhớ &amp; Code analysis</h3><p>Stack/Heap, Stride/View/Copy, code Python sạch kèm bảng phân tích từng dòng &amp; độ phức tạp.</p></div>
+    <div class="loop-card"><div class="step">04 / PRACTICE</div><h3>Bài tập &amp; Phỏng vấn</h3><p>Bài tập có lời giải chi tiết, bảng Troubleshooting, câu hỏi phỏng vấn và tài liệu gốc.</p></div>
+  </div>
+
+  <div class="section-head">
+    <h2>Chương trình 13 Modules</h2>
+    <div class="filters" id="modFilters">
+      <button class="filter-btn on" data-f="all">Tất cả (13)</button>
+      <button class="filter-btn" data-f="done">Hoàn thành</button>
+      <button class="filter-btn" data-f="live">Đang có nội dung thực chiến</button>
+      <button class="filter-btn" data-f="soon">Sắp biên soạn</button>
+    </div>
+  </div>
+  <div class="module-grid" id="moduleGrid"></div>
+
+  <div class="section-head">
+    <h2>Trung tâm tra cứu &amp; Luyện thi</h2>
+  </div>
+  <div class="hub-grid">
+    <a class="hub-card" href="#/doc/learning-paths/README.md"><b>learning-paths/</b><span>3 lộ trình: Fresher (16 tuần), Backend→AI, ML→LLM.</span></a>
+    <a class="hub-card" href="#/doc/cheatsheets/README.md"><b>cheatsheets/</b><span>Bảng nhẩm nhanh Cost, RAM, VRAM, Sampling &amp; Debug.</span></a>
+    <a class="hub-card" href="#/doc/glossary/README.md"><b>glossary/</b><span>Từ điển 20 thuật ngữ: Hiểu lầm phổ biến vs Định nghĩa đúng.</span></a>
+    <a class="hub-card" href="#/doc/projects/README.md"><b>projects/</b><span>4 đề bài Portfolio có Acceptance Criteria rõ ràng.</span></a>
+    <a class="hub-card" href="#/doc/interviews/README.md"><b>interviews/</b><span>Luyện phỏng vấn 4 vòng, rubric tự chấm &amp; 5 đề Take-home.</span></a>
+    <a class="hub-card" href="../index.html"><b>cs-pretest/ ↗</b><span>Quay về trang ôn tập &amp; thi thử Pretest 51 câu.</span></a>
+  </div>
+</div>
+
+<!-- READER VIEW -->
+<div id="readerView" class="reader-shell hidden">
+  <aside class="sidebar" id="sidebar"></aside>
+  <article class="doc-main">
+    <div class="doc-meta" id="docMeta"></div>
+    <div class="md-body" id="docBody"><div class="loading">Đang tải bài học...</div></div>
+    <div class="doc-actions hidden" id="docActions">
+      <button class="done-toggle" id="btnDone">☐ Đánh dấu đã hoàn thành</button>
+      <div class="pager" id="docPager"></div>
+    </div>
+  </article>
+  <aside class="toc" id="toc"></aside>
+</div>
+
+<!-- SEARCH MODAL -->
+<div class="modal-bg hidden" id="searchModal">
+  <div class="modal">
+    <input type="text" id="searchInput" placeholder="Tìm bài học, chương, chủ đề (vd: RAG, LoRA, Async, BM25, HNSW)..." autocomplete="off">
+    <div class="search-results" id="searchResults"></div>
+  </div>
+</div>
+
+<footer class="site-foot">
+  Lấy cảm hứng thiết kế Blueprint Paper từ <a href="https://aiengineeringfromscratch.com/" target="_blank" rel="noopener">aiengineeringfromscratch.com</a> · Triển khai miễn phí bằng GitHub Pages · <a href="https://github.com/phamtuandat2005/cs-pretest" target="_blank" rel="noopener">Repository GitHub</a>
+</footer>
+
+<script>
+const GITHUB_BLOB = "https://github.com/phamtuandat2005/cs-pretest/blob/main/ai-engineer/";
+const STORE_DONE = "ai_eng_read_v1";
+const STORE_THEME = "ai_eng_theme_v1";
+
+/* ====================== DANH MỤC 13 MODULES & BÀI HỌC ====================== */
+const MODULES = [
+  { id: "01", dir: "01-python-for-ai", status: "done", badge: "Hoàn thành",
+    title: "Python for AI Engineering",
+    desc: "Data Structures, OOP, Decorators, Generators, Memory/GC/GIL, Async, NumPy, Pandas, FastAPI SSE & Docker.",
+    entry: "01-python-for-ai/README.md" },
+  { id: "02", dir: "02-mathematics-for-ml", status: "soon", badge: "Đợt 2",
+    title: "Mathematics for Machine Learning",
+    desc: "Vector Space, SVD, Eigenvalues, Jacobian, Hessian và Optimization ứng dụng sâu cho ML.",
+    entry: "02-mathematics-for-ml/README.md" },
+  { id: "03", dir: "03-advanced-machine-learning", status: "soon", badge: "Đợt 3",
+    title: "Advanced Machine Learning",
+    desc: "Suy dẫn toán & triển khai từ đầu bằng NumPy/Scikit-learn, Feature Engineering & Hyperparameter Opt.",
+    entry: "03-advanced-machine-learning/README.md" },
+  { id: "04", dir: "04-deep-learning", status: "soon", badge: "Đợt 3",
+    title: "Deep Learning Fundamentals",
+    desc: "Computational Graph, suy dẫn Backpropagation ma trận, Optimizers, Normalization & Regularization.",
+    entry: "04-deep-learning/README.md" },
+  { id: "05", dir: "05-pytorch-engineering", status: "soon", badge: "Đợt 2",
+    title: "PyTorch Engineering",
+    desc: "Tensor Storage/Stride/View/Reshape, Autograd internals, DataLoader, GPU VRAM, AMP & Distributed.",
+    entry: "05-pytorch-engineering/README.md" },
+  { id: "06", dir: "06-computer-vision", status: "soon", badge: "Đợt 4",
+    title: "Computer Vision",
+    desc: "CNN, ResNet, EfficientNet, Transfer Learning, Object Detection (YOLO), Segmentation & ViT.",
+    entry: "06-computer-vision/README.md" },
+  { id: "07", dir: "07-natural-language-processing", status: "soon", badge: "Đợt 4",
+    title: "Natural Language Processing",
+    desc: "Tokenization, Word2Vec/GloVe, RNN/LSTM/GRU, Seq2Seq, Attention & Transformer NLP.",
+    entry: "07-natural-language-processing/README.md" },
+  { id: "08", dir: "08-generative-ai-llm", status: "live", badge: "Bản thực chiến",
+    title: "Generative AI & Large Language Models",
+    desc: "LLM internals, BPE, Prefill/Decode, Prompt Caching, LoRA/QLoRA/DoRA, DPO & GRPO.",
+    entry: "phases/02-llm-foundations-and-prompting/README.md" },
+  { id: "09", dir: "09-rag-engineering", status: "live", badge: "Bản thực chiến",
+    title: "RAG Engineering",
+    desc: "Parsing PDF, Chunking, Embeddings, BM25, HNSW, Hybrid RRF, Reranking, ACL & Citations.",
+    entry: "phases/03-embeddings-vectordb-and-search/README.md" },
+  { id: "10", dir: "10-agentic-ai", status: "live", badge: "Bản thực chiến",
+    title: "Agentic AI & Safety",
+    desc: "Workflow vs Agent, ReAct an toàn, HITL, MCP, Evals Pyramid, Tracing & OWASP Top 10.",
+    entry: "phases/05-agents-tools-and-mcp/README.md" },
+  { id: "11", dir: "11-mlops-deployment", status: "live", badge: "Bản thực chiến",
+    title: "MLOps & AI Deployment",
+    desc: "Quantization, vLLM PagedAttention, Continuous Batching, LLM Gateway, Fallback & Monitoring.",
+    entry: "phases/08-serving-inference-and-llmops/README.md" },
+  { id: "12", dir: "12-ai-research", status: "soon", badge: "Đợt 6",
+    title: "AI Research & Advanced Engineering",
+    desc: "Reading Papers, Experimental Design, Ablation Study, Benchmarking & Research-to-Production.",
+    entry: "12-ai-research/README.md" },
+  { id: "13", dir: "13-practical-projects", status: "live", badge: "Bản thực chiến",
+    title: "Practical Projects & System Design",
+    desc: "4 Case Study System Design, ước lượng QPS/RAM/VRAM/Cost, Portfolio & 37 câu phỏng vấn.",
+    entry: "phases/09-ai-system-design/README.md" }
+];
+
+const NAV_GROUPS = [
+  { label: "Tổng quan & Lộ trình", items: [
+    { title: "Trang chủ Giáo trình (MD)", path: "README.md" },
+    { title: "Roadmap 13 Modules", path: "ROADMAP.md" },
+    { title: "Lộ trình rút gọn", path: "learning-paths/README.md" },
+    { title: "Cheatsheets nhanh", path: "cheatsheets/README.md" },
+    { title: "Glossary (20 thuật ngữ)", path: "glossary/README.md" },
+    { title: "Dự án Portfolio", path: "projects/README.md" },
+    { title: "Phỏng vấn 4 vòng", path: "interviews/README.md" },
+  ]},
+  { label: "Module 01 · Python for AI ✅", open: true, items: [
+    { title: "Tổng quan Module 01", path: "01-python-for-ai/README.md" },
+    { title: "Ch 1: Data Structures, OOP & Types", path: "01-python-for-ai/chapters/01-data-structures-oop-and-type-system.md" },
+    { title: "Ch 2: Decorators, Generators & Errors", path: "01-python-for-ai/chapters/02-decorators-generators-iterators-and-exceptions.md" },
+    { title: "Ch 3: Memory, GC, GIL & Async", path: "01-python-for-ai/chapters/03-memory-management-and-concurrency.md" },
+    { title: "Ch 4: NumPy & Pandas chuyên sâu", path: "01-python-for-ai/chapters/04-numpy-and-pandas-for-ai.md" },
+    { title: "Ch 5: FastAPI SSE, Testing & Docker", path: "01-python-for-ai/chapters/05-production-python-fastapi-and-docker.md" },
+    { title: "Bài tập Module 01", path: "01-python-for-ai/exercises/module-01-exercises.md" },
+    { title: "Lời giải chi tiết Module 01", path: "01-python-for-ai/solutions/module-01-solutions.md" },
+    { title: "Tài liệu tham khảo (Refs)", path: "01-python-for-ai/references.md" },
+  ]},
+  { label: "Applied AI (Đang nâng cấp)", open: true, items: [
+    { title: "LLM Foundations & Prompting", path: "phases/02-llm-foundations-and-prompting/README.md" },
+    { title: "Embeddings, Vector DB & BM25/RRF", path: "phases/03-embeddings-vectordb-and-search/README.md" },
+    { title: "RAG Production End-to-End", path: "phases/04-rag-production-end-to-end/README.md" },
+    { title: "AI Agents, Tool Calling & MCP", path: "phases/05-agents-tools-and-mcp/README.md" },
+    { title: "Fine-Tuning, LoRA/QLoRA & DPO", path: "phases/06-finetuning-peft-and-post-training/README.md" },
+    { title: "Evals, Tracing & Guardrails", path: "phases/07-evals-observability-and-guardrails/README.md" },
+    { title: "Serving, vLLM & LLMOps", path: "phases/08-serving-inference-and-llmops/README.md" },
+    { title: "AI System Design (4 Cases)", path: "phases/09-ai-system-design/README.md" },
+    { title: "Portfolio, CV & 37 câu PV", path: "phases/10-capstone-and-interviews/README.md" },
+  ]},
+  { label: "Modules chờ biên soạn", items: [
+    { title: "02 · Mathematics for ML", path: "02-mathematics-for-ml/README.md" },
+    { title: "03 · Advanced Machine Learning", path: "03-advanced-machine-learning/README.md" },
+    { title: "04 · Deep Learning Fundamentals", path: "04-deep-learning/README.md" },
+    { title: "05 · PyTorch Engineering", path: "05-pytorch-engineering/README.md" },
+    { title: "06 · Computer Vision", path: "06-computer-vision/README.md" },
+    { title: "07 · Natural Language Processing", path: "07-natural-language-processing/README.md" },
+    { title: "12 · AI Research & Eng.", path: "12-ai-research/README.md" },
+  ]},
+];
+
+const FLAT_LESSONS = [];
+NAV_GROUPS.forEach(g => g.items.forEach(it => {
+  if (!FLAT_LESSONS.some(x => x.path === it.path)) FLAT_LESSONS.push({ ...it, group: g.label });
+}));
+
+const TRACKABLE_LESSONS = FLAT_LESSONS.filter(x =>
+  x.path.startsWith("01-python-for-ai/") || x.path.startsWith("phases/")
+);
+
+/* ====================== STATE & HELPERS ====================== */
+const $ = s => document.querySelector(s);
+function loadDone() { try { return new Set(JSON.parse(localStorage.getItem(STORE_DONE) || "[]")); } catch { return new Set(); } }
+function saveDone(set) { localStorage.setItem(STORE_DONE, JSON.stringify([...set])); }
+let doneSet = loadDone();
+let currentDocPath = "";
+
+function normalizePath(basePath, rel) {
+  if (rel.startsWith("http://") || rel.startsWith("https://") || rel.startsWith("mailto:") || rel.startsWith("#")) return null;
+  const parts = basePath.split("/");
+  parts.pop();
+  const relParts = rel.split("#")[0].split("/");
+  for (const seg of relParts) {
+    if (!seg || seg === ".") continue;
+    if (seg === "..") parts.pop();
+    else parts.push(seg);
+  }
+  return parts.join("/");
+}
+
+function updateStats() {
+  $("#statLessons").textContent = TRACKABLE_LESSONS.length;
+  const completed = TRACKABLE_LESSONS.filter(x => doneSet.has(x.path)).length;
+  const pct = TRACKABLE_LESSONS.length ? Math.round((completed / TRACKABLE_LESSONS.length) * 100) : 0;
+  $("#statDone").textContent = pct + "%";
+  $("#homeProgress").style.width = pct + "%";
+}
+
+function renderModuleGrid(filter = "all") {
+  const grid = $("#moduleGrid");
+  grid.innerHTML = "";
+  MODULES.filter(m => filter === "all" || m.status === filter).forEach(m => {
+    const a = document.createElement("a");
+    a.className = "mod-card";
+    a.href = "#/doc/" + m.entry;
+    a.innerHTML = `
+      <div class="mod-top">
+        <span class="mod-num">MODULE ${m.id}</span>
+        <span class="badge ${m.status}">${m.badge}</span>
+      </div>
+      <h3>${m.title}</h3>
+      <p>${m.desc}</p>
+      <div class="mod-foot"><span>${m.status === "soon" ? "Xem trạng thái" : "Mở bài học"}</span><span>→</span></div>
+    `;
+    grid.appendChild(a);
+  });
+}
+
+function renderSidebar() {
+  const sb = $("#sidebar");
+  sb.innerHTML = NAV_GROUPS.map(g => {
+    const hasActive = g.items.some(it => it.path === currentDocPath);
+    const open = g.open || hasActive ? "open" : "";
+    return `<details class="side-group" ${open}>
+      <summary><span>${g.label}</span><span>▾</span></summary>
+      <div class="side-items">
+        ${g.items.map(it => {
+          const act = it.path === currentDocPath ? "active" : "";
+          const chk = doneSet.has(it.path) ? `<span class="chk">✓</span>` : "";
+          return `<a class="side-link ${act}" href="#/doc/${it.path}"><span>${it.title}</span>${chk}</a>`;
+        }).join("")}
+      </div>
+    </details>`;
+  }).join("");
+}
+
+/* ====================== THEME ====================== */
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  $("#btnTheme").textContent = theme === "dark" ? "☀" : "☾";
+  const hljsLink = $("#hljs-theme");
+  hljsLink.href = theme === "dark"
+    ? "https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/styles/github-dark.min.css"
+    : "https://cdn.jsdelivr.net/npm/highlight.js@11.10.0/styles/github.min.css";
+  if (window.mermaid) {
+    mermaid.initialize({ startOnLoad: false, theme: theme === "dark" ? "dark" : "neutral" });
+  }
+}
+const savedTheme = localStorage.getItem(STORE_THEME) || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+applyTheme(savedTheme);
+$("#btnTheme").onclick = () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  localStorage.setItem(STORE_THEME, next);
+  applyTheme(next);
+  if (currentDocPath) loadDoc(currentDocPath);
+};
+
+/* ====================== MARKDOWN RENDERER ====================== */
+function configureMarked() {
+  marked.setOptions({ gfm: true, breaks: false });
+}
+configureMarked();
+
+function protectMath(md) {
+  const store = [];
+  const token = i => `@@MATH_${i}@@`;
+  // Protect fenced code blocks & inline code first so `$` inside code is untouched
+  const codeStore = [];
+  let s = md.replace(/```[\s\S]*?```|`[^`\n]+`/g, m => {
+    codeStore.push(m);
+    return `@@CODE_${codeStore.length - 1}@@`;
+  });
+  // Display math $$...$$
+  s = s.replace(/\$\$([\s\S]+?)\$\$/g, m => {
+    store.push(m);
+    return token(store.length - 1);
+  });
+  // Inline math $...$ (avoid matching currency like "$630/tháng" followed by space or digit pairs across text)
+  s = s.replace(/(?<!\$)\$(?!\s|\$)([^$\n]+?)(?<!\s|\$)\$(?!\$)/g, m => {
+    store.push(m);
+    return token(store.length - 1);
+  });
+  // Restore code blocks
+  s = s.replace(/@@CODE_(\d+)@@/g, (_, i) => codeStore[+i]);
+  return { text: s, store };
+}
+
+function restoreMath(html, store) {
+  return html.replace(/@@MATH_(\d+)@@/g, (_, i) => store[+i]);
+}
+
+async function loadDoc(docPath) {
+  currentDocPath = docPath;
+  $("#homeView").classList.add("hidden");
+  $("#readerView").classList.remove("hidden");
+  $("#sidebar").classList.remove("open");
+  $("#navHome").classList.remove("active");
+  renderSidebar();
+
+  $("#docMeta").innerHTML = `<a href="#/">Trang chủ</a> / <span>${docPath}</span> · <a href="${GITHUB_BLOB}${docPath}" target="_blank" rel="noopener">Mở trên GitHub ↗</a>`;
+  $("#docBody").innerHTML = `<div class="loading">Đang tải <code>${docPath}</code>...</div>`;
+  $("#docActions").classList.add("hidden");
+  $("#toc").innerHTML = "";
+
+  try {
+    const res = await fetch("./" + docPath);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const rawMd = await res.text();
+
+    const protectedObj = protectMath(rawMd);
+    let html = marked.parse(protectedObj.text);
+    html = restoreMath(html, protectedObj.store);
+
+    const bodyEl = $("#docBody");
+    bodyEl.innerHTML = html;
+
+    // Wrap tables for horizontal scroll
+    bodyEl.querySelectorAll("table").forEach(tbl => {
+      const wrap = document.createElement("div");
+      wrap.className = "table-scroll";
+      tbl.parentNode.insertBefore(wrap, tbl);
+      wrap.appendChild(tbl);
+    });
+
+    // Convert mermaid fenced blocks
+    const mermaidNodes = [];
+    bodyEl.querySelectorAll("pre code.language-mermaid").forEach(code => {
+      const box = document.createElement("div");
+      box.className = "mermaid-box";
+      box.textContent = code.textContent;
+      code.parentElement.replaceWith(box);
+      mermaidNodes.push(box);
+    });
+
+    // Add code headers, syntax highlight & Copy buttons
+    bodyEl.querySelectorAll("pre code").forEach(code => {
+      const pre = code.parentElement;
+      const cls = [...code.classList].find(c => c.startsWith("language-")) || "";
+      const lang = cls.replace("language-", "") || "text";
+      if (window.hljs && lang !== "text" && hljs.getLanguage(lang)) {
+        try { hljs.highlightElement(code); } catch {}
+      }
+      const wrap = document.createElement("div");
+      wrap.className = "code-wrap";
+      const head = document.createElement("div");
+      head.className = "code-head";
+      head.innerHTML = `<span>${lang}</span><button class="copy-btn">Copy</button>`;
+      head.querySelector(".copy-btn").onclick = async (e) => {
+        try {
+          await navigator.clipboard.writeText(code.innerText);
+          e.target.textContent = "Đã copy ✓";
+          setTimeout(() => e.target.textContent = "Copy", 1200);
+        } catch {}
+      };
+      pre.parentNode.insertBefore(wrap, pre);
+      wrap.appendChild(head);
+      wrap.appendChild(pre);
+    });
+
+    // Rewrite relative image paths so they resolve cleanly from ai-engineer/index.html
+    bodyEl.querySelectorAll("img").forEach(img => {
+      const src = img.getAttribute("src");
+      if (!src || src.startsWith("http") || src.startsWith("data:")) return;
+      // Resolve relative to current docPath inside ai-engineer/
+      const base = new URL(docPath, window.location.href);
+      img.src = new URL(src, base).href;
+    });
+
+    // Rewrite relative links (.md stays inside reader; ../docs/ opens GitHub blob cleanly)
+    bodyEl.querySelectorAll("a").forEach(a => {
+      const href = a.getAttribute("href");
+      if (!href || href.startsWith("http") || href.startsWith("mailto:") || href.startsWith("#")) return;
+      const resolved = normalizePath(docPath, href);
+      if (href.includes("../docs/")) {
+        const cleanDocs = href.replace(/^(\.\.\/)+/, "");
+        a.href = `https://github.com/phamtuandat2005/cs-pretest/blob/main/${cleanDocs}`;
+        a.target = "_blank"; a.rel = "noopener";
+      } else if (href.endsWith(".md") || href.includes(".md#")) {
+        const hashIdx = href.indexOf("#");
+        const mdTarget = normalizePath(docPath, hashIdx >= 0 ? href.slice(0, hashIdx) : href);
+        if (mdTarget) a.href = "#/doc/" + mdTarget;
+      } else if (resolved) {
+        a.href = "./" + resolved;
+      }
+    });
+
+    // Render KaTeX math
+    if (window.renderMathInElement) {
+      renderMathInElement(bodyEl, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "$", right: "$", display: false }
+        ],
+        ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"],
+        throwOnError: false,
+      });
+    }
+
+    // Render Mermaid diagrams
+    if (window.mermaid && mermaidNodes.length) {
+      try {
+        await mermaid.run({ nodes: mermaidNodes });
+      } catch (e) { console.warn("Mermaid error:", e); }
+    }
+
+    // Build right TOC from H2/H3
+    const headings = [...bodyEl.querySelectorAll("h2, h3")];
+    if (headings.length) {
+      headings.forEach((h, i) => {
+        if (!h.id) h.id = "sec-" + i;
+      });
+      $("#toc").innerHTML = `<h4>Trong bài này</h4>` + headings.map(h =>
+        `<a class="${h.tagName.toLowerCase()}" href="javascript:void(0)" data-tid="${h.id}">${h.textContent}</a>`
+      ).join("");
+      $("#toc").querySelectorAll("a").forEach(a => a.onclick = () => {
+        const el = document.getElementById(a.dataset.tid);
+        if (el) el.scrollIntoView({ behavior: "smooth" });
+      });
+    }
+
+    // Setup done button & prev/next pager
+    const btnDone = $("#btnDone");
+    const updateDoneBtn = () => {
+      const isDone = doneSet.has(docPath);
+      btnDone.classList.toggle("checked", isDone);
+      btnDone.textContent = isDone ? "✓ Đã hoàn thành bài này" : "☐ Đánh dấu đã hoàn thành";
+    };
+    updateDoneBtn();
+    btnDone.onclick = () => {
+      if (doneSet.has(docPath)) doneSet.delete(docPath);
+      else doneSet.add(docPath);
+      saveDone(doneSet);
+      updateDoneBtn();
+      renderSidebar();
+      updateStats();
+    };
+
+    const idx = FLAT_LESSONS.findIndex(x => x.path === docPath);
+    const prev = idx > 0 ? FLAT_LESSONS[idx - 1] : null;
+    const next = idx >= 0 && idx < FLAT_LESSONS.length - 1 ? FLAT_LESSONS[idx + 1] : null;
+    $("#docPager").innerHTML = `
+      ${prev ? `<a href="#/doc/${prev.path}"><small>← Bài trước</small>${prev.title}</a>` : `<span></span>`}
+      ${next ? `<a class="next" href="#/doc/${next.path}"><small>Bài tiếp theo →</small>${next.title}</a>` : `<span></span>`}
+    `;
+    $("#docActions").classList.remove("hidden");
+    window.scrollTo(0, 0);
+  } catch (err) {
+    $("#docBody").innerHTML = `<blockquote><p><strong>Không tải được file:</strong> <code>${docPath}</code> (${err.message}).<br>Nếu bạn đang mở trực tiếp từ ổ đĩa (<code>file://</code>), trình duyệt chặn <code>fetch()</code> cục bộ — hãy mở qua <strong>GitHub Pages</strong> hoặc chạy <code>python -m http.server</code> trong thư mục <code>ai-engineer/</code>.</p></blockquote>`;
+  }
+}
+
+/* ====================== ROUTER, FILTERS & SEARCH ====================== */
+function route() {
+  const h = window.location.hash || "#/";
+  if (h.startsWith("#/doc/")) {
+    const path = decodeURIComponent(h.slice(6));
+    loadDoc(path);
+  } else {
+    currentDocPath = "";
+    $("#readerView").classList.add("hidden");
+    $("#homeView").classList.remove("hidden");
+    $("#navHome").classList.add("active");
+    updateStats();
+  }
+}
+
+$("#modFilters").addEventListener("click", e => {
+  const f = e.target.dataset.f;
+  if (!f) return;
+  document.querySelectorAll("#modFilters .filter-btn").forEach(b => b.classList.toggle("on", b === e.target));
+  renderModuleGrid(f);
+});
+
+$("#btnMenu").onclick = () => $("#sidebar").classList.toggle("open");
+
+function openSearch() {
+  $("#searchModal").classList.remove("hidden");
+  $("#searchInput").value = "";
+  renderSearchResults("");
+  setTimeout(() => $("#searchInput").focus(), 30);
+}
+function closeSearch() { $("#searchModal").classList.add("hidden"); }
+
+function renderSearchResults(q) {
+  const ql = q.trim().toLowerCase();
+  const hits = FLAT_LESSONS.filter(it => !ql || it.title.toLowerCase().includes(ql) || it.path.toLowerCase().includes(ql) || it.group.toLowerCase().includes(ql));
+  $("#searchResults").innerHTML = hits.length
+    ? hits.map(it => `<a class="sr-item" href="#/doc/${it.path}"><b>${it.title}</b><small>${it.group} · ${it.path}</small></a>`).join("")
+    : `<div class="sr-item"><small>Không tìm thấy bài học phù hợp.</small></div>`;
+  $("#searchResults").querySelectorAll("a").forEach(a => a.onclick = closeSearch);
+}
+
+$("#btnSearch").onclick = openSearch;
+$("#searchModal").onclick = e => { if (e.target.id === "searchModal") closeSearch(); };
+$("#searchInput").oninput = e => renderSearchResults(e.target.value);
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openSearch(); }
+  if (e.key === "Escape") closeSearch();
+});
+
+window.addEventListener("hashchange", route);
+renderModuleGrid("all");
+updateStats();
+route();
+</script>
+</body>
+</html>
