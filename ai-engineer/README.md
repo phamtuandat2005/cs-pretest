@@ -2,6 +2,9 @@
 
 > Giáo trình học thuật & thực chiến dành cho người học Computer Science hướng tới vị trí **AI Engineer chuyên nghiệp**: làm chủ bản chất toán học, cơ chế bộ nhớ (CPU RAM / GPU VRAM / Tensor Storage), triển khai từ đầu bằng Python/NumPy/PyTorch, RAG, Agentic AI, MLOps và nghiên cứu ứng dụng.
 
+> 🌐 **MỞ GIAO DIỆN WEB TRỰC TUYẾN (đẹp nhất, có Dark mode, KaTeX, Mermaid & theo dõi tiến độ):**
+> 👉 **https://phamtuandat2005.github.io/cs-pretest/ai-engineer/**
+
 *Toàn bộ code mẫu và phân tích chi tiết từng hàm/dòng được nhúng trực tiếp trong các file `.md` (không tạo file `.py` rời). Phần ôn thi Pretest nằm tách biệt ở [`../docs/`](../docs/) và không bị chỉnh sửa hay sao chép trùng lặp.*
 
 **[Bắt đầu: Module 01 – Python for AI](01-python-for-ai/README.md)** · **[Roadmap tiến độ](ROADMAP.md)** · **[Lộ trình rút gọn](learning-paths/README.md)** · **[Cheatsheets](cheatsheets/README.md)** · **[Glossary](glossary/README.md)** · **[Phỏng vấn](interviews/README.md)**
