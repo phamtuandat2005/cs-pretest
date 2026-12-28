@@ -1,65 +1,42 @@
-# AI Engineering — Giáo trình đầy đủ từ nền tảng đến sẵn sàng đi làm
+# Giáo trình AI Engineer Chuyên Sâu (13 Modules)
 
-> Học bản chất. Hiểu từng hàm code. Nắm cách debug production. Tự tin ứng tuyển AI Engineer.
+> Giáo trình học thuật & thực chiến dành cho người học Computer Science hướng tới vị trí **AI Engineer chuyên nghiệp**: làm chủ bản chất toán học, cơ chế bộ nhớ (CPU RAM / GPU VRAM / Tensor Storage), triển khai từ đầu bằng Python/NumPy/PyTorch, RAG, Agentic AI, MLOps và nghiên cứu ứng dụng.
 
-*Được tổ chức theo phong cách mạch lạc kiểu `phases/` (lấy cảm hứng từ [`rohitg00/ai-engineering-from-scratch`](https://github.com/rohitg00/ai-engineering-from-scratch)): **tất cả lý thuyết, sơ đồ minh họa, code mẫu và bảng giải thích chi tiết từng hàm đều nằm trọn trong các file Markdown**, không cần tải hay cài file code rời.*
+*Toàn bộ code mẫu và phân tích chi tiết từng hàm/dòng được nhúng trực tiếp trong các file `.md` (không tạo file `.py` rời). Phần ôn thi Pretest nằm tách biệt ở [`../docs/`](../docs/) và không bị chỉnh sửa hay sao chép trùng lặp.*
 
-**[Bắt đầu học (Phase 01)](phases/01-setup-and-python-for-ai/README.md)** · **[Chọn lộ trình](learning-paths/README.md)** · **[Roadmap 16 tuần](ROADMAP.md)** · **[Dự án Portfolio](projects/README.md)** · **[Cheatsheets](cheatsheets/README.md)** · **[Glossary](glossary/README.md)** · **[Phỏng vấn](interviews/README.md)**
-
----
-
-## Cấu trúc mỗi bài học (4 bước dễ nắm bắt)
-
-```mermaid
-flowchart LR
-    S1["1. Vấn đề thực tế<br/>Hệ thống hay gãy ở đâu?"] --> S2["2. Khái niệm & Trực giác<br/>Sơ đồ PNG / Mermaid<br/>& bảng so sánh"]
-    S2 --> S3["3. Code mẫu ngay trong bài<br/>Kèm bảng giải thích rõ<br/>từng hàm dùng làm gì"]
-    S3 --> S4["4. Thực chiến & Xin việc<br/>Troubleshooting + Lab<br/>+ Câu hỏi phỏng vấn"]
-```
+**[Bắt đầu: Module 01 – Python for AI](01-python-for-ai/README.md)** · **[Roadmap tiến độ](ROADMAP.md)** · **[Lộ trình rút gọn](learning-paths/README.md)** · **[Cheatsheets](cheatsheets/README.md)** · **[Glossary](glossary/README.md)** · **[Phỏng vấn](interviews/README.md)**
 
 ---
 
-## AI Engineer khác gì Data Scientist & ML Engineer?
+## Danh mục 13 Module Giáo Trình
 
-![So sánh trọng tâm kỹ năng giữa các vai trò AI](../images/ai_role_matrix.png)
-
-> **Thực tế tuyển dụng:** Đa số tin tuyển dụng **AI Engineer** đánh giá khả năng biến Foundation Model (LLM/VLM) thành sản phẩm **ổn định, đo lường được chất lượng, an toàn và tối ưu chi phí/độ trễ** — không chỉ chạy thử trong notebook.
-
----
-
-## Toàn bộ chương trình học (10 Phases)
-
-| Phase | Chủ đề | Nội dung code & giải thích hàm nổi bật trong bài | Tài liệu |
+| Module | Chủ đề | Trạng thái | Đường dẫn |
 |---|---|---|---|
-| **00** *(Nền tảng)* | Toán, Xác suất, Thống kê, Nhận dạng mẫu, ML & DL | — *(có đề thi thử 51 câu ở `../quiz/`)* | [`../docs/`](../docs/) |
-| **01** | **Setup & Python for AI** | Pydantic, `retry_with_backoff`, `process_batch` (`Semaphore`), `cosine_top_k`, FastAPI SSE, Dockerfile & `pytest` | [Phase 01](phases/01-setup-and-python-for-ai/README.md) |
-| **02** | **LLM Foundations & Prompt/Context Engineering** | BPE Tokenizer & Sampling (`Temperature`/`Top-p`) từ đầu, Structured Outputs (`extract_ticket`), Prompt Caching | [Phase 02](phases/02-llm-foundations-and-prompting/README.md) |
-| **03** | **Embeddings, Vector DB & Semantic Search** | `SimpleBM25`, Dense Cosine, `reciprocal_rank_fusion` (RRF), HNSW, Chunking & Reranker | [Phase 03](phases/03-embeddings-vectordb-and-search/README.md) |
-| **04** | **RAG Production End-to-End** | `recursive_chunk`, `upsert_document` (`SHA-256`), `retrieve` (ACL pre-filter + RRF), `answer` (verify citations) | [Phase 04](phases/04-rag-production-end-to-end/README.md) |
-| **05** | **AI Agents, Tool Calling & MCP** | `ToolDef`, `AgentState`, `run_agent` (ReAct an toàn: loop detector, budget, HITL, JWT injection), MCP | [Phase 05](phases/05-agents-tools-and-mcp/README.md) |
-| **06** | **Fine-Tuning, PEFT & Post-Training** | QLoRA `SFTTrainer` + lớp `LoRALinear` bằng NumPy thuần (`forward`, `step_mse`, `merge`), DPO/RLHF/GRPO | [Phase 06](phases/06-finetuning-peft-and-post-training/README.md) |
-| **07** | **Evals, Observability & Guardrails** | `EvalCase`, `recall_at_k`, `reciprocal_rank`, `run_eval_suite`, LLM-as-a-Judge, Tracing & OWASP Top 10 | [Phase 07](phases/07-evals-observability-and-guardrails/README.md) |
-| **08** | **Serving, Inference & LLMOps** | Quantization, vLLM (PagedAttention/Continuous Batching), `LLMGateway` (fallback, timeout, cost tracker) | [Phase 08](phases/08-serving-inference-and-llmops/README.md) |
-| **09** | **AI System Design & Architecture** | Khung 6 bước + công thức nhẩm QPS/RAM/VRAM/Cost + 4 Case Study thực chiến | [Phase 09](phases/09-ai-system-design/README.md) |
-| **10** | **Capstone Projects, CV & Phỏng vấn** | 4 dự án Portfolio + công thức viết CV định lượng + 37 câu hỏi phỏng vấn kèm đáp án mẫu | [Phase 10](phases/10-capstone-and-interviews/README.md) |
+| **01** | **Python for AI Engineering** *(Data Structures, OOP, Decorators, Generators, Memory/GC/GIL, Async, NumPy, Pandas, FastAPI SSE, Docker)* | ✅ Hoàn thành (5 chương + bài tập + lời giải + refs) | [01-python-for-ai/](01-python-for-ai/README.md) |
+| **02** | **Mathematics for Machine Learning** *(Vector Space, SVD, Eigen, Jacobian, Hessian, Optimization)* | ⏳ Đợt 2 | [02-mathematics-for-ml/](02-mathematics-for-ml/README.md) |
+| **03** | **Advanced Machine Learning** *(Suy dẫn toán, triển khai NumPy/Sklearn, Tuning)* | ⏳ Đợt 3 | [03-advanced-machine-learning/](03-advanced-machine-learning/README.md) |
+| **04** | **Deep Learning Fundamentals** *(Computational Graph, Backprop ma trận, Optimizers)* | ⏳ Đợt 3 | [04-deep-learning/](04-deep-learning/README.md) |
+| **05** | **PyTorch Engineering** *(Tensor Storage/Stride, Autograd, DataLoader, AMP, DDP)* | ⏳ Đợt 2 | [05-pytorch-engineering/](05-pytorch-engineering/README.md) |
+| **06** | **Computer Vision** *(CNN, ResNet, EfficientNet, YOLO, Segmentation, ViT)* | ⏳ Đợt 4 | [06-computer-vision/](06-computer-vision/README.md) |
+| **07** | **Natural Language Processing** *(Word2Vec, GloVe, RNN/LSTM/GRU, Attention)* | ⏳ Đợt 4 | [07-natural-language-processing/](07-natural-language-processing/README.md) |
+| **08** | **Generative AI & Large Language Models** *(LLM, RoPE, LoRA/QLoRA/DoRA, DPO/GRPO)* | 🔄 Chờ nâng cấp từ `phases/02, 06` | [08-generative-ai-llm/](08-generative-ai-llm/README.md) |
+| **09** | **RAG Engineering** *(Parsing, Chunking, BM25, HNSW, Hybrid RRF, Rerank, Eval)* | 🔄 Chờ nâng cấp từ `phases/03, 04` | [09-rag-engineering/](09-rag-engineering/README.md) |
+| **10** | **Agentic AI** *(Tool Calling, Planning, Memory, Multi-Agent, MCP, Safety)* | 🔄 Chờ nâng cấp từ `phases/05, 07` | [10-agentic-ai/](10-agentic-ai/README.md) |
+| **11** | **MLOps & AI Deployment** *(Serving, vLLM, Quantization, Registry, Drift, CI/CD)* | 🔄 Chờ nâng cấp từ `phases/08` | [11-mlops-deployment/](11-mlops-deployment/README.md) |
+| **12** | **AI Research & Advanced Engineering** *(Papers, Ablation, Benchmarking, Repro)* | ⏳ Đợt 6 | [12-ai-research/](12-ai-research/README.md) |
+| **13** | **Practical AI Engineering Projects** *(System Design, Portfolio & Kiểm tra năng lực)* | 🔄 Chờ nâng cấp từ `phases/09, 10` | [13-practical-projects/](13-practical-projects/README.md) |
 
 ---
 
-## Cấu trúc thư mục
+## Tài liệu phụ trợ (giữ nguyên làm công cụ tra cứu nhanh)
 
-```text
-ai-engineer/
-├── README.md                 # Trang chủ khóa học (bản đồ & mục lục 10 phases)
-├── ROADMAP.md                # Lộ trình chi tiết 16 tuần & checklist sẵn sàng đi làm
-├── LESSON_TEMPLATE.md        # Khuôn mẫu bài học thuần Markdown
-├── learning-paths/           # 3 lộ trình: Fresher / Backend→AI / ML→LLM
-├── phases/                   # 10 phase giáo trình (lý thuyết + code mẫu + giải thích từng hàm)
-├── cheatsheets/              # Bảng tra cứu nhanh 1 trang (Cost/VRAM/Sampling/Debug/LoRA)
-├── glossary/                 # Từ điển 20 thuật ngữ (Hiểu lầm phổ biến vs Định nghĩa đúng)
-├── projects/                 # 4 đề bài Capstone/Portfolio kèm Acceptance Criteria
-└── interviews/               # Hướng dẫn luyện phỏng vấn 4 vòng & đề Take-home
-```
+- [learning-paths/](learning-paths/README.md) — 3 lộ trình: Fresher / Backend→AI / ML→LLM
+- [cheatsheets/](cheatsheets/README.md) — Bảng nhẩm nhanh Cost/VRAM/Sampling/Debug
+- [glossary/](glossary/README.md) — Từ điển thuật ngữ (Hiểu lầm vs Thực tế)
+- [projects/](projects/README.md) — 4 đề bài Capstone & Acceptance Criteria
+- [interviews/](interviews/README.md) — Hướng dẫn luyện phỏng vấn 4 vòng
+- `phases/` — Nội dung cũ **chưa migrate** (`02..10`); mỗi phase sẽ được **xóa gọn ngay** sau khi chuyển hóa hoàn chỉnh vào module `08..13` tương ứng.
 
 ---
 
-⬅️ [Về giáo trình CS Pretest gốc](../README.md)
+⬅️ [Về trang chủ repository (Pretest)](../README.md)

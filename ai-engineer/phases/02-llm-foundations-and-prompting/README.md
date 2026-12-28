@@ -2,7 +2,7 @@
 
 > **Mục tiêu:** Hiểu sâu cách LLM hoạt động dưới góc độ kỹ sư (token, context window, KV cache, sampling, structured outputs) và nắm vững nghệ thuật **Context Engineering** để biến LLM từ *"chậm, hay bịa, sai định dạng"* thành thành phần phần mềm đáng tin cậy.
 >
-> ⬅️ [Bài 1 – Nền tảng kỹ thuật & Python](../01-setup-and-python-for-ai/README.md) · ➡️ [Bài 3 – Embeddings, Vector DB & Semantic Search](../03-embeddings-vectordb-and-search/README.md)
+> ⬅️ [Bài 1 – Nền tảng kỹ thuật & Python](../../01-python-for-ai/README.md) · ➡️ [Bài 3 – Embeddings, Vector DB & Semantic Search](../03-embeddings-vectordb-and-search/README.md)
 
 ---
 
@@ -351,4 +351,4 @@ Cửa sổ ngữ cảnh `128k–1M token` **không có nghĩa** là cứ nhét h
    → **Không!** Structured Outputs chỉ đảm bảo đúng **cú pháp/kiểu dữ liệu (syntax)**, không đảm bảo **sự thật (factuality)**. Model vẫn có thể trả về JSON rất đẹp với một con số bịa hoàn toàn.
 
 ---
-⬅️ [Bài 1 – Nền tảng kỹ thuật & Python](../01-setup-and-python-for-ai/README.md) · ➡️ [Bài 3 – Embeddings, Vector DB & Semantic Search](../03-embeddings-vectordb-and-search/README.md)
+⬅️ [Bài 1 – Nền tảng kỹ thuật & Python](../../01-python-for-ai/README.md) · ➡️ [Bài 3 – Embeddings, Vector DB & Semantic Search](../03-embeddings-vectordb-and-search/README.md)
