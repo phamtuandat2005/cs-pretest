@@ -3,45 +3,256 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ôn tập CS Pretest – Giáo trình & Thi thử online</title>
+<title>Ôn tập CS Pretest &amp; AI Engineering – Giáo trình &amp; Thi thử online</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&family=VT323&display=swap" rel="stylesheet">
 <style>
+  :root{
+    --font-display:'VT323',ui-monospace,'JetBrains Mono',monospace;
+    --font-body:'Source Serif 4','Iowan Old Style',Georgia,serif;
+    --font-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+    --bg:#fafaf5; --surface:#f3f1e8; --surface-hover:#ece9dc;
+    --card:#fafaf5; --ink:#1a1a1a; --ink-soft:#4a4a4a; --ink-mute:#646460;
+    --rule:#1a1a1a; --rule-soft:rgba(26,26,26,0.16); --paper-rule:rgba(26,26,26,0.08);
+    --blueprint:#3553ff; --blueprint-hover:#2840d6;
+    --blueprint-tint:rgba(53,83,255,0.08);
+    --header-bg:rgba(250,250,245,0.94);
+    --shadow-hard:3px 3px 0 var(--ink); --shadow-hard-lg:5px 5px 0 var(--ink);
+  }
+  [data-theme="dark"]{
+    --bg:#0a0d1a; --surface:#131830; --surface-hover:#1b2244;
+    --card:#0f1426; --ink:#e8e6dc; --ink-soft:#b2b0a8; --ink-mute:#8e909c;
+    --rule:#4b5580; --rule-soft:rgba(232,230,220,0.18); --paper-rule:rgba(130,150,255,0.08);
+    --blueprint:#6b84ff; --blueprint-hover:#8ba0ff;
+    --blueprint-tint:rgba(107,132,255,0.14);
+    --header-bg:rgba(10,13,26,0.94);
+    --shadow-hard:3px 3px 0 rgba(107,132,255,0.55); --shadow-hard-lg:5px 5px 0 rgba(107,132,255,0.55);
+  }
   *{box-sizing:border-box}
-  body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:#f4f6fb;color:#1f2937;min-height:100vh;display:grid;place-items:center;padding:20px}
-  .card{max-width:560px;width:100%;background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:28px;box-shadow:0 8px 24px rgba(15,23,42,.08);text-align:center}
-  h1{margin:0 0 8px;font-size:24px;color:#1e3a8a}
-  p{margin:0 0 22px;color:#4b5563;line-height:1.55}
-  .btns{display:grid;gap:12px}
-  a.btn{display:block;padding:14px 18px;border-radius:10px;text-decoration:none;font-weight:600;font-size:16px;transition:.15s}
-  a.primary{background:#2563eb;color:#fff}
-  a.primary:hover{background:#1d4ed8}
-  a.secondary{background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe}
-  a.secondary:hover{background:#dbeafe}
-  .chapters{margin-top:20px;text-align:left;border-top:1px solid #e5e7eb;padding-top:16px;font-size:14px;color:#374151}
-  .chapters b{display:block;margin-bottom:8px}
-  .chapters a{color:#2563eb;text-decoration:none}
-  .chapters a:hover{text-decoration:underline}
-  .chapters ul{margin:0;padding-left:18px;line-height:1.8}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:var(--font-body); color:var(--ink); line-height:1.65;
+    background-color:var(--bg);
+    background-image:radial-gradient(var(--paper-rule) 1px,transparent 1px);
+    background-size:20px 20px;
+    min-height:100vh; display:flex; flex-direction:column;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* Header matching quiz/ & ai-engineer/ */
+  header.topbar{
+    position:sticky; top:0; z-index:40; height:62px;
+    background:var(--header-bg); backdrop-filter:blur(8px);
+    border-bottom:1.5px solid var(--rule);
+  }
+  .topbar-inner{
+    max-width:1040px; height:100%; margin:0 auto; padding:0 20px;
+    display:flex; align-items:center; gap:14px;
+  }
+  .brand{
+    display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--ink);
+    font-family:var(--font-mono); font-size:14px; font-weight:700; letter-spacing:-.02em;
+    margin-right:auto;
+  }
+  .brand-mark{
+    width:28px; height:28px; flex-shrink:0; display:inline-grid; place-items:center;
+    background:var(--blueprint); color:#fff; border:1.5px solid var(--rule);
+    box-shadow:2px 2px 0 var(--rule); font-family:var(--font-display); font-size:18px;
+  }
+  nav.top-links{display:flex; align-items:center; gap:6px}
+  nav.top-links a{
+    font-family:var(--font-mono); font-size:12px; color:var(--ink-soft);
+    text-decoration:none; padding:5px 10px; border:1px solid transparent; transition:140ms;
+  }
+  nav.top-links a:hover, nav.top-links a.active{
+    color:var(--blueprint); background:var(--blueprint-tint); border-color:var(--blueprint);
+  }
+  .theme-btn{
+    font-family:var(--font-mono); font-size:13px; padding:5px 10px;
+    border:1.5px solid var(--rule); background:var(--surface); color:var(--ink);
+    box-shadow:2px 2px 0 var(--rule); cursor:pointer;
+  }
+  .theme-btn:hover{background:var(--surface-hover)}
+  .theme-btn:active{transform:translate(2px,2px); box-shadow:none}
+
+  /* Main Container */
+  main.home-wrap{max-width:1040px; width:100%; margin:0 auto; padding:42px 20px 64px; flex:1}
+
+  .hero{
+    background:var(--card); border:1.5px solid var(--rule);
+    box-shadow:var(--shadow-hard-lg); padding:38px 36px 32px;
+  }
+  .eyebrow{
+    display:inline-block; font-family:var(--font-mono); font-size:11.5px; font-weight:700;
+    letter-spacing:.08em; text-transform:uppercase; color:var(--blueprint);
+    background:var(--blueprint-tint); border:1px solid var(--blueprint);
+    padding:3px 9px; margin-bottom:16px;
+  }
+  .hero h1{
+    font-family:var(--font-display); font-size:clamp(42px,6.2vw,68px);
+    line-height:.98; margin:0 0 14px; font-weight:400; letter-spacing:.01em;
+  }
+  .hero h1 span{color:var(--blueprint)}
+  .hero p.lead{
+    font-size:18px; color:var(--ink-soft); max-width:740px; margin:0 0 26px;
+  }
+  .cta-row{display:flex; flex-wrap:wrap; gap:12px; align-items:center}
+  .btn-primary, .btn-secondary{
+    font-family:var(--font-mono); font-size:13.5px; font-weight:700;
+    padding:12px 20px; text-decoration:none; display:inline-flex; align-items:center; gap:8px;
+    border:1.5px solid var(--rule); cursor:pointer;
+    transition:transform 140ms, box-shadow 140ms, background 140ms;
+  }
+  .btn-primary{background:var(--blueprint); color:#fff; box-shadow:var(--shadow-hard)}
+  .btn-primary:hover{background:var(--blueprint-hover)}
+  .btn-secondary{background:var(--surface); color:var(--ink); box-shadow:var(--shadow-hard)}
+  .btn-secondary:hover{background:var(--surface-hover)}
+  .btn-primary:active, .btn-secondary:active{transform:translate(3px,3px); box-shadow:none}
+
+  .stats-row{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:14px;
+    margin-top:30px; padding-top:22px; border-top:1px dashed var(--rule-soft);
+  }
+  .stat .num{font-family:var(--font-display); font-size:36px; line-height:1; color:var(--blueprint)}
+  .stat .lbl{
+    font-family:var(--font-mono); font-size:11.5px; color:var(--ink-mute);
+    margin-top:4px; text-transform:uppercase; letter-spacing:.04em;
+  }
+
+  /* Two-column Directory Grid */
+  .grid-2{display:grid; grid-template-columns:repeat(2,1fr); gap:18px; margin-top:26px}
+  .panel{
+    background:var(--card); border:1.5px solid var(--rule);
+    box-shadow:var(--shadow-hard); padding:24px 26px; display:flex; flex-direction:column;
+  }
+  .panel-head{
+    display:flex; justify-content:space-between; align-items:baseline; gap:10px;
+    border-bottom:1.5px solid var(--rule); padding-bottom:10px; margin-bottom:14px;
+  }
+  .panel-head h2{
+    font-family:var(--font-display); font-size:30px; line-height:1; margin:0; font-weight:400;
+  }
+  .badge{
+    font-family:var(--font-mono); font-size:10.5px; font-weight:700; padding:2px 7px;
+    border:1px solid var(--blueprint); color:var(--blueprint); background:var(--blueprint-tint);
+    text-transform:uppercase; letter-spacing:.04em; white-space:nowrap;
+  }
+  .panel p.sub{font-size:14.5px; color:var(--ink-soft); margin:0 0 14px}
+  .link-list{list-style:none; margin:0; padding:0; display:grid; gap:6px}
+  .link-list a{
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
+    text-decoration:none; color:var(--ink); background:var(--surface);
+    border:1px solid var(--rule-soft); padding:9px 12px;
+    font-family:var(--font-mono); font-size:12.5px; transition:140ms;
+  }
+  .link-list a:hover{
+    border-color:var(--blueprint); color:var(--blueprint); background:var(--blueprint-tint);
+    transform:translateX(2px);
+  }
+  .link-list a span.arrow{color:var(--blueprint); flex-shrink:0}
+
+  footer.site-foot{
+    border-top:1px dashed var(--rule-soft); padding:20px; text-align:center;
+    font-family:var(--font-mono); font-size:12px; color:var(--ink-mute);
+  }
+  footer.site-foot a{color:var(--blueprint); text-decoration:underline}
+
+  @media(max-width:760px){
+    .hero{padding:26px 20px}
+    .grid-2{grid-template-columns:1fr}
+    .stats-row{grid-template-columns:repeat(2,1fr)}
+    nav.top-links{display:none}
+    .btn-primary, .btn-secondary{width:100%; justify-content:center}
+  }
 </style>
 </head>
 <body>
-  <div class="card">
-    <h1>📚 Ôn tập Khoa học máy tính – Pretest</h1>
-    <p>Làm bài thi thử trắc nghiệm trực tuyến có chấm điểm &amp; lời giải chi tiết, hoặc đọc giáo trình 5 chương có hình minh họa trên GitHub — không cần tải về.</p>
-    <div class="btns">
-      <a class="btn primary" href="./quiz/">📝 Vào làm bài thi thử trắc nghiệm (51 câu)</a>
-      <a class="btn secondary" href="https://github.com/phamtuandat2005/cs-pretest">📖 Đọc giáo trình tổng quan (GitHub)</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="./index.html">
+      <span class="brand-mark">CS</span>
+      <span>CS Pretest &amp; AI Eng</span>
+    </a>
+    <nav class="top-links">
+      <a class="active" href="./index.html">Trang chủ</a>
+      <a href="./quiz/">Thi thử Quiz</a>
+      <a href="./ai-engineer/">AI Engineer</a>
+      <a href="https://github.com/phamtuandat2005/cs-pretest" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+    <button class="theme-btn" id="btnTheme" title="Đổi giao diện Sáng / Tối">☾</button>
+  </div>
+</header>
+
+<main class="home-wrap">
+  <section class="hero">
+    <span class="eyebrow">OPEN STUDY HUB · HOSTED FREE ON GITHUB PAGES</span>
+    <h1>Ôn tập Khoa học máy tính<br><span>Pretest &amp; AI Engineering</span></h1>
+    <p class="lead">Làm bài thi thử trắc nghiệm trực tuyến có chấm điểm &amp; lời giải chi tiết, đọc giáo trình <strong>5 chương Pretest</strong> có hình minh họa trên GitHub, hoặc học trọn bộ <strong>AI Engineering From Scratch (14 modules)</strong> ngay trên trình duyệt — không cần tải về.</p>
+    <div class="cta-row">
+      <a class="btn-primary" href="./quiz/">📝 Vào làm bài thi thử (51 câu) →</a>
+      <a class="btn-secondary" href="./ai-engineer/">🚀 Mở giáo trình AI Engineer</a>
+      <a class="btn-secondary" href="https://github.com/phamtuandat2005/cs-pretest" target="_blank" rel="noopener">📖 Kho GitHub ↗</a>
     </div>
-    <div class="chapters">
-      <b>Đọc nhanh từng chương trên GitHub:</b>
-      <ul>
-        <li><a href="https://github.com/phamtuandat2005/cs-pretest/blob/main/docs/01_Xac_Suat.md">Chương 1 – Xác suất</a></li>
-        <li><a href="https://github.com/phamtuandat2005/cs-pretest/blob/main/docs/02_Thong_Ke.md">Chương 2 – Thống kê</a></li>
-        <li><a href="https://github.com/phamtuandat2005/cs-pretest/blob/main/docs/03_Nhan_Dang_Mau.md">Chương 3 – Nhận dạng mẫu</a></li>
-        <li><a href="https://github.com/phamtuandat2005/cs-pretest/blob/main/docs/04_Machine_Learning.md">Chương 4 – Machine Learning</a></li>
-        <li><a href="https://github.com/phamtuandat2005/cs-pretest/blob/main/docs/05_Deep_Learning.md">Chương 5 – Deep Learning</a></li>
-        <li><a href="https://github.com/phamtuandat2005/cs-pretest/tree/main/ai-engineer">🚀 Khóa học AI Engineer (10 học phần thực chiến)</a></li>
+    <div class="stats-row">
+      <div class="stat"><div class="num">5</div><div class="lbl">Chương Pretest</div></div>
+      <div class="stat"><div class="num">51</div><div class="lbl">Câu thi thử online</div></div>
+      <div class="stat"><div class="num">14</div><div class="lbl">Modules AI Eng</div></div>
+      <div class="stat"><div class="num">8</div><div class="lbl">Lộ trình học tập</div></div>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Giáo trình CS Pretest</h2>
+        <span class="badge">5 chương · GitHub</span>
+      </div>
+      <p class="sub">Đọc nhanh từng chương lý thuyết kèm công thức &amp; hình minh họa trực tiếp trên GitHub:</p>
+      <ul class="link-list">
+        <li><a href="https://github.com/phamtuandat2005/cs-pretest/blob/main/docs/01_Xac_Suat.md" target="_blank" rel="noopener"><span>Chương 1 – Xác suất</span><span class="arrow">↗</span></a></li>
+        <li><a href="https://github.com/phamtuandat2005/cs-pretest/blob/main/docs/02_Thong_Ke.md" target="_blank" rel="noopener"><span>Chương 2 – Thống kê</span><span class="arrow">↗</span></a></li>
+        <li><a href="https://github.com/phamtuandat2005/cs-pretest/blob/main/docs/03_Nhan_Dang_Mau.md" target="_blank" rel="noopener"><span>Chương 3 – Nhận dạng mẫu</span><span class="arrow">↗</span></a></li>
+        <li><a href="https://github.com/phamtuandat2005/cs-pretest/blob/main/docs/04_Machine_Learning.md" target="_blank" rel="noopener"><span>Chương 4 – Machine Learning</span><span class="arrow">↗</span></a></li>
+        <li><a href="https://github.com/phamtuandat2005/cs-pretest/blob/main/docs/05_Deep_Learning.md" target="_blank" rel="noopener"><span>Chương 5 – Deep Learning</span><span class="arrow">↗</span></a></li>
       </ul>
     </div>
-  </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>AI Engineering From Scratch</h2>
+        <span class="badge">14 Modules · Web</span>
+      </div>
+      <p class="sub">Giáo trình tiếng Việt tự học từ con số 0 (CS, Python, Toán, ML, DL, PyTorch, CV, NLP/Transformer, LLM, RAG, Agents, MLOps):</p>
+      <ul class="link-list">
+        <li><a href="./ai-engineer/"><span>Trang chủ Web Reader (14 modules)</span><span class="arrow">→</span></a></li>
+        <li><a href="./ai-engineer/#/doc/00-cs-and-dev-foundations/README.md"><span>Module 00 – Bắt đầu từ con số 0</span><span class="arrow">→</span></a></li>
+        <li><a href="./ai-engineer/#/doc/ROADMAP.md"><span>Roadmap phụ thuộc kiến thức (00 → 13)</span><span class="arrow">→</span></a></li>
+        <li><a href="./ai-engineer/#/doc/learning-paths/README.md"><span>8 Lộ trình học theo mục tiêu</span><span class="arrow">→</span></a></li>
+        <li><a href="./ai-engineer/#/doc/13-practical-projects/README.md"><span>AI System Design &amp; 7 Capstone Projects</span><span class="arrow">→</span></a></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  Đồng bộ giao diện Blueprint Paper trên toàn bộ <a href="./index.html">Trang chủ</a> · <a href="./quiz/">Thi thử Pretest</a> · <a href="./ai-engineer/">AI Engineer</a> · <a href="https://github.com/phamtuandat2005/cs-pretest" target="_blank" rel="noopener">GitHub</a>
+</footer>
+
+<script>
+const THEME_KEY = "ai_eng_theme_v1";
+const btnTheme = document.getElementById("btnTheme");
+function applyTheme(t){
+  document.documentElement.dataset.theme = t;
+  btnTheme.textContent = t === "dark" ? "☀" : "☾";
+}
+applyTheme(localStorage.getItem(THEME_KEY) || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+btnTheme.onclick = () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  localStorage.setItem(THEME_KEY, next);
+  applyTheme(next);
+};
+</script>
 </body>
 </html>
