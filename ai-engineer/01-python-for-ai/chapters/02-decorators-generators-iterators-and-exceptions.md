@@ -67,6 +67,7 @@ from collections.abc import Callable, Generator, Iterable, Iterator
 from functools import wraps
 from pathlib import Path
 import json
+import random
 import time
 from typing import ParamSpec, TypeVar
 
@@ -104,8 +105,16 @@ def timed(label: str) -> Callable[[Callable[P, R]], Callable[P, R]]:
     return decorator
 
 
-def retry_transient(max_retries: int = 3, base_delay: float = 0.05) -> Callable[[Callable[P, R]], Callable[P, R]]:
-    """Chỉ retry TransientAPIError; để NonRetryableError nổ ngay để fail-fast."""
+def retry_transient(
+    max_retries: int = 3,
+    base_delay: float = 0.05,
+    jitter: float = 0.03,
+) -> Callable[[Callable[P, R]], Callable[P, R]]:
+    """Chỉ retry TransientAPIError (có exponential backoff + jitter) cho HÀM ĐỒNG BỘ.
+
+    CẢNH BÁO: KHÔNG gắn decorator này lên hàm `async def` vì `time.sleep` sẽ chặn event loop!
+    Với coroutine bất đồng bộ, dùng `retry_with_backoff` ở Chương 3.
+    """
 
     def decorator(func: Callable[P, R]) -> Callable[P, R]:
         @wraps(func)
@@ -118,7 +127,8 @@ def retry_transient(max_retries: int = 3, base_delay: float = 0.05) -> Callable[
                 except TransientAPIError:
                     if attempt == max_retries:
                         raise
-                    time.sleep(base_delay * (2 ** attempt))
+                    delay = base_delay * (2 ** attempt) + random.uniform(0.0, jitter)
+                    time.sleep(delay)
             raise RuntimeError("unreachable")
 
         return wrapper

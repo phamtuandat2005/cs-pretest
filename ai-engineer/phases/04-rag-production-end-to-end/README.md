@@ -58,7 +58,7 @@ Nếu chỉ biết `insert` vào Vector DB mà không biết `update`/`delete`, 
 
 User hiếm khi hỏi đẹp như sách giáo khoa. Ví dụ lịch sử chat:
 - Lượt 1: *"Chính sách nghỉ phép năm 2026 thế nào?"*
-- Lượt 2: **"Còn thử việc thì sao?"** ← Nếu đem thẳng câu này đi tìm vector sẽ **miss 100%**!
+- Lượt 2: **"Còn thử việc thì sao?"** ← Nếu đem thẳng câu này đi tìm vector thường sẽ **miss rất nặng** vì thiếu ngữ cảnh *"nghỉ phép năm 2026"*!
 
 | Kỹ thuật | Mô tả | Khi nào dùng |
 |---|---|---|
@@ -81,13 +81,63 @@ Không cho LLM tự bịa URL! Quy trình chuẩn:
 
 ---
 
-## 3. Code mẫu Python: Mini Production RAG Pipeline hoàn chỉnh
+## 3. Toán học Chunking, Pseudocode & Code mẫu `PrototypeRAG`
 
-Đoạn code dưới đây chạy độc lập (có thể cắm OpenAI/Gemini/Ollama/bge-reranker thật vào interface `Embedder`, `Reranker`, `LLMClient`) và thể hiện đủ luồng **Chunk → Dedup → Hybrid RRF → ACL Filter → Rerank → Grounded Answer + Verified Citations**:
+### 3.1. Công thức biên trượt (Sliding-Window Chunking) & Ví dụ tính tay
+
+Khi một đoạn văn dài $L$ ký tự (hoặc token) vượt ngưỡng kích thước tối đa $M = \text{max\_chars}$ với phần chồng lấn $O = \text{overlap}$, bước nhảy hiệu dụng là:
+$$S = M - O, \qquad \text{điều kiện dừng hữu hạn bắt buộc: } M > 0 \;\text{ và }\; 0 \le O < M \iff S \ge 1$$
+Số lượng mảnh sinh ra để phủ kín chiều dài $L > M$ là:
+$$K = 1 + \left\lceil \frac{L - M}{M - O} \right\rceil, \qquad \text{mảnh thứ } i \in \{0, \dots, K-1\} \text{ lấy đoạn } \big[i \cdot S,\; \min(i \cdot S + M, L)\big)$$
+
+- **Ví dụ tính tay:** Cho đoạn văn $L = 2{,}500$ ký tự, $M = 1{,}000$, $O = 200$:
+  - Bước nhảy: $S = 1{,}000 - 200 = 800$.
+  - Số mảnh: $K = 1 + \lceil (2{,}500 - 1{,}000) / 800 \rceil = 1 + \lceil 1.875 \rceil = \mathbf{3}$ mảnh:
+    1. $i = 0$: $[0, 1000)$ (dài `1000`).
+    2. $i = 1$: $[800, 1800)$ (chồng lấn đúng `200` ký tự $[800, 1000)$ với mảnh 0).
+    3. $i = 2$: $[1600, 2500)$ (chồng lấn `200` ký tự $[1600, 1800)$ với mảnh 1; chạm cuối chuỗi $1600 + 1000 \ge 2500$ nên dừng ngay, không sinh mảnh đuôi thừa $[2400, 2500)$ đã nằm trọn trong mảnh 2!).
+  - *Hệ quả khi thiếu kiểm tra biên:* Nếu truyền nhầm $O = M = 1{,}000 \Rightarrow S = 0$ (`range(0, L, 0)` ném `ValueError: range() arg 3 must not be zero`, hoặc lặp vô hạn trong vòng `while`!).
+
+### 3.2. Pseudocode Pipeline RAG 2 pha (Incremental Upsert + ACL Hybrid Query)
+
+```text
+ALGORITHM UpsertDocument(doc, store, embedder):
+  digest <- SHA256(doc.text + Sorted(doc.allowed_roles))
+  IF store.GetHash(doc.doc_id) == digest:
+    RETURN False  // không tốn chi phí embed lại
+  BEGIN ATOMIC UPDATE:
+    store.DeleteChunksByDocId(doc.doc_id)
+    pieces <- RecursiveChunk(doc.text, max_chars, overlap)
+    vectors <- embedder.EmbedBatch(pieces)
+    store.InsertChunks(doc, pieces, vectors)
+    store.SetHash(doc.doc_id, digest)
+  RETURN True
+
+ALGORITHM AnswerWithVerifiedCitations(query, user_roles, store, reranker, llm):
+  pool <- store.PreFilterByACL(user_roles)   // lọc quyền TRƯỚC khi tính điểm!
+  IF pool is empty: RETURN RefusalResponse()
+  top_dense <- DenseTopK(query, pool, K_cand=30)
+  top_bm25  <- BM25TopK(query, pool, K_cand=30)
+  fused     <- ReciprocalRankFusion([top_dense, top_bm25], k=60)[:30]
+  top_docs  <- reranker.Rerank(query, fused, top_k=5)
+  context   <- FormatNumberedBlocks(top_docs) // [1], [2], ..., [5]
+  answer    <- llm.GenerateGrounded(context, query)
+  refs      <- ExtractRefsOutsideCodeBlocks(answer, max_ref=len(top_docs))
+  RETURN {answer, retrieved_ids: UniqueDocIds(top_docs), context_text: context, citations: MapRefs(refs, top_docs)}
+```
+
+### 3.3. Code mẫu Python: Educational Prototype RAG Pipeline (`PrototypeRAG`)
+
+> **Cảnh báo phạm vi (đã hiệu đính sau Audit `C3`):** Lớp `PrototypeRAG` dưới đây là **bản minh họa kiến trúc học thuật chạy trong RAM (Educational Prototype)** — **chưa phải hệ thống *production-ready***. Các thành phần đã cài thật gồm: kiểm tra tham số `recursive_chunk`, Incremental Sync theo `SHA-256`, Pre-filter ACL, Dense + **Okapi BM25** (chuẩn hóa token tách dấu câu), RRF fusion, Cross-Encoder hook, lọc citation ngoài code block, và **interface đồng bộ trực tiếp với `run_eval_suite` ở Bài 7**.
+>
+> Để lên production thực sự, bạn còn cần thay mảng `self.chunks` trong RAM bằng Vector DB/inverted index bền vững (`pgvector`/Qdrant/Elasticsearch), xử lý bất đồng bộ + connection pool, queue cho ingestion, retry/circuit breaker, rate limit, auth/JWT middleware, PII redaction và tracing.
 
 ```python
 from __future__ import annotations
 import hashlib
+import math
+import re
+from collections import Counter
 from dataclasses import dataclass
 from typing import Protocol
 import numpy as np
@@ -111,6 +161,7 @@ class IndexedChunk:
     text: str
     allowed_roles: set[str]
     embedding: np.ndarray
+    tokens: list[str]
 
 
 class Embedder(Protocol):
@@ -125,8 +176,64 @@ class LLMClient(Protocol):
     def generate(self, system: str, user: str) -> str: ...
 
 
+def tokenize_lexical(text: str) -> list[str]:
+    """Tách token chữ/số (hỗ trợ Unicode tiếng Việt), loại dấu câu."""
+    return re.findall(r"\w+", text.lower())
+
+
+def bm25_scores(
+    query_tokens: list[str],
+    docs_tokens: list[list[str]],
+    k1: float = 1.5,
+    b: float = 0.75,
+) -> list[float]:
+    """Tính điểm Okapi BM25 cho danh sách tài liệu đã lọc."""
+    n_docs = len(docs_tokens)
+    if n_docs == 0 or not query_tokens:
+        return [0.0] * n_docs
+
+    doc_lens = [len(dt) for dt in docs_tokens]
+    avgdl = sum(doc_lens) / n_docs
+    if avgdl == 0:
+        return [0.0] * n_docs
+
+    df: Counter[str] = Counter()
+    tfs: list[Counter[str]] = []
+    for dt in docs_tokens:
+        tf = Counter(dt)
+        tfs.append(tf)
+        for term in tf:
+            df[term] += 1
+
+    unique_q = list(dict.fromkeys(query_tokens))
+    scores: list[float] = []
+    for tf, dl in zip(tfs, doc_lens):
+        s = 0.0
+        for q in unique_q:
+            f = tf.get(q, 0)
+            if f == 0:
+                continue
+            idf = math.log((n_docs - df[q] + 0.5) / (df[q] + 0.5) + 1.0)
+            denom = f + k1 * (1.0 - b + b * dl / avgdl)
+            s += idf * (f * (k1 + 1.0)) / denom
+        scores.append(s)
+    return scores
+
+
+def extract_verified_citation_refs(answer_text: str, max_ref: int) -> list[int]:
+    """Chỉ quét [n] ngoài code block fenced và inline backtick để giảm bắt nhầm."""
+    cleaned = re.sub(r"```.*?```", " ", answer_text, flags=re.DOTALL)
+    cleaned = re.sub(r"`[^`]*`", " ", cleaned)
+    return sorted({int(m) for m in re.findall(r"\[(\d+)\]", cleaned) if 1 <= int(m) <= max_ref})
+
+
 def recursive_chunk(text: str, max_chars: int = 1200, overlap: int = 150) -> list[str]:
-    """Chunking giữ ranh giới đoạn/câu tự nhiên (có overlap)."""
+    """Chunking giữ ranh giới đoạn/câu tự nhiên (có overlap và kiểm tra biên hợp lệ)."""
+    if max_chars <= 0:
+        raise ValueError("max_chars phải > 0")
+    if not (0 <= overlap < max_chars):
+        raise ValueError("overlap phải thỏa mãn 0 <= overlap < max_chars")
+
     paragraphs = [p.strip() for p in text.split("\n\n") if p.strip()]
     chunks: list[str] = []
     cur = ""
@@ -137,10 +244,12 @@ def recursive_chunk(text: str, max_chars: int = 1200, overlap: int = 150) -> lis
             if cur:
                 chunks.append(cur)
             if len(p) > max_chars:
-                # cắt an toàn nếu 1 đoạn quá dài
                 step = max_chars - overlap
                 for start in range(0, len(p), step):
-                    chunks.append(p[start : start + max_chars])
+                    piece = p[start : start + max_chars]
+                    chunks.append(piece)
+                    if start + max_chars >= len(p):
+                        break
                 cur = ""
             else:
                 tail = cur[-overlap:] if overlap and cur else ""
@@ -150,7 +259,9 @@ def recursive_chunk(text: str, max_chars: int = 1200, overlap: int = 150) -> lis
     return chunks
 
 
-class ProductionRAG:
+class PrototypeRAG:
+    """Educational Prototype RAG: đồng bộ interface trực tiếp với run_eval_suite (Bài 7)."""
+
     def __init__(self, embedder: Embedder, reranker: Reranker, llm: LLMClient):
         self.embedder = embedder
         self.reranker = reranker
@@ -158,15 +269,19 @@ class ProductionRAG:
         self.doc_hashes: dict[str, str] = {}
         self.chunks: list[IndexedChunk] = []
 
-    def upsert_document(self, doc: RawDoc) -> bool:
-        """Incremental sync: chỉ re-index khi nội dung thực sự thay đổi."""
-        content_hash = hashlib.sha256(doc.text.encode("utf-8")).hexdigest()
+    def upsert_document(self, doc: RawDoc, max_chars: int = 1200, overlap: int = 150) -> bool:
+        """Incremental sync: chỉ re-index khi nội dung hoặc quyền ACL thực sự thay đổi."""
+        payload = f"{doc.text}\n{sorted(doc.allowed_roles)}"
+        content_hash = hashlib.sha256(payload.encode("utf-8")).hexdigest()
         if self.doc_hashes.get(doc.doc_id) == content_hash:
-            return False  # không đổi -> bỏ qua
+            return False
 
-        # Xóa sạch chunk cũ của doc_id trước khi ghi mới
         self.chunks = [c for c in self.chunks if c.doc_id != doc.doc_id]
-        pieces = recursive_chunk(doc.text)
+        pieces = recursive_chunk(doc.text, max_chars=max_chars, overlap=overlap)
+        if not pieces:
+            self.doc_hashes[doc.doc_id] = content_hash
+            return True
+
         embs = self.embedder.embed(pieces)
         for i, (txt, emb) in enumerate(zip(pieces, embs)):
             self.chunks.append(IndexedChunk(
@@ -177,12 +292,13 @@ class ProductionRAG:
                 text=txt,
                 allowed_roles=set(doc.allowed_roles),
                 embedding=emb,
+                tokens=tokenize_lexical(txt),
             ))
         self.doc_hashes[doc.doc_id] = content_hash
         return True
 
     def retrieve(self, query: str, user_roles: set[str], top_k: int = 5, candidates_k: int = 30) -> list[IndexedChunk]:
-        # 1. PRE-FILTER quyền truy cập ACL (tuyệt đối không để LLM tự lọc!)
+        # 1. PRE-FILTER quyền truy cập ACL (không để LLM tự lọc)
         pool = [c for c in self.chunks if c.allowed_roles & user_roles]
         if not pool:
             return []
@@ -193,12 +309,16 @@ class ProductionRAG:
         dense_scores = mat @ q_emb
         dense_order = [pool[i].chunk_id for i in np.argsort(-dense_scores)[:candidates_k]]
 
-        # 3. Lexical score đơn giản (thay bằng BM25/Postgres FTS/ES trong production)
-        q_terms = set(query.lower().split())
-        lex_scores = [len(q_terms & set(c.text.lower().split())) for c in pool]
-        lex_order = [pool[i].chunk_id for i in np.argsort(-np.array(lex_scores))[:candidates_k] if lex_scores[i] > 0]
+        # 3. Lexical score: Okapi BM25 (tách dấu câu, xử lý TF saturation & IDF)
+        q_tokens = tokenize_lexical(query)
+        lex_scores = bm25_scores(q_tokens, [c.tokens for c in pool])
+        lex_order = [
+            pool[i].chunk_id
+            for i in np.argsort(-np.array(lex_scores))[:candidates_k]
+            if lex_scores[i] > 0.0
+        ]
 
-        # 4. RRF fusion
+        # 4. RRF fusion (k=60)
         rrf: dict[str, float] = {}
         for rlist in (dense_order, lex_order):
             for rank, cid in enumerate(rlist, start=1):
@@ -209,16 +329,18 @@ class ProductionRAG:
 
         # 5. Cross-Encoder rerank
         reranked = self.reranker.rerank(query, [c.text for c in fused], top_k=top_k)
-        return [fused[i] for i, _score in reranked]
+        return [fused[i] for i, _score in reranked if 0 <= i < len(fused)]
 
-    def answer(self, query: str, user_roles: set[str]) -> dict:
-        import re
-
-        docs = self.retrieve(query, user_roles=user_roles, top_k=5)
+    def answer(self, query: str, user_roles: set[str], top_k: int = 5) -> dict:
+        docs = self.retrieve(query, user_roles=user_roles, top_k=top_k)
         if not docs:
-            return {"answer": "Tôi không tìm thấy tài liệu phù hợp trong quyền truy cập của bạn.", "citations": []}
+            return {
+                "answer": "Tôi không tìm thấy tài liệu phù hợp trong quyền truy cập của bạn.",
+                "retrieved_ids": [],
+                "context_text": "",
+                "citations": [],
+            }
 
-        # Đánh số [1], [2]... chống bịa URL
         context_block = "\n\n".join(
             f"[{i}] (Nguồn: {d.title}, trang {d.page})\n{d.text}"
             for i, d in enumerate(docs, start=1)
@@ -231,25 +353,43 @@ class ProductionRAG:
         user = f"<context>\n{context_block}\n</context>\n\n<question>{query}</question>"
         raw_answer = self.llm.generate(system, user)
 
-        # Kiểm chứng citation tồn tại thực sự
-        cited_nums = sorted({int(m) for m in re.findall(r"\[(\d+)\]", raw_answer) if 1 <= int(m) <= len(docs)})
+        cited_nums = extract_verified_citation_refs(raw_answer, max_ref=len(docs))
         citations = [
-            {"ref": n, "doc_id": docs[n - 1].doc_id, "title": docs[n - 1].title, "page": docs[n - 1].page}
+            {"ref": n, "doc_id": docs[n - 1].doc_id, "chunk_id": docs[n - 1].chunk_id, "title": docs[n - 1].title, "page": docs[n - 1].page}
             for n in cited_nums
         ]
-        return {"answer": raw_answer, "citations": citations}
+        # Giữ thứ tự xếp hạng khi khử trùng doc_id để cắm thẳng vào run_eval_suite (Bài 7)
+        retrieved_doc_ids = list(dict.fromkeys(d.doc_id for d in docs))
+        return {
+            "answer": raw_answer,
+            "retrieved_ids": retrieved_doc_ids,
+            "context_text": context_block,
+            "citations": citations,
+        }
 ```
+
+> **Giới hạn đã biết của regex citation:** `extract_verified_citation_refs` đã bỏ qua `[n]` bên trong fenced code block và inline backtick, nhưng vẫn có thể bắt nhầm mẫu như `"phần tử thứ arr[1]"` trong văn bản thường. Với hệ thống production đòi hỏi độ tin cậy cao, hãy ép LLM trả **Structured Output** chứa danh sách `{"claim": str, "citation_ids": list[int]}` thay vì chỉ dùng regex.
 
 ---
 
-### Giải thích chi tiết từng hàm trong `ProductionRAG`
+### Giải thích chi tiết từng hàm trong `PrototypeRAG`
 
-| Lớp / Hàm | Đầu vào → Đầu ra | Tác dụng & Vai trò trong Production |
+| Lớp / Hàm | Đầu vào → Đầu ra | Tác dụng & Vai trò |
 |---|---|---|
-| `recursive_chunk(text, max_chars, overlap)` | Văn bản dài → `list[str]` | Ưu tiên cắt theo đoạn `\n\n` để giữ nguyên ý nghĩa/bảng, chỉ cắt cứng nếu 1 đoạn quá dài, và giữ phần chồng lấn `overlap` để không mất ngữ cảnh ở ranh giới. |
-| `ProductionRAG.upsert_document(doc)` | `RawDoc` → `bool` (có re-index hay không) | Tính **`SHA-256(doc.text)`** để thực hiện **Incremental Sync**: tài liệu không đổi thì bỏ qua (tiết kiệm tiền embed), tài liệu sửa đổi thì **xóa sạch chunk cũ của `doc_id`** trước khi chèn chunk mới (không trả thông tin cũ). |
-| `ProductionRAG.retrieve(query, user_roles, top_k)` | Query + quyền user → top `k` chunk | Thực thi đủ 4 bước an toàn: **(1) Pre-filter ACL** (chặn rò rỉ tài liệu mật trước khi tính vector!), **(2) Dense search**, **(3) Lexical/BM25 search**, **(4) RRF fusion** rồi **(5) Cross-Encoder Rerank**. |
-| `ProductionRAG.answer(query, user_roles)` | Query + quyền user → `{"answer", "citations"}` | Đánh số nguồn `[1]`, `[2]...`, ép LLM chỉ trả lời từ `<context>`, sau đó **dùng regex đối chiếu lại từng số `[n]`** với danh sách chunk thật để loại bỏ mọi trích dẫn bịa! |
+| `tokenize_lexical(text)` & `bm25_scores(...)` | Chuỗi/token → điểm Okapi BM25 | Tách dấu câu bằng regex Unicode (`\w+`), tính điểm **Okapi BM25** ($k_1=1.5, b=0.75$) có trọng số IDF và chuẩn hóa độ dài tài liệu thay cho phép đếm từ giao thô. |
+| `extract_verified_citation_refs(answer_text, max_ref)` | Văn bản trả lời → danh sách số `[n]` hợp lệ | Loại bỏ code block trước khi quét regex `\[(\d+)\]` và chỉ giữ chỉ số trong `[1, max_ref]`. |
+| `recursive_chunk(text, max_chars, overlap)` | Văn bản dài → `list[str]` | Kiểm tra biên `max_chars > 0` và `0 <= overlap < max_chars` trước khi cắt; ưu tiên ranh giới đoạn `\n\n` và giữ `overlap` để giảm mất ngữ cảnh. |
+| `PrototypeRAG.upsert_document(doc)` | `RawDoc` → `bool` (có re-index hay không) | Tính `SHA-256` trên **cả nội dung lẫn `allowed_roles`**; không đổi thì bỏ qua, đổi thì xóa sạch chunk cũ của `doc_id` trước khi chèn chunk mới. |
+| `PrototypeRAG.retrieve(query, user_roles, top_k)` | Query + quyền user → top `k` chunk | Pre-filter ACL → Dense search → **Okapi BM25** → RRF fusion → Cross-Encoder rerank. |
+| `PrototypeRAG.answer(query, user_roles, top_k)` | Query + quyền user → `{"answer", "retrieved_ids", "context_text", "citations"}` | Interface khớp trực tiếp với `run_eval_suite` (Bài 7) để chấm tự động `Recall@5`, `MRR`, `citation_validity` và `faithfulness`! |
+
+### 3.4. Đối chiếu `PrototypeRAG` vs Hệ thống Production Stack thực tế
+
+| Thành phần | `PrototypeRAG` (trong bài học) | Hệ thống Production (`Docling` + `pgvector`/`Qdrant` + `bge-reranker`) |
+|---|---|---|
+| Lưu trữ & Truy vấn | `list[IndexedChunk]` trong RAM, nhân ma trận đặc $O(\lvert\text{pool}\rvert \cdot d)$ + BM25 trên tập lọc | Chỉ mục HNSW + GIN/BM25 bền vững trên SSD, filtered ANN scan và transaction ACID khi xóa/ghi chunk |
+| Đồng bộ tài liệu | Ghi đè mảng tuần tự trong 1 process | Hàng đợi worker bất đồng bộ (Celery/Kafka), khóa theo `doc_id` chống race condition khi 2 webhook đến cùng lúc |
+| Xác thực trích dẫn | Regex sau khi loại code block | Structured Outputs gắn `citation_ids: list[int]` cho từng mệnh đề + bước Faithfulness check |
 
 ---
 
@@ -282,8 +422,8 @@ flowchart LR
 
 ## 5. Khi nào KHÔNG nên dùng RAG thông thường?
 
-- **Kho tài liệu nhỏ (< 20–50 trang) và ít đổi:** Đưa thẳng toàn bộ vào context + **Prompt Caching** → đơn giản hơn, chính xác hơn, không bao giờ lỗi chunking/retrieval!
-- **Câu hỏi tổng hợp toàn bộ dữ liệu** (*"Liệt kê TẤT CẢ khách hàng chi > 100 triệu tháng qua"*): RAG chỉ lấy top-k đoạn nên chắc chắn sót → dùng **Text-to-SQL / Tool gọi DB quan hệ**!
+- **Kho tài liệu nhỏ (khoảng < 20–50 trang) và ít đổi:** Đưa thẳng toàn bộ vào context + **Prompt Caching** → đơn giản hơn, tránh lỗi chunking/retrieval (vẫn cần theo dõi chi phí token, độ trễ và hiện tượng *lost in the middle*).
+- **Câu hỏi tổng hợp toàn bộ dữ liệu** (*"Liệt kê TẤT CẢ khách hàng chi > 100 triệu tháng qua"*): RAG chỉ lấy top-k đoạn nên dễ bỏ sót → ưu tiên **Text-to-SQL / Tool gọi DB quan hệ**!
 - **Quan hệ đa bước phức tạp trên hàng nghìn thực thể:** Cân nhắc **GraphRAG** (Knowledge Graph + Vector search).
 
 ---
@@ -306,6 +446,14 @@ Xây dựng **Enterprise PDF RAG Copilot** (FastAPI + PostgreSQL/`pgvector` ho�
    → Tách riêng **Retrieval** và **Generation**: kiểm tra tài liệu sau parse → có trong Top 30 retrieve không (`Recall@30`) → có lọt Top 5 sau rerank không (`Recall@5`) → cuối cùng mới sửa prompt/LLM (`Faithfulness`).
 3. **Làm sao xử lý câu hỏi kiểu *"Còn năm 2025 thì sao?"* ở lượt chat thứ 3?**
    → Dùng bước **Standalone Query Rewriting** dựa trên lịch sử hội thoại trước khi gọi retrieval.
+
+---
+
+## 8. Đánh giá năng lực & Tài liệu tham khảo gốc
+
+- 📝 **Bài tập tự luyện (Tính tay + Code + Phân tích lỗi):** [exercises/exercises.md](exercises/exercises.md)
+- ✅ **Lời giải chi tiết & Giải thích đáp án nhiễu:** [solutions/solutions.md](solutions/solutions.md)
+- 📚 **Danh mục bài báo gốc & Tài liệu chính thống:** [references.md](references.md)
 
 ---
 ⬅️ [Bài 3 – Embeddings, Vector DB & Semantic Search](../03-embeddings-vectordb-and-search/README.md) · ➡️ [Bài 5 – AI Agents, Tool Calling & MCP](../05-agents-tools-and-mcp/README.md)

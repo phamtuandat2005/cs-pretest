@@ -38,3 +38,50 @@
 
 - **Bài 1.9 (Trung bình):** Cho ma trận `X` kích thước `(N, d)` và tâm cụm `C` kích thước `(K, d)`. Tính ma trận khoảng cách Euclid bình phương `(N, K)` **không dùng bất kỳ vòng lặp Python nào**, giải thích mẹo đại số dùng để tiết kiệm RAM trung gian.
 - **Bài 1.10 (Nâng cao):** Giải thích vì sao đoạn code `arr = np.arange(12, dtype=np.float32).reshape(3, 4); view = arr[:, ::2]; print(view.strides, view.flags["C_CONTIGUOUS"])` in ra `C_CONTIGUOUS = False`. Khi nào điều đó dẫn tới **copy ngầm**?
+
+### Phần E — Trắc nghiệm phân tích lỗi & Cơ chế nội bộ (Chương 1–5)
+
+Chọn **1 đáp án đúng nhất** cho mỗi câu và giải thích **tại sao từng phương án còn lại sai**:
+
+- **Bài 1.11 (Silent Bug – Broadcasting):** Một kỹ sư chuẩn hóa $L_2$ từng hàng của ma trận embedding vuông `E` có `shape = (64, 64)` để tính Cosine Similarity bằng tích vô hướng:
+  ```python
+  norms = np.linalg.norm(E, axis=1)
+  E_unit = E / norms
+  ```
+  Chuyện gì thực sự xảy ra khi chạy đoạn code trên?
+  - **A.** NumPy ném `ValueError: operands could not be broadcast together with shapes (64,64) (64,)`.
+  - **B.** Code chạy không báo lỗi nhưng **chia từng cột** $j$ cho chuẩn của hàng $j$ (`E[i, j] / norms[j]`), làm sai lệch toàn bộ điểm Cosine Similarity mà không có cảnh báo.
+  - **C.** Code chuẩn hóa đúng từng hàng vì `axis=1` tự động ghi nhớ chiều hàng khi chia.
+  - **D.** NumPy tự động copy và chuyển vị `norms` thành `(64, 1)` khi thấy hai chiều của `E` bằng nhau.
+
+- **Bài 1.12 (Async & Retry Bug):** Xét hàm retry bất đồng bộ sau:
+  ```python
+  async def retry_bad(coro, retries: int = 2):
+      for attempt in range(retries + 1):
+          try:
+              return await coro
+          except TimeoutError:
+              if attempt == retries:
+                  raise
+              time.sleep(0.1)
+
+  # Lời gọi:
+  res = await retry_bad(call_llm_async("hello"))
+  ```
+  Nếu lần thử đầu tiên (`attempt = 0`) gặp `TimeoutError`, điều gì xảy ra ở lần lặp kế tiếp?
+  - **A.** Hàm ngủ bất đồng bộ `0.1s` rồi gọi lại `call_llm_async("hello")` thành công ở `attempt = 1`.
+  - **B.** Hàm chỉ bị chậm nhẹ do `time.sleep(0.1)`, sau đó `await coro` chạy lại bình thường từ đầu thân hàm `call_llm_async`.
+  - **C.** Hàm gặp **hai lỗi thiết kế đồng thời**: `time.sleep(0.1)` chặn cứng toàn bộ event loop trong `100 ms`, và ngay sau đó `await coro` ở `attempt = 1` ném `RuntimeError: cannot reuse already awaited coroutine`.
+  - **D.** Python tự động clone coroutine `coro` trên Heap mỗi lần gặp `TimeoutError` nhưng làm rò rỉ bộ nhớ vì không gọi `gc.collect()`.
+
+- **Bài 1.13 (IEEE 754 Precision Bug):** Một cột bảng log lưu thời điểm sự kiện dạng Unix timestamp có mili-giây: `ts = 1_735_380_000.123` (`float64`). Nếu pipeline "tối ưu RAM" ép toàn bộ cột `float64` sang `float32` (`np.float32(ts)`), kết quả xấp xỉ là gì và tại sao?
+  - **A.** Giữ nguyên chính xác `1735380000.123` vì `float32` biểu diễn được tới $3.4 \times 10^{38}$.
+  - **B.** Bị tràn số thành `inf` vì `1.735 × 10^9` vượt quá miền biểu diễn của kiểu 32-bit.
+  - **C.** Chỉ mất phần lẻ `.123` thành đúng `1735380000.0` (sai số dưới 1 giây).
+  - **D.** Bị làm tròn thành `1735379968.0` (lệch tới **~32.12 giây**!), vì `float32` chỉ có 24 bit mantissa (~7 chữ số thập phân có nghĩa); ở bậc độ lớn $10^9 \approx 2^{30}$, khoảng cách giữa hai số `float32` liên tiếp ($\text{ULP} = 2^{30-23} = 128$ giây!).
+
+- **Bài 1.14 (FastAPI SSE Streaming):** Trong endpoint `StreamingResponse(..., media_type="text/event-stream")`, generator đã `yield` được 3 token đầu tiên tới trình duyệt, sau đó ở token thứ 4 thì upstream LLM bị đứt kết nối và ném ngoại lệ. Hành vi chuẩn của giao thức HTTP là gì?
+  - **A.** FastAPI tự động đổi HTTP status code của response từ `200 OK` sang `500 Internal Server Error` để frontend bắt ở `if (!res.ok)`.
+  - **B.** HTTP status code đã được gửi đi là **`200 OK`** ngay từ chunk đầu tiên và không thể đổi lại; server chỉ có thể gửi một SSE error event (ví dụ `data: {"error": "..."}`) trước khi đóng stream (hoặc ngắt kết nối TCP), nên client bắt buộc phải parse lỗi ở từng event.
+  - **C.** Uvicorn tự động rollback 3 token đã hiển thị trên trình duyệt của người dùng.
+  - **D.** Reverse proxy Nginx luôn giữ toàn bộ SSE stream đến khi thấy `[DONE]` mới gửi status code cho client, kể cả khi đã bật `X-Accel-Buffering: no`.

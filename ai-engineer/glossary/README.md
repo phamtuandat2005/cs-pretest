@@ -6,7 +6,7 @@
 
 | Thuật ngữ | Hiểu lầm phổ biến | Ý nghĩa chính xác thực tế |
 |---|---|---|
-| **Token** | "1 token = 1 từ" | Một mảnh ký tự do BPE cắt ra; tiếng Việt thường tốn **1.3–2×** số token so với tiếng Anh cùng độ dài. |
+| **Token** | "1 token = 1 từ" | Một mảnh ký tự/byte do tokenizer (BPE/Unigram) cắt ra; tiếng Việt có dấu thường tốn nhiều token hơn tiếng Anh cùng số từ (mức chênh lệch phụ thuộc bộ từ vựng của từng model). |
 | **TTFT** | "Tốc độ chạy của chatbot" | *Time To First Token* — thời gian chờ từ lúc gửi đến khi hiện chữ đầu tiên (chịu ảnh hưởng bởi **Prefill**). |
 | **TPOT / TPS** | Giống TTFT | Thời gian giữa 2 token liên tiếp / số token sinh mỗi giây (chịu ảnh hưởng bởi **Decode** & băng thông VRAM). |
 | **Temperature = 0** | "Chắc chắn 100% giống hệt nhau mọi lúc" | Gần greedy nhất, nhưng vẫn có thể lệch nhẹ do phép cộng song song FP và kiến trúc MoE trên GPU. |
@@ -20,9 +20,10 @@
 | **MCP** | "Một framework agent giống LangChain" | *Model Context Protocol* — giao thức chuẩn kết nối AI host với `Tools`, `Resources`, `Prompts` bên ngoài. |
 | **HITL** | "Con người làm hết" | *Human-in-the-Loop* — tạm dừng ở các thao tác rủi ro cao để con người bấm duyệt rồi hệ thống resume. |
 | **LoRA / QLoRA** | "Train lại toàn bộ LLM trên laptop" | Đóng băng trọng số gốc $W_0$ (QLoRA nén thêm 4-bit NF4) và chỉ học ma trận cập nhật hạng thấp $\frac{\alpha}{r}BA$. |
-| **DPO** | "Thay thế hoàn toàn SFT" | Chạy **sau** SFT để tinh chỉnh theo sở thích trên cặp `(chosen, rejected)` mà không cần Reward Model hay PPO. |
-| **Faithfulness** | "Câu trả lời đúng ý user" | Mọi khẳng định trong câu trả lời **được chứng minh từ context** (khác *Answer Relevance*!). |
-| **LLM-as-a-Judge** | "Chấm điểm khách quan tuyệt đối" | Luôn tồn tại bias (*position, verbosity, self-enhancement*) → bắt buộc hiệu chỉnh với mẫu người chấm tay! |
+| **DoRA** | "Một biến thể lượng tử hóa giống QLoRA" | Tách trọng số thành **biên độ ($\mathbf{m}$)** và **hướng ($V$)** rồi gắn LoRA vào thành phần hướng để tiệm cận hành vi cập nhật của Full Fine-Tuning (có thể kết hợp 4-bit thành QDoRA). |
+| **DPO** | "Thay thế hoàn toàn SFT" | Thường chạy **sau** SFT để căn chỉnh theo sở thích trên cặp `(chosen, rejected)` mà không cần huấn luyện Reward Model riêng hay vòng lặp PPO. |
+| **Faithfulness** | "Câu trả lời đúng ý user" | Mọi khẳng định trong câu trả lời **được hỗ trợ bởi context truy xuất** (khác *Answer Relevance*!). |
+| **LLM-as-a-Judge** | "Chấm điểm khách quan tuyệt đối" | Dễ chịu các thiên lệch (*position, verbosity, self-enhancement*) → cần kiểm định và hiệu chỉnh độ đồng thuận với mẫu người chấm tay. |
 | **PagedAttention** | "Nén model xuống 4-bit" | Kỹ thuật quản lý **KV Cache** dạng trang không liên tục trong vLLM để chống phân mảnh VRAM. |
 | **Continuous Batching** | "Tăng batch size cố định lên 64" | Chèn request mới ngay ở **từng bước token** khi request cũ xong, tránh GPU ngồi chờ câu dài nhất. |
 | **Indirect Prompt Injection** | "User gõ bậy vào ô chat" | Lệnh độc ẩn **bên trong dữ liệu ngoài** (web, PDF, email) mà LLM/Agent vô tình đọc phải và làm theo. |

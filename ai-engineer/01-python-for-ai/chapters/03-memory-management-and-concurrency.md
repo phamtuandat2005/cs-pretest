@@ -27,6 +27,7 @@ Nếu chọn sai mô hình concurrency — ví dụ dùng `threading` cho CPU-bo
   - Mọi `PyObject` đều giữ số lượng tham chiếu trỏ tới nó.
   - Khi gán `b = a` → `ob_refcnt += 1` (**không** copy dữ liệu!).
   - Khi biến ra khỏi phạm vi hoặc `del a` → `ob_refcnt -= 1`. Ngay khi `ob_refcnt == 0`, bộ nhớ được giải phóng **tức thời (deterministic)**.
+  - *(Lưu ý Python 3.12+ — **Immortal Objects, PEP 683**):* Một số hằng đối tượng dùng chung toàn cục như `None`, `True`, `False` hoặc các số nguyên nhỏ (small ints) được đánh dấu **bất tử (immortal)** nên `sys.getrefcount(None)` hoặc `sys.getrefcount(1)` có thể trả về một hằng số cực lớn (vd `>= 10^9`) và **không thay đổi** khi bạn gán thêm alias. Vì vậy khi tự đo minh họa reference counting, hãy dùng object tạo mới như `obj = [1, 2, 3]`.
 - **Tầng 2 — Generational Cyclic GC:**
   - *Điểm yếu của Reference Counting:* Không thể tự giải phóng **tham chiếu vòng** (ví dụ node `a.next = b; b.next = a`, sau khi `del a, b` cả hai vẫn có `refcnt = 1`!).
   - CPython giải quyết bằng bộ thu gom thế hệ (Gen 0, Gen 1, Gen 2) quét các container object định kỳ theo giả thuyết *"phần lớn object chết sớm"*.
@@ -53,7 +54,7 @@ Nếu chọn sai mô hình concurrency — ví dụ dùng `threading` cho CPU-bo
 |---|---|---|---|---|
 | **`asyncio`** (1 thread, event loop hợp tác) | Hàng trăm–nghìn cuộc gọi **I/O mạng** (LLM API, Vector DB, Redis, Postgres async) | Có | Rất thấp (~KB/task) | **Gọi hàm đồng bộ chặn luồng** (`time.sleep`, `requests`) làm đóng băng toàn bộ event loop! |
 | **`threading`** (multi-thread OS, chuyển mạch giành quyền) | I/O đồng bộ cũ (SDK chưa có async), hoặc gọi lõi C **nhả GIL** (NumPy/PyTorch) | Có (cần `Lock`) | Thấp | Race condition nếu sửa dữ liệu chung không có `Lock`; vô ích cho CPU-bound Python thuần do GIL |
-| **`multiprocessing` / `ProcessPoolExecutor`** | **CPU-bound Python thuần** (parse PDF, regex, tokenize thuần Python nặng) | Không (IPC/pickle) | Cao (~tens MB/process) | Chi phí serialize (pickle) lớn; trên Windows/macOS (`spawn`) bắt buộc đặt `if __name__ == "__main__":` |
+| **`multiprocessing` / `ProcessPoolExecutor`** | **CPU-bound Python thuần** (parse PDF, regex, tokenize thuần Python nặng) | Không chia sẻ ghi trực tiếp *(IPC/pickle; riêng Linux `fork` dùng **Copy-on-Write (CoW)** chia sẻ trang chỉ đọc ban đầu — nhưng việc sửa `ob_refcnt` khi đọc Python object vẫn kích hoạt copy trang! Windows/macOS mặc định dùng **`spawn`**, tạo process mới hoàn toàn)* | Cao (~chục MB/process) | Chi phí serialize (pickle) lớn; luôn đặt `if __name__ == "__main__":` để tránh lỗi trên `spawn` |
 
 ![So sánh Async và Sync](../../../images/ai_async_vs_sync.png)
 

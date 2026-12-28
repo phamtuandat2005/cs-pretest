@@ -1,6 +1,6 @@
 # Bài 8. SERVING, INFERENCE OPTIMIZATION & MLOps / LLMOps
 
-> **Mục tiêu:** Hiểu cách vận hành hệ thống AI **nhanh, rẻ, chịu tải cao và không bao giờ chết** trên production: lượng tử hóa (Quantization), **vLLM / PagedAttention / Continuous Batching**, **LLM Gateway (routing, fallback, rate limit, cost control)**, CI/CD/CT, và giám sát drift.
+> **Mục tiêu:** Hiểu cách vận hành hệ thống AI **nhanh, tối ưu chi phí và có độ sẵn sàng cao** trên production: lượng tử hóa (Quantization), **vLLM / PagedAttention / Continuous Batching**, **LLM Gateway (routing, retry, circuit breaker, fallback, cost control)**, CI/CD/CT, và giám sát drift.
 >
 > ⬅️ [Bài 7 – Evaluation, Observability & Guardrails](../07-evals-observability-and-guardrails/README.md) · ➡️ [Bài 9 – AI System Design & Architecture](../09-ai-system-design/README.md)
 
@@ -12,8 +12,8 @@
 |---|---|---|
 | **Thời gian ra sản phẩm** | Vài giờ | Vài ngày – vài tuần |
 | **Chi phí lúc traffic thấp** | **Rất rẻ** (trả theo token) | Đắt (thuê GPU 24/7 dù không có khách!) |
-| **Chi phí lúc traffic cực lớn / ổn định** | Tăng tuyến tính rất cao | **Rẻ hơn 3–10×** (nếu tận dụng GPU > 60%) |
-| **Quyền riêng tư / Tuân thủ (Ngân hàng, Y tế)** | Phụ thuộc SLA/DPA (ZDR) | **Kiểm soát dữ liệu 100% nội bộ (on-prem/VPC)** |
+| **Chi phí lúc traffic cực lớn / ổn định** | Tăng tuyến tính rất cao | **Thường rẻ hơn đáng kể** (tùy GPU utilization & chi phí vận hành) |
+| **Quyền riêng tư / Tuân thủ (Ngân hàng, Y tế)** | Phụ thuộc SLA/DPA (ZDR) | **Kiểm soát dữ liệu nội bộ (on-prem/VPC)** |
 | **Model nhỏ sau khi fine-tune (Distillation)** | Fine-tune đắt/giới hạn | **Tối ưu cực mạnh** (chạy 1–2 GPU phục vụ hàng nghìn req/phút) |
 
 > **Lời khuyên thực chiến:** Khởi đầu bằng **API thương mại** để xác minh giá trị sản phẩm & xây Golden Dataset → khi traffic lớn, yêu cầu bảo mật nội bộ, hoặc đã fine-tune model nhỏ → chuyển dần các tác vụ phù hợp sang **self-host**!
@@ -26,10 +26,27 @@
    - **FP8:** Gần như không mất chất lượng trên GPU H100/L40S/4090, tăng throughput mạnh.
    - **AWQ / GPTQ (4-bit):** Chuẩn cho GPU server (vLLM, SGLang) — giảm **~3.5–4× VRAM**, giảm tốc độ đọc bộ nhớ!
    - **GGUF (`Q4_K_M`):** Chuẩn cho CPU / Apple Silicon / máy cá nhân (`llama.cpp`, Ollama).
-2. **PagedAttention (vLLM):** Thay vì cấp phát bộ nhớ KV Cache liên tục cho độ dài tối đa (lãng phí 60–80% VRAM vì phân mảnh), PagedAttention chia KV Cache thành các "trang" cố định giống bộ nhớ ảo của hệ điều hành → **tăng gấp 2–4× số user phục vụ đồng thời!**
+2. **PagedAttention (vLLM):** Thay vì cấp phát bộ nhớ KV Cache liên tục cho độ dài tối đa (gây phân mảnh bộ nhớ lớn), PagedAttention chia KV Cache thành các "trang" cố định giống bộ nhớ ảo của hệ điều hành → tăng mạnh số request đồng thời *(mức tăng phụ thuộc độ dài prompt/output và tải thực tế; xem Kwon et al., SOSP 2023)*.
 3. **Continuous (In-flight) Batching:** Thay vì đợi cả batch 16 câu xong câu dài nhất mới nhả chỗ (static batching), Continuous Batching chèn ngay request mới vào GPU ở **mỗi bước token** khi 1 request cũ vừa chạm `<EOS>`.
 4. **Prefix Caching (Automatic Prefix Caching):** Tái sử dụng KV Cache cho phần system prompt / tài liệu chung lặp lại giữa nhiều request.
-5. **Speculative Decoding:** Dùng 1 model nháp siêu nhỏ (*draft model*) đoán nhanh 4–5 token, rồi model lớn kiểm chứng cả 5 token trong **1 lượt forward song song** → tăng tốc **1.5–3× mà không giảm 1% chất lượng nào!**
+5. **Speculative Decoding:** Dùng 1 model nháp siêu nhỏ (*draft model*) đoán nhanh vài token, rồi model lớn kiểm chứng cả nhóm trong **1 lượt forward song song** → giảm độ trễ decode đáng kể (tùy mức độ khớp phân phối giữa draft và target model) mà **bảo toàn phân phối đầu ra của target model** về mặt toán học.
+
+### 2.1. Toán học & Ví dụ tính tay: PagedAttention và Speculative Decoding
+
+1. **Giảm lãng phí phân mảnh nội (Internal Fragmentation) trong PagedAttention (Kwon et al., SOSP 2023):**
+   - *Cấp phát liên tục truyền thống:* Mỗi request phải giữ trước $L_{\max}$ slot KV Cache. Nếu độ dài thực tế là $L_{\text{act}}$, tỉ lệ bộ nhớ bị giữ thừa là $\frac{L_{\max} - L_{\text{act}}}{L_{\max}}$.
+   - *PagedAttention với kích thước trang $B_{\text{page}}$ token (thường $B_{\text{page}} = 16$):* Số trang cấp phát đúng theo nhu cầu là $N_{\text{pages}} = \lceil L_{\text{act}} / B_{\text{page}} \rceil$, nên lãng phí phân mảnh nội chỉ xảy ra ở **trang cuối cùng** ($\le B_{\text{page}} - 1$ token!).
+   - **Ví dụ tính tay:** Cho `max_model_len` $= L_{\max} = 4{,}096$, một request thực tế dùng $L_{\text{act}} = 520$ token, $B_{\text{page}} = 16$:
+     - Cấp phát liên tục: giữ `4.096` slot → lãng phí $4{,}096 - 520 = \mathbf{3{,}576\text{ slot}}$ (**87.3% VRAM của request đó bị bỏ trống!**).
+     - PagedAttention: cấp $\lceil 520 / 16 \rceil = 33$ trang $= 33 \times 16 = 528$ slot → chỉ dư đúng $528 - 520 = \mathbf{8\text{ slot}}$ (**lãng phí 1.5%**, cho phép nhét nhiều gấp ~7× số request độ dài tương đương vào cùng ngân sách KV Cache!).
+
+2. **Số token kỳ vọng sinh ra mỗi bước kiểm chứng trong Speculative Decoding (Leviathan et al., ICML 2023):**
+   Nếu draft model đề xuất $\gamma$ token với tỉ lệ chấp nhận trung bình mỗi bước là $\alpha \in [0, 1]$, số token hợp lệ kỳ vọng thu được sau **1 lượt forward song song** của target model là:
+   $$\mathbb{E}[\text{tokens/step}] = \frac{1 - \alpha^{\gamma + 1}}{1 - \alpha} \quad (\text{khi } \alpha < 1)$$
+   và hệ số tăng tốc lý thuyết (khi chi phí 1 bước draft bằng $c \ll 1$ lần chi phí 1 bước target) xấp xỉ $\text{Speedup} \approx \frac{1 - \alpha^{\gamma + 1}}{(1 - \alpha)(\gamma c + 1)}$.
+   - **Ví dụ tính tay:** Với $\gamma = 4$, tỉ lệ khớp $\alpha = 0.80$, tỷ số chi phí $c = 0.05$:
+     - $\mathbb{E}[\text{tokens/step}] = \frac{1 - 0.8^5}{1 - 0.8} = \frac{1 - 0.32768}{0.2} = \mathbf{3.3616}$ token / lượt kiểm chứng.
+     - Chi phí thời gian tương đối mỗi lượt: $4 \times 0.05 + 1 = 1.20 \Rightarrow \text{Speedup} \approx \frac{3.3616}{1.20} \approx \mathbf{2.80\times}$. *(Ngược lại nếu draft model đoán kém $\alpha = 0.20$, $\mathbb{E}[\text{tokens}] \approx 1.25 / 1.20 \approx 1.04\times$ — hầu như không tăng tốc, thậm chí chậm hơn nếu batch đang lớn và bị compute-bound!)*
 
 ### Bảng chọn Serving Engine
 
@@ -67,14 +84,18 @@ flowchart LR
     GW -.->|"Lỗi 5xx / 429 / Timeout"| M3["Provider dự phòng<br/>(Fallback)"]
 ```
 
-### Code mẫu Python: Model Router + Fallback + Cost Tracker
+### Code mẫu Python: `LLMGateway` rút gọn (Timeout + Transient Retry + Circuit Breaker + Fallback + Cost Tracker)
+
+> **Phạm vi minh họa (đã hiệu đính sau Audit `H5`):** Đoạn code dưới đây cài thật **timeout, retry lỗi tạm thời (có jitter), circuit breaker tối giản, chuỗi fallback và tính chi phí** để chạy kiểm thử độc lập với mock provider. Các lớp **rate limit per-tenant (Redis token-bucket)**, **model routing bằng classifier**, và **exact/semantic cache** không nằm trong class rút gọn này — cần tách thành middleware/service riêng khi đưa lên production.
 
 ```python
-import time
 import asyncio
+import random
+import time
 from dataclasses import dataclass
 
-# Đơn giá mẫu USD / 1M tokens (luôn đọc từ file config để cập nhật dễ!)
+# Đơn giá MINH HỌA (USD / 1M tokens) tại thời điểm biên soạn (12/2026) —
+# luôn đọc từ config & kiểm tra lại bảng giá hiện hành của từng nhà cung cấp!
 PRICING_PER_1M = {
     "fast": {"in": 0.15, "out": 0.60},
     "smart": {"in": 2.50, "out": 10.00},
@@ -98,53 +119,122 @@ def estimate_cost(tier: str, in_tok: int, out_tok: int) -> float:
 
 
 class LLMGateway:
-    def __init__(self, providers: dict):
+    def __init__(
+        self,
+        providers: dict,
+        failure_threshold: int = 2,
+        cooldown_s: float = 30.0,
+        max_retries_per_tier: int = 1,
+    ):
         """providers: {"fast": async_fn, "smart": async_fn, "backup": async_fn}"""
         self.providers = providers
+        self.failure_threshold = failure_threshold
+        self.cooldown_s = cooldown_s
+        self.max_retries_per_tier = max_retries_per_tier
+        self._failures: dict[str, int] = {}
+        self._open_until: dict[str, float] = {}
 
-    async def complete(self, prompt: str, tier: str = "fast", timeout_s: float = 20.0) -> LLMResult:
-        # Chuỗi fallback rõ ràng: model chính -> dự phòng
+    def _is_circuit_open(self, tier: str) -> bool:
+        return time.monotonic() < self._open_until.get(tier, 0.0)
+
+    def _record_success(self, tier: str) -> None:
+        self._failures[tier] = 0
+        self._open_until.pop(tier, None)
+
+    def _record_failure(self, tier: str) -> None:
+        cnt = self._failures.get(tier, 0) + 1
+        self._failures[tier] = cnt
+        if cnt >= self.failure_threshold:
+            self._open_until[tier] = time.monotonic() + self.cooldown_s
+
+    async def complete(
+        self,
+        prompt: str,
+        tier: str = "fast",
+        timeout_s: float = 20.0,
+    ) -> LLMResult:
         chain = [tier, "backup"] if tier != "backup" else ["backup"]
         last_err: Exception | None = None
 
         for candidate in chain:
-            t0 = time.perf_counter()
-            try:
-                text, in_tok, out_tok = await asyncio.wait_for(
-                    self.providers[candidate](prompt), timeout=timeout_s
-                )
-                return LLMResult(
-                    text=text,
-                    model_tier=candidate,
-                    input_tokens=in_tok,
-                    output_tokens=out_tok,
-                    cost_usd=round(estimate_cost(candidate, in_tok, out_tok), 6),
-                    latency_ms=round((time.perf_counter() - t0) * 1000, 1),
-                )
-            except Exception as exc:
-                last_err = exc
-                continue  # thử provider dự phòng ngay lập tức
+            if candidate not in self.providers:
+                continue
+            if self._is_circuit_open(candidate):
+                last_err = RuntimeError(f"Circuit open for tier={candidate}")
+                continue
+
+            for attempt in range(self.max_retries_per_tier + 1):
+                t0 = time.perf_counter()
+                try:
+                    text, in_tok, out_tok = await asyncio.wait_for(
+                        self.providers[candidate](prompt), timeout=timeout_s
+                    )
+                    self._record_success(candidate)
+                    return LLMResult(
+                        text=text,
+                        model_tier=candidate,
+                        input_tokens=in_tok,
+                        output_tokens=out_tok,
+                        cost_usd=round(estimate_cost(candidate, in_tok, out_tok), 6),
+                        latency_ms=round((time.perf_counter() - t0) * 1000, 1),
+                    )
+                except (TimeoutError, RuntimeError, ConnectionError) as exc:
+                    last_err = exc
+                    if attempt < self.max_retries_per_tier:
+                        await asyncio.sleep(0.05 * (2 ** attempt) + random.uniform(0.0, 0.03))
+                    else:
+                        self._record_failure(candidate)
+                except Exception as exc:
+                    # Lỗi không phải transient (vd 400 Bad Request / payload sai) không retry mù quáng
+                    last_err = exc
+                    break
         raise RuntimeError(f"Tất cả model đều thất bại: {last_err}")
 ```
 
-**5 chiến thuật cắt giảm chi phí 50–80% trong thực tế:**
-1. **Model Routing:** Dùng model nhỏ phân loại độ khó — 80% câu dễ đi qua model rẻ, 20% câu khó mới đẩy lên model đắt.
+**5 chiến thuật cắt giảm chi phí (hiệu quả thực tế phụ thuộc đặc thù traffic & prompt):**
+1. **Model Routing:** Dùng model nhỏ phân loại độ khó — phần lớn câu dễ đi qua model rẻ, câu khó mới đẩy lên model đắt.
 2. **Prompt Caching:** Đặt system prompt & tool schema cố định lên đầu.
-3. **Exact + Semantic Cache:** Không trả tiền 2 lần cho cùng một câu hỏi phổ biến.
-4. **Rút ngắn output & context:** Output đắt gấp 3–8× input — đừng đưa 20 chunk thừa và đừng bắt model *"giải thích dài dòng"* khi chỉ cần JSON ngắn!
-5. **Batch API (tác vụ offline):** Các job tóm tắt/phân loại hàng đêm không cần gấp dùng **Batch API** → **giảm thẳng 50% chi phí!**
+3. **Exact + Semantic Cache:** Tránh trả tiền 2 lần cho cùng một câu hỏi lặp lại.
+4. **Rút ngắn output & context:** Output thường đắt gấp nhiều lần input — tránh nhồi chunk thừa và yêu cầu súc tích khi chỉ cần JSON ngắn.
+5. **Batch API (tác vụ offline):** Các job tóm tắt/phân loại hàng đêm không cần gấp dùng **Batch API** (nhiều nhà cung cấp chiết khấu đáng kể, ví dụ ~50% cho batch không đồng bộ).
 
 ---
 
 ### Giải thích chi tiết từng hàm trong `LLMGateway`
 
-| Lớp / Hàm | Đầu vào → Đầu ra | Tác dụng & Giá trị Production |
+| Lớp / Hàm | Đầu vào → Đầu ra | Tác dụng & Giá trị kỹ thuật |
 |---|---|---|
-| `LLMResult` (`dataclass`) | — | Chuẩn hóa kết quả trả về từ mọi nhà cung cấp (nội dung, tier đã dùng, số token, **chi phí USD**, `latency_ms`) để log/dashboard thống nhất. |
-| `estimate_cost(tier, in_tok, out_tok)` | Số token vào/ra + bảng giá → `float` (USD) | Tính chính xác chi phí từng request ngay thời gian thực (tách riêng giá input và output vì output luôn đắt hơn 3–8×!). |
-| `LLMGateway.complete(prompt, tier, timeout_s)` | Prompt + tier ưu tiên → `LLMResult` | Thực thi **timeout cứng (`asyncio.wait_for`)** và **chuỗi Fallback** (`chính → backup`): khi model chính gặp `5xx`, `429` hoặc treo mạng thì tự động chuyển sang provider dự phòng trong tích tắc! |
+| `LLMResult` (`dataclass`) | — | Chuẩn hóa kết quả trả về (nội dung, tier đã dùng, số token, chi phí ước tính USD, `latency_ms`). |
+| `estimate_cost(tier, in_tok, out_tok)` | Số token vào/ra + bảng giá → `float` (USD) | Tính chi phí ước tính theo bảng giá minh họa (tách riêng đơn giá input và output). |
+| `_is_circuit_open` / `_record_success` / `_record_failure` | `tier` → trạng thái breaker | Triển khai **Circuit Breaker tối giản**: nếu 1 provider lỗi liên tiếp `failure_threshold` lần, tạm ngắt trong `cooldown_s` giây để chuyển thẳng sang provider dự phòng thay vì tốn timeout ở mọi request. |
+| `LLMGateway.complete(prompt, tier, timeout_s)` | Prompt + tier ưu tiên → `LLMResult` | Thực thi **timeout (`asyncio.wait_for`)**, **retry lỗi tạm thời có jitter**, **circuit breaker** và **chuỗi Fallback** (`chính → backup`); không retry lỗi không phải transient. |
 
-> **Mở rộng Production (Circuit Breaker & Routing):** Trong thực tế bạn thêm: (1) `route_tier(prompt)` đẩy 80% câu dễ sang model rẻ / 20% câu khó sang model mạnh; (2) bộ đếm lỗi liên tiếp (`failures[tier] >= 2` → tạm ngắt không gọi model đang sập để khỏi tốn timeout cho mọi request); và (3) lớp Redis Exact/Semantic Cache đứng ngay trước `complete()`.
+#### Pseudocode Máy trạng thái Circuit Breaker & Đối chiếu `LLMGateway` vs Hệ thống Production (`LiteLLM Proxy` / `Envoy AI Gateway`)
+
+```text
+ALGORITHM GatewayCompleteWithBreaker(prompt, chain, threshold, cooldown_s):
+  FOR tier IN chain:
+    IF NowMonotonic() < open_until[tier]: CONTINUE   // trạng thái OPEN -> nhảy sang backup ngay!
+    FOR attempt = 0 TO max_retries:
+      TRY:
+        res <- AwaitWithTimeout(CallProvider(tier, prompt), timeout_s)
+        failures[tier] <- 0; DELETE open_until[tier] // hồi phục về CLOSED
+        RETURN res
+      CATCH TransientError:
+        IF attempt < max_retries: SleepAsync(BackoffWithJitter(attempt))
+        ELSE:
+          failures[tier] <- failures[tier] + 1
+          IF failures[tier] >= threshold: open_until[tier] <- NowMonotonic() + cooldown_s
+      CATCH NonTransientError:
+        BREAK                                        // lỗi 400/schema -> không retry vô ích
+  RAISE AllProvidersFailed
+```
+
+| Khía cạnh | `LLMGateway` rút gọn (trong bài) | `LiteLLM Proxy` / `Portkey` / `Envoy AI Gateway` |
+|---|---|---|
+| Phạm vi trạng thái Breaker | Biến `dict` cục bộ trong 1 worker process | Chia sẻ trạng thái tập trung/phân tán + cơ chế **Half-Open probe** chuẩn (chỉ cho 1 request thăm dò đi qua sau khi hết `cooldown_s`) |
+| Quản lý hạn mức & Bảo mật | Chưa gồm rate limit / auth | Virtual API Keys, giới hạn RPM/TPM & ngân sách USD theo `team_id`/`user_id` trên Redis + Postgres, tích hợp PII Guardrails và OpenTelemetry |
+| Hỗ trợ Streaming | Minh họa `complete()` trả trọn gói | Hỗ trợ fallback trước first-token cho luồng SSE `chat/completions` chuẩn OpenAI trên hơn 100 provider |
 
 ---
 
@@ -190,6 +280,14 @@ class LLMGateway:
    → Static batching đợi mọi request trong batch sinh xong mới nhận batch mới (lãng phí GPU vì request ngắn phải ngồi chờ request dài). Continuous batching lập lịch ở mức từng bước sinh token (iteration-level), request nào xong thì nhả slot cho request mới ngay.
 3. **Khi nào một hệ thống RAG cần scale GPU self-host bằng metric nào?**
    → Dựa vào **GPU KV Cache usage**, **số request đang chờ trong queue**, **TTFT P95** và **TPOT P95** — **không phải CPU utilization**!
+
+---
+
+## 8. Đánh giá năng lực & Tài liệu tham khảo gốc
+
+- 📝 **Bài tập tự luyện (Tính tay + Code + Phân tích lỗi):** [exercises/exercises.md](exercises/exercises.md)
+- ✅ **Lời giải chi tiết & Giải thích đáp án nhiễu:** [solutions/solutions.md](solutions/solutions.md)
+- 📚 **Danh mục bài báo gốc & Tài liệu chính thống:** [references.md](references.md)
 
 ---
 ⬅️ [Bài 7 – Evaluation, Observability & Guardrails](../07-evals-observability-and-guardrails/README.md) · ➡️ [Bài 9 – AI System Design & Architecture](../09-ai-system-design/README.md)

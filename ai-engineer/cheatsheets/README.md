@@ -13,9 +13,10 @@
 | Token tiếng Anh / tiếng Việt | EN: `~0.75 từ/tok` · VI: `~1.3–2×` số token so với EN | 1.000 từ EN ≈ 1.330 tok |
 | E2E Latency LLM | `TTFT + output_tokens × TPOT` | `0.4s + 300 × 0.02s = 6.4s` |
 | QPS cao điểm | `DAU × req_per_user / 86,400 × (3..5)` | 10k DAU × 10 req ≈ 1.2 avg / 5 peak |
-| RAM Vector DB (HNSW `float32`) | `N × d × 4 bytes × 1.5` | 10M × 1024 ≈ 61 GB (INT8 ≈ 16–20 GB) |
-| VRAM Weights FP16 / INT4 | FP16: `~2 × B` GB · INT4: `~0.6 × B` GB | Model 8B: 16 GB (FP16) / 5 GB (INT4) |
-| VRAM Train Full FT / QLoRA | Full FT: `~16–18 × B` GB · QLoRA: `~1 × B` GB | Model 8B: ~140 GB vs ~10–14 GB |
+| RAM Vector DB (HNSW `float32`) | Vectors: `N × d × 4 B` + graph `~8 × M B/node` (`×1.5` chỉ là xấp xỉ thô) | 10M × 1024: thô `40.96 GB` SI (`38.15 GiB`); nhân `1.5×` ≈ `61.44 GB` SI (`57.22 GiB`) |
+| VRAM Weights FP16 / INT4 | FP16: `~2 × B` GB · INT4: `~0.5–0.7 × B` GB | Model 8B: ~16 GB (FP16) / ~5 GB (INT4) |
+| VRAM KV Cache (bytes) | `2 × n_layers × n_kv_heads × d_head × seq_len × batch × bytes` | 32L, 8 KV heads, 128d, FP16, 8k ctx, B=16 → `16.00 GiB` |
+| VRAM Train Full FT / QLoRA | Full FT: `~16–18 × B` GB · QLoRA: `~0.7–1 × B` GB (+ activations) | Model 8B: ~130–145 GB vs ~8–14 GB |
 
 ---
 

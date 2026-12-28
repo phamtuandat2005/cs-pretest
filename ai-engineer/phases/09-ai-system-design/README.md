@@ -32,15 +32,27 @@ Nắm thuộc 4 phép nhẩm này sẽ giúp bạn nổi bật hoàn toàn trong
 
 1. **QPS trung bình & cao điểm:**
    $$\text{QPS}_{avg} = \frac{\text{DAU} \times \text{req/user/ngày}}{86{,}400}, \qquad \text{QPS}_{peak} \approx 3\text{–}5 \times \text{QPS}_{avg}$$
-2. **Chi phí LLM API hàng tháng:**
+2. **Chi phí LLM API hàng tháng (với đơn giá minh họa giả định):**
    $$\text{Cost/tháng} = N_{req} \times \left(\frac{T_{in} \cdot P_{in} + T_{out} \cdot P_{out}}{10^6}\right) \times (1 - \text{cache\_discount})$$
-   *Ví dụ:* `1.000.000 req/tháng`, mỗi req `3.000 in` + `300 out`, giá `$0.15 / $0.60` trên 1M token → mỗi req tốn `$0.00063` → **`$630/tháng`** (nếu dùng model lớn `$2.5/$10` → **`$10.500/tháng`** — đắt gấp 16×!).
-3. **RAM cho Vector DB (HNSW `float32`):**
-   $$\text{RAM} \approx N_{vectors} \times d \times 4\text{ bytes} \times 1.5\text{ (graph overhead)}$$
-   *Ví dụ:* `10 triệu` vector `1024` chiều `float32` → `10^7 × 1024 × 4 × 1.5 ≈ 61 GB RAM` (nén `int8` giảm còn **~15–20 GB RAM**!).
-4. **VRAM để self-host model:**
-   $$\text{VRAM} \approx \text{Weights} + \text{KV Cache (theo batch \& context)} + \text{overhead (khoảng 15 phần trăm)}$$
-   *Mẹo nhẩm nhanh:* Weights FP16 ≈ `2 × B` GB; INT4 ≈ `0.6 × B` GB (`B` = số tỷ tham số).
+   *Ví dụ tính tay:* `1.000.000 req/tháng`, mỗi req `3.000 in` + `300 out`:
+   - Giá giả định `$0.15 / $0.60` trên 1M token → `(3000 × 0.15 + 300 × 0.60) / 10^6 = $0.00063/req` → **`$630/tháng`**.
+   - Giá giả định `$2.50 / $10.00` trên 1M token → `(3000 × 2.50 + 300 × 10.00) / 10^6 = $0.0105/req` → **`$10.500/tháng`**.
+   - Tỉ số chính xác: `10.500 / 630 = 16.67×` *(không phải 16× tròn!)*.
+3. **RAM cho Vector DB (HNSW `float32` — tách rõ phần vector và overhead đồ thị):**
+   - Phần lưu vector thô: $N \times d \times 4\text{ bytes}$.
+   - Overhead đồ thị HNSW **phụ thuộc tham số `M`** (số cạnh trung bình mỗi nút, xấp xỉ `~8 × M` bytes/node cho danh sách kề + metadata/alignment; riêng hệ số `1.5×` chỉ là xấp xỉ thô khi `d` nhỏ/trung bình!).
+   *Ví dụ cụ thể:* `10^7` vector `1024` chiều `float32`:
+   - Vector thô: `10^7 × 1024 × 4 = 40.96 GB` (hệ thập phân SI) `= 38.15 GiB` (hệ nhị phân `/ 1024^3`).
+   - Nếu nhân hệ số thô `1.5×`: `61.44 GB` (SI) `= 57.22 GiB` (nhị phân). Thực tế với `M = 16` thì riêng link graph HNSW khoảng `10^7 × ~128 B ≈ 1.28 GB` + layer/ID/metadata/payload thực tế sẽ nhỏ hơn nhiều so với `20 GB` chênh lệch, trong khi với `d = 128` thì tỉ lệ overhead đồ thị so với vector lại cao hơn nhiều!
+   - Nén `int8` (scalar quantization) giảm phần vector thô còn **`10.24 GB` (SI) / `9.54 GiB` (nhị phân)** (+ metadata).
+4. **VRAM để self-host model (gồm công thức KV Cache đầy đủ!):**
+   $$\text{VRAM} \approx \text{Weights} + \text{KV Cache} + \text{overhead (activations/CUDA kernels, khoảng 10–20\%)}$$
+   - Weights nhẩm nhanh: `FP16/BF16 ≈ 2 × B` GB; `INT4 ≈ 0.5–0.7 × B` GB (`B` = số tỷ tham số).
+   - **KV Cache (bytes):**
+     $$\text{KV Cache} = 2 \times n_{\text{layers}} \times n_{\text{kv\_heads}} \times d_{\text{head}} \times L_{\text{seq}} \times B_{\text{batch}} \times \text{bytes\_per\_elem}$$
+     trong đó hệ số `2` là lưu cả **K** và **V**.
+   *Ví dụ tính tay:* Mô hình dạng GQA có `n_layers = 32`, `n_kv_heads = 8`, `d_head = 128`, `FP16 (2 bytes)`, `L_seq = 8.192`, `B_batch = 16`:
+   `2 × 32 × 8 × 128 × 8.192 × 16 × 2 ≈ 17.18 GB` (SI) = **`16.00 GiB`** — **xấp xỉ bằng luôn cả trọng số FP16 của một model 8B!** Nếu context dài hoặc batch lớn, KV Cache dễ dàng vượt quá weights.
 
 ---
 
@@ -122,6 +134,14 @@ flowchart TB
 - [ ] Đã xử lý **lỗi & suy giảm mềm** (timeout, 429, fallback, HITL, graceful degradation)?
 - [ ] Đã nhắc **bảo mật & quyền truy cập** (ACL pre-filter, PII, prompt injection, rate limit)?
 - [ ] Đã trình bày rõ **trade-off** vì sao chọn phương án này thay vì phương án khác?
+
+---
+
+## 8. Đánh giá năng lực & Tài liệu tham khảo gốc
+
+- 📝 **Bài tập tự luyện (Ước lượng + Code + Phân tích lỗi kiến trúc):** [exercises/exercises.md](exercises/exercises.md)
+- ✅ **Lời giải chi tiết & Giải thích đáp án nhiễu:** [solutions/solutions.md](solutions/solutions.md)
+- 📚 **Danh mục bài báo gốc & Tài liệu chính thống:** [references.md](references.md)
 
 ---
 ⬅️ [Bài 8 – Serving, Inference & LLMOps](../08-serving-inference-and-llmops/README.md) · ➡️ [Bài 10 – Dự án Portfolio & Phỏng vấn](../10-capstone-and-interviews/README.md)

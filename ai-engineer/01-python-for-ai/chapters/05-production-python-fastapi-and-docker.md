@@ -45,6 +45,8 @@ my-ai-service/
 
 ### 4.1. FastAPI Streaming SSE + Structured JSON Logging + Middleware
 
+> **Phạm vi & Trạng thái kiểm thử (theo Audit `H4`):** Đây là **template học thuật tối giản** — chưa gồm TLS termination, xác thực JWT/API key, rate limiting, graceful shutdown drain, hay Prometheus metrics. Phần chạy FastAPI với `httpx` và build Docker **chưa được kiểm thử runtime** trong môi trường kiểm định (thiếu `httpx`/Docker; phần `JsonFormatter` đã được kiểm thử độc lập với stdlib `logging`).
+
 ```python
 from __future__ import annotations
 
@@ -60,11 +62,33 @@ from fastapi.responses import StreamingResponse
 import httpx
 from pydantic import BaseModel, Field
 
-logging.basicConfig(
-    level=logging.INFO,
-    format='{"time":"%(asctime)s","level":"%(levelname)s","msg":%(message)s}',
-)
+
+class JsonFormatter(logging.Formatter):
+    """Đảm bảo MỌI log record (kể cả chuỗi văn bản thường từ thư viện ngoài) đều là JSON hợp lệ."""
+
+    def format(self, record: logging.LogRecord) -> str:
+        payload: dict[str, object] = {
+            "time": self.formatTime(record, self.datefmt),
+            "level": record.levelname,
+            "logger": record.name,
+        }
+        msg = record.getMessage()
+        extra_fields = getattr(record, "fields", None)
+        if isinstance(extra_fields, dict):
+            payload.update(extra_fields)
+        payload["msg"] = msg
+        if record.exc_info:
+            payload["exc_info"] = self.formatException(record.exc_info)
+        return json.dumps(payload, ensure_ascii=False, default=str)
+
+
+handler = logging.StreamHandler()
+handler.setFormatter(JsonFormatter())
 logger = logging.getLogger("ai-api")
+logger.setLevel(logging.INFO)
+logger.handlers.clear()
+logger.addHandler(handler)
+logger.propagate = False
 
 
 @asynccontextmanager
@@ -89,13 +113,18 @@ async def request_id_and_timing(request: Request, call_next):
     response = await call_next(request)
     elapsed_ms = (time.perf_counter() - t0) * 1000
     response.headers["x-request-id"] = req_id
-    logger.info(json.dumps({
-        "request_id": req_id,
-        "method": request.method,
-        "path": request.url.path,
-        "status": response.status_code,
-        "latency_ms": round(elapsed_ms, 2),
-    }))
+    logger.info(
+        "http_request",
+        extra={
+            "fields": {
+                "request_id": req_id,
+                "method": request.method,
+                "path": request.url.path,
+                "status": response.status_code,
+                "latency_ms": round(elapsed_ms, 2),
+            }
+        },
+    )
     return response
 
 
@@ -119,8 +148,8 @@ async def chat_stream(payload: ChatRequest) -> StreamingResponse:
             async for tok in token_stream(payload.query):
                 yield f"data: {json.dumps({'token': tok}, ensure_ascii=False)}\n\n"
             yield "data: [DONE]\n\n"
-        except Exception as exc:
-            logger.error(json.dumps({"error": str(exc)}))
+        except Exception:
+            logger.exception("stream_error")
             yield f"data: {json.dumps({'error': 'internal_error'})}\n\n"
 
     return StreamingResponse(
@@ -129,6 +158,8 @@ async def chat_stream(payload: ChatRequest) -> StreamingResponse:
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
 ```
+
+> **Lưu ý quan trọng về HTTP status khi streaming SSE:** Khi server đã bắt đầu gửi header và chunk đầu tiên của `StreamingResponse`, **HTTP status code đã cố định là `200 OK`**. Nếu `token_stream` phát sinh lỗi ở giữa chừng, không thể đổi status sang `500` được nữa — do đó **client bắt buộc phải kiểm tra payload từng SSE event** (ví dụ nhận diện trường `{"error": ...}`) chứ không chỉ kiểm tra `response.status_code == 200`.
 
 ### 4.2. Dockerfile an toàn & tối ưu layer cache
 

@@ -5,4 +5,4 @@
 Image Processing, CNN, ResNet, EfficientNet, Transfer Learning, YOLO/Detection, Segmentation, ViT.
 
 ---
-⬅️ [Về trang chủ Giáo trình AI Engineer](../README.md) · [Roadmap](../ROADMAP.md)
+⬅️ [Về trang chủ Giáo trình AI Engineer](../README.md) · [Roadmap](../ROADMAP.md) · 📚 [Tài liệu tham khảo](references.md)

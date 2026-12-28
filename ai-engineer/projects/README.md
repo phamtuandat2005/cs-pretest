@@ -1,6 +1,6 @@
 # Project Challenges — 4 Dự án Portfolio có tiêu chí nghiệm thu
 
-> Hoàn thành **2–3 trong 4 dự án** dưới đây (đạt đủ Acceptance Criteria) là bạn đã có hồ sơ GitHub mạnh hơn phần lớn ứng viên AI Engineer.
+> Hoàn thành **2–3 trong 4 dự án** dưới đây (đạt đủ Acceptance Criteria và có bảng số đo thực nghiệm tái lập được) sẽ giúp hồ sơ GitHub của bạn thể hiện rõ năng lực kỹ thuật thực tế.
 >
 > ⬅️ [Về trang chủ AI Engineer](../README.md) · Chi tiết CV & demo: [Phase 10](../phases/10-capstone-and-interviews/README.md)
 
@@ -42,6 +42,6 @@
 - **Stack gợi ý:** `FastAPI` async + `Redis` + `Prometheus/Grafana` (hoặc `LiteLLM`).
 - **Acceptance Criteria:**
   - [ ] Route tự động câu dễ → model rẻ, câu khó → model mạnh.
-  - [ ] Circuit breaker tự failover sang provider dự phòng trong `< 1s` khi provider chính lỗi.
+  - [ ] Circuit breaker tự chuyển sang provider dự phòng theo ngưỡng timeout/lỗi đã cấu hình (và bỏ qua ngay provider đang mở mạch trong thời gian cooldown).
   - [ ] Exact cache + token-bucket rate limit per-tenant trên Redis.
   - [ ] Kịch bản load test 50–100 concurrent requests kèm báo cáo **P50/P95 latency & Cache hit rate**.

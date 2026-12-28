@@ -115,21 +115,28 @@ Hầu hết nhà cung cấp (OpenAI, Anthropic, Gemini) tự động cache KV st
   7. Câu hỏi hiện tại của user (và timestamp!)
 ```
 
-> **Bẫy cực phổ biến:** Đặt `Hôm nay là 2026-12-28 12:18:05` ngay dòng 1 của System Prompt → **phá hỏng 100% Prompt Cache** trên mọi request! Luôn đẩy ngày/giờ hoặc user ID xuống cuối.
+> **Bẫy cực phổ biến:** Đặt `Hôm nay là 2026-12-28 12:18:05` ngay dòng 1 của System Prompt → làm thay đổi tiền tố nên **phá hỏng toàn bộ Prompt Cache** trên mọi request! Luôn đẩy ngày/giờ hoặc user ID xuống cuối. *(Lưu ý: mức giảm chi phí input `50–90%` ở trên phụ thuộc vào tỉ lệ phần prefix lặp lại được cache và chính sách giá của từng nhà cung cấp.)*
 
 ---
 
 ## 3. Structured Outputs & Function Calling (Nói không với regex mong manh!)
 
-Trước đây người ta hay viết *"Hãy trả về JSON"* rồi dùng regex cắt ```` ```json ... ``` ```` — cực kỳ dễ lỗi. Hiện nay luôn dùng **Structured Outputs** (ràng buộc giải mã theo JSON Schema / *constrained decoding*):
+Trước đây người ta hay viết *"Hãy trả về JSON"* rồi dùng regex cắt ```` ```json ... ``` ```` — cực kỳ dễ lỗi. Hiện nay luôn ưu tiên **Structured Outputs** (ràng buộc giải mã theo JSON Schema / *constrained decoding*):
+
+> **Ghi chú phiên bản API (đã hiệu đính sau Audit `H1`):**
+> - Trên các bản `openai` SDK mới (`openai >= 1.92`), nhánh ổn định là `client.chat.completions.parse(...)` (hoặc `client.responses.parse(...)` với Responses API mới). Các bản SDK cũ hơn dùng nhánh `client.beta.chat.completions.parse(...)`.
+> - Tên model `gpt-4o-mini` dưới đây chỉ là **ví dụ minh họa** tại thời điểm biên soạn; luôn ghim snapshot cụ thể (hoặc đọc từ biến môi trường `MODEL_NAME`) vì alias model và bảng giá có thể thay đổi/ngừng hỗ trợ.
+> - **Trạng thái kiểm thử:** Đoạn code gọi OpenAI API bên dưới **chưa được kiểm thử runtime** trong môi trường kiểm định (chưa cài `openai` và không dùng API key thật).
 
 ```python
+# Ví dụ tham chiếu với openai >= 1.92 (kiểm tra tài liệu OpenAI SDK tương ứng phiên bản bạn cài)
 import os
 from typing import Literal
 from openai import AsyncOpenAI
 from pydantic import BaseModel, Field
 
 client = AsyncOpenAI(api_key=os.environ["OPENAI_API_KEY"])
+MODEL_NAME = os.environ.get("OPENAI_MODEL", "gpt-4o-mini")  # ví dụ minh họa; nên pin snapshot ở production
 
 
 class TicketExtraction(BaseModel):
@@ -144,9 +151,9 @@ class TicketExtraction(BaseModel):
 
 
 async def extract_ticket(ticket_text: str) -> TicketExtraction:
-    # Cách chuẩn: dùng schema cứng + validate lại bằng Pydantic
-    resp = await client.beta.chat.completions.parse(
-        model="gpt-4o-mini",
+    # Dùng nhánh ổn định chat.completions.parse + validate lại bằng Pydantic
+    resp = await client.chat.completions.parse(
+        model=MODEL_NAME,
         temperature=0,
         messages=[
             {
@@ -171,7 +178,56 @@ async def extract_ticket(ticket_text: str) -> TicketExtraction:
 
 ---
 
-### 3.1. Thực hành từ đầu: Tự viết BPE Tokenizer & Sampling (`Temperature` / `Top-p`)
+### 3.1. Nền tảng toán học, Ví dụ tính tay & Pseudocode: BPE và Temperature / Top-p Sampling
+
+#### A. Công thức toán học & Giải thích ký hiệu
+1. **Temperature-scaled Softmax:** Cho vector logit đầu ra $\mathbf{z} = (z_1, \dots, z_{\lvert V\rvert}) \in \mathbb{R}^{\lvert V\rvert}$ và nhiệt độ $T > 0$:
+   $$p_i(T) = \frac{\exp\!\left(\frac{z_i - m}{T}\right)}{\sum_{j=1}^{\lvert V\rvert} \exp\!\left(\frac{z_j - m}{T}\right)}, \qquad m = \max_k z_k$$
+   - Trừ hằng số $m$ trên cả tử và mẫu không làm đổi giá trị phân số nhưng đảm bảo số mũ $\le 0$, ngăn tràn số `OverflowError` (`exp(1000)`).
+   - Khi $T \to 0^+$, phân phối hội tụ về **Greedy decoding** (xác suất tập trung vào $\arg\max_i z_i$); khi $T \to \infty$, phân phối tiệm cận đều $1/\lvert V\rvert$.
+2. **Top-$p$ (Nucleus Sampling — Holtzman et al., ICLR 2020):** Sắp xếp từ vựng theo xác suất giảm dần $p_{(1)} \ge p_{(2)} \ge \dots \ge p_{(\lvert V\rvert)}$. Tập hạt nhân nhỏ nhất $V^{(p)}$ thỏa:
+   $$V^{(p)} = \left\{ (1), \dots, (k^*) \;\middle|\; k^* = \min \left\{ k : \sum_{r=1}^{k} p_{(r)} \ge p \right\} \right\}, \qquad \tilde{p}_i = \begin{cases} \dfrac{p_i}{\sum_{j \in V^{(p)}} p_j} & i \in V^{(p)} \\ 0 & i \notin V^{(p)} \end{cases}$$
+
+#### B. Ví dụ tính tay từng bước
+- **Bài toán 1 (2 vòng gộp BPE):** Corpus có 2 từ `"low"` và 2 từ `"lower"`, tách ký tự kèm ký hiệu kết thúc từ `</w>`:
+  - Ban đầu: `2 × [l, o, w, </w>]`, `2 × [l, o, w, e, r, </w>]`.
+  - Đếm cặp kề nhau: `(l, o): 4`, `(o, w): 4`, `(w, </w>): 2`, `(w, e): 2`, `(e, r): 2`, `(r, </w>): 2`.
+  - **Merge 1:** Chọn `(l, o)` (tần suất 4) → gộp thành `lo`: `2 × [lo, w, </w>]`, `2 × [lo, w, e, r, </w>]`.
+  - **Merge 2:** Đếm lại: `(lo, w): 4` cao nhất → gộp thành `low`: `2 × [low, </w>]`, `2 × [low, e, r, </w>]`. Từ mới `"lowest"` sẽ mã hóa thành `["low", "e", "s", "t", "</w>"]` (không bao giờ rơi vào `<UNK>`!).
+- **Bài toán 2 (Temperature + Top-$p$):** Cho 3 token có logits $\mathbf{z} = [2.0, 1.0, 0.0]$, xét $T = 0.5$ và $p = 0.80$:
+  1. Chia cho $T = 0.5$: $\mathbf{z}/T = [4.0, 2.0, 0.0]$, $m = 4.0 \Rightarrow \mathbf{z}/T - m = [0.0, -2.0, -4.0]$.
+  2. Lấy mũ: $e^0 = 1.0000$, $e^{-2} \approx 0.1353$, $e^{-4} \approx 0.0183$. Tổng $S \approx 1.1536$.
+  3. Xác suất sau Temperature ($T=0.5$): $\mathbf{p}(0.5) \approx [0.8668, 0.1173, 0.0159]$. *(Đối chiếu với $T = 2.0$: $\mathbf{z}/2 - 1 = [0.0, -0.5, -1.0] \Rightarrow [e^0, e^{-0.5}, e^{-1}] \approx [1.0000, 0.6065, 0.3679]$, tổng $1.9744 \Rightarrow \mathbf{p}(2.0) \approx [0.5065, 0.3072, 0.1863]$ — phân phối phẳng hơn rõ rệt!)*
+  4. Lọc Top-$p$ ($p = 0.80$) trên $\mathbf{p}(T=0.5)$: Ngay token đầu tiên đã có $p_{(1)} = 0.8668 \ge 0.80 \Rightarrow k^* = 1 \Rightarrow \tilde{\mathbf{p}} = [1.0, 0.0, 0.0]$. Trên $\mathbf{p}(T=2.0) = [0.5065, 0.3072, 0.1863]$: $0.5065 < 0.80$, cộng thêm hạng 2 được $0.5065 + 0.3072 = 0.8137 \ge 0.80 \Rightarrow k^* = 2$, chuẩn hóa lại: $\tilde{\mathbf{p}} = \left[\frac{0.5065}{0.8137}, \frac{0.3072}{0.8137}, 0\right] \approx [0.6225, 0.3775, 0.0]$.
+
+#### C. Pseudocode chuẩn
+
+```text
+ALGORITHM TrainBPE(words, num_merges):
+  corpus <- [ Characters(w) + ["</w>"] FOR w IN words ]
+  merges <- []
+  FOR step = 1 TO num_merges:
+    pair_freq <- CountAdjacentPairs(corpus)
+    IF pair_freq is empty: BREAK
+    best_pair, max_count <- ArgMax(pair_freq)
+    IF max_count < 2: BREAK
+    APPEND best_pair TO merges
+    corpus <- ReplaceAdjacentPair(corpus, best_pair, Concat(best_pair))
+  RETURN merges
+
+ALGORITHM SampleNextToken(logits, T, p):
+  IF T <= 0: RETURN ArgMax(logits)
+  m <- Max(logits / T)
+  probs <- Normalize([ exp(z / T - m) FOR z IN logits ])
+  sorted_idx <- SortIndicesDescending(probs)
+  cum <- 0; mask <- zeros(len(probs))
+  FOR idx IN sorted_idx:
+    mask[idx] <- probs[idx]; cum <- cum + probs[idx]
+    IF cum >= p: BREAK
+  RETURN CategoricalSample(Normalize(mask))
+```
+
+#### D. Thực hành từ đầu bằng Python thuần & Đối chiếu thư viện chuyên dụng (`tiktoken` / HF `tokenizers`)
 
 Đoạn code Python thuần (không cần thư viện ngoài hay API key) giúp bạn tận mắt thấy cách LLM **cắt chữ thành token** và **chọn token tiếp theo**:
 
@@ -299,10 +355,18 @@ if __name__ == "__main__":
 | `softmax_with_temp(logits, temperature)` | Chia logits cho `temperature` (trừ `max` chống tràn số) rồi tính Softmax | `T=0` trả về `1.0` ở token điểm cao nhất (Greedy); `T<1` làm phân phối nhọn (an toàn, chính xác); `T>1` làm phẳng (đa dạng, dễ bịa). |
 | `top_p_filter(probs, p)` | Giữ nhóm token xác suất cao nhất có tổng tích lũy đạt `>= p`, chuẩn hóa lại | **Nucleus sampling** — cắt bỏ phần đuôi các token vô nghĩa xác suất cực thấp trước khi lấy mẫu ngẫu nhiên. |
 
+#### Đối chiếu bản tự cài (From-Scratch) vs Thư viện Production (`tiktoken` / HuggingFace `tokenizers`)
+
+| Khía cạnh | Bản tự cài Python ở trên | `tiktoken` (OpenAI) / `tokenizers` (HuggingFace, viết bằng Rust) |
+|---|---|---|
+| Đơn vị cơ sở | Ký tự Unicode (`list(word)`) — dễ hiểu nhưng từ vựng ký tự gốc rất lớn | **Byte-level BPE** (256 byte cơ sở) + pre-tokenization regex — mã hóa được mọi chuỗi UTF-8 không bao giờ gặp `<UNK>` |
+| Cấu trúc dữ liệu & Độ phức tạp | Quét lại toàn bộ danh sách mỗi lượt merge: $O(M \cdot L)$ | Hàng đợi ưu tiên (`min-heap` theo rank của cặp merge) + doubly-linked list trên mảng C/Rust, song song đa luồng (nhả GIL) |
+| Xử lý token đặc biệt | Chưa tách `<|im_start|>`, `<|endoftext|>` | Tách riêng bảng special tokens bằng automaton trước khi chạy BPE (có cờ chặn người dùng giả mạo special tokens!) |
+
 ### 3.2. Giải thích hàm Structured Outputs (`extract_ticket`)
 
 - **`TicketExtraction` (`BaseModel`)**: Định nghĩa khung JSON bắt buộc (enum `Literal`, giới hạn độ dài `max_length`, danh sách trích dẫn `evidence_quotes`).
-- **`extract_ticket(ticket_text)`**: Gọi `client.beta.chat.completions.parse(..., response_format=TicketExtraction)` với `temperature=0`, kiểm tra `msg.refusal` (trường hợp model từ chối yêu cầu nhạy cảm) rồi trả về object Pydantic đã được validate an toàn.
+- **`extract_ticket(ticket_text)`**: Gọi `client.chat.completions.parse(..., response_format=TicketExtraction)` *(trên `openai` SDK cũ hơn là `client.beta.chat.completions.parse`; với Responses API mới là `client.responses.parse`)* ở `temperature=0`, kiểm tra `msg.refusal` rồi trả về object Pydantic đã validate.
 
 ---
 
@@ -346,9 +410,17 @@ Cửa sổ ngữ cảnh `128k–1M token` **không có nghĩa** là cứ nhét h
 1. **Giải thích sự khác nhau giữa Prefill và Decode, và cách tối ưu từng pha?**
    → Prefill xử lý prompt song song (compute-bound, quyết định TTFT) — tối ưu bằng rút ngắn prompt & Prompt Caching. Decode sinh từng token tuần tự (memory-bandwidth-bound, quyết định TPOT/TPS) — tối ưu bằng quantization, batching, Speculative Decoding và giới hạn độ dài output.
 2. **Tại sao phải đặt thông tin tĩnh (system prompt, tool schema) lên đầu?**
-   → Để tận dụng **Prefix / Prompt Caching**, tái sử dụng KV cache giữa các request, giảm 50–90% chi phí input và giảm mạnh TTFT.
+   → Để tận dụng **Prefix / Prompt Caching**, tái sử dụng KV cache giữa các request — có thể giảm đáng kể chi phí input (tùy tỉ lệ prefix được cache & bảng giá nhà cung cấp) và cải thiện TTFT.
 3. **Structured Outputs có giải quyết hoàn toàn vấn đề hallucination không?**
    → **Không!** Structured Outputs chỉ đảm bảo đúng **cú pháp/kiểu dữ liệu (syntax)**, không đảm bảo **sự thật (factuality)**. Model vẫn có thể trả về JSON rất đẹp với một con số bịa hoàn toàn.
+
+---
+
+## 8. Đánh giá năng lực & Tài liệu tham khảo gốc
+
+- 📝 **Bài tập tự luyện (Tính tay + Code + Phân tích lỗi):** [exercises/exercises.md](exercises/exercises.md)
+- ✅ **Lời giải chi tiết & Giải thích đáp án nhiễu:** [solutions/solutions.md](solutions/solutions.md)
+- 📚 **Danh mục bài báo gốc & Tài liệu chính thống:** [references.md](references.md)
 
 ---
 ⬅️ [Bài 1 – Nền tảng kỹ thuật & Python](../../01-python-for-ai/README.md) · ➡️ [Bài 3 – Embeddings, Vector DB & Semantic Search](../03-embeddings-vectordb-and-search/README.md)

@@ -1,6 +1,6 @@
 # Bài 10. DỰ ÁN PORTFOLIO, VIẾT CV & BỘ CÂU HỎI PHỎNG VẤN AI ENGINEER
 
-> **Mục tiêu:** Chuyển hóa toàn bộ kiến thức từ Bài 1–9 thành **bằng chứng năng lực cụ thể trên GitHub**, một **CV đánh trúng bộ lọc nhà tuyển dụng**, và sự tự tin tuyệt đối khi bước vào vòng phỏng vấn kỹ thuật & System Design.
+> **Mục tiêu:** Chuyển hóa toàn bộ kiến thức từ Bài 1–9 thành **bằng chứng năng lực cụ thể trên GitHub**, một **CV đánh trúng bộ lọc nhà tuyển dụng**, và sự chuẩn bị vững chắc khi bước vào vòng phỏng vấn kỹ thuật & System Design.
 >
 > ⬅️ [Bài 9 – AI System Design & Architecture](../09-ai-system-design/README.md) · 🏠 [Mục lục khóa học](../../README.md)
 
@@ -8,14 +8,16 @@
 
 ## 1. 4 Dự án Portfolio "ăn tiền" nhất (Thay vì làm thêm 1 chatbot cơ bản!)
 
-> **Cảnh báo:** 90% ứng viên nộp CV ghi *"Chatbot hỏi đáp PDF dùng LangChain + OpenAI + Streamlit"*. Nhà tuyển dụng đã quá chán! Bạn chỉ cần **2–3 dự án sâu, có số liệu đo lường thật, có Docker & Eval Suite** là đã vượt mặt đa số đối thủ.
+> **Cảnh báo:** Rất nhiều ứng viên nộp CV ghi *"Chatbot hỏi đáp PDF dùng LangChain + OpenAI + Streamlit"*. Bạn chỉ cần **2–3 dự án sâu, có số liệu đo lường thật, có Docker & Eval Suite** là đã tạo được khác biệt rõ rệt.
+>
+> **⚠️ `[SỐ LIỆU MẪU GIẢ ĐỊNH]`:** Toàn bộ con số hiệu năng/chi phí trong bảng Portfolio và 2 dòng CV mẫu bên dưới (ví dụ `0.62 → 0.89`, `0.74 → 0.93`, `96.4%`, `88%`, `41%`, `55%`, `12×`, `3×`) **CHỈ LÀ MẪU MINH HỌA CÁCH TRÌNH BÀY** — *không phải kết quả benchmark thật của giáo trình*. Khi đưa vào CV/README của bạn, hãy **thay hoàn toàn bằng số đo thật từ thí nghiệm có thể tái lập**!
 
-| Dự án | Điểm nhấn kỹ thuật (phải có trong README) | Số liệu "vàng" cần benchmark & khoe |
+| Dự án | Điểm nhấn kỹ thuật (phải có trong README) | Chỉ số gợi ý cần tự benchmark & báo cáo |
 |---|---|---|
-| **1. Production Hybrid RAG Copilot** *(từ Lab 4 + 7)* | Docling parse PDF giữ bảng · Parent–Child chunk · `pgvector` + BM25 + RRF · Cross-Encoder rerank · ACL pre-filter · Incremental sync (`SHA-256`) · SSE streaming + verified citations · GitHub Actions eval gate | Bảng so sánh `Dense` vs `BM25` vs `Hybrid` vs `Hybrid+Rerank`: **Recall@5** tăng từ `0.62 → 0.89`, **Faithfulness** `0.74 → 0.93`, **TTFT P95** `< 600ms` |
-| **2. Safe Ops / Support Agent (HITL)** *(từ Lab 5 + 7)* | Python/LangGraph state machine + Postgres checkpointer · Pydantic tool validation · Idempotency · HITL duyệt hoàn tiền > 500k · Loop/budget guardrail · Langfuse tracing · Bộ 20 test adversarial prompt injection | **Task success rate**, **Tool-call accuracy**, **Injection block rate 100%**, **Cost/task** |
-| **3. Domain Model Distillation (QLoRA)** *(từ Lab 6)* | Dataset curation (dedup + loss masking + synthetic filter) · Fine-tune QLoRA `Qwen2.5-7B` · Merge & deploy vLLM/Ollama AWQ INT4 · So sánh trực tiếp với GPT-4o API | Exact Match / JSON validity **ngang ngửa model lớn**, nhưng **rẻ hơn 12×** và **nhanh hơn 3×** trên 1.000 mẫu! |
-| **4. Multi-Provider LLM Gateway** *(từ Lab 8)* | FastAPI async · LiteLLM/custom router · Circuit breaker fallback · Redis exact/semantic cache · Per-tenant rate limit · Prometheus/Grafana dashboard | Load test 100 concurrent reqs, **Cache hit rate**, **Failover recovery `< 1s`**, P95 latency |
+| **1. Hybrid RAG Copilot** *(từ Lab 4 + 7)* | Docling parse PDF giữ bảng · Parent–Child chunk · `pgvector` + BM25 + RRF · Cross-Encoder rerank · ACL pre-filter · Incremental sync (`SHA-256`) · SSE streaming + verified citations · GitHub Actions eval gate | Bảng so sánh `Dense` vs `BM25` vs `Hybrid` vs `Hybrid+Rerank`: **Recall@5** *(vd mẫu: `0.62 → 0.89`)*, **Faithfulness** *(vd mẫu: `0.74 → 0.93`)*, **TTFT P95** *(vd mẫu: `< 600ms`)* |
+| **2. Safe Ops / Support Agent (HITL)** *(từ Lab 5 + 7)* | Python/LangGraph state machine + Postgres checkpointer · Pydantic tool validation · Idempotency · HITL duyệt hoàn tiền > 500k · Loop/budget guardrail · Langfuse tracing · Bộ test adversarial prompt injection | **Task success rate**, **Tool-call accuracy**, **Tỉ lệ chặn trên bộ test adversarial đã biết** *(lưu ý: không tồn tại biện pháp chặn tuyệt đối 100% trước tấn công zero-day mới!)*, **Cost/task** |
+| **3. Domain Model Distillation (QLoRA)** *(từ Lab 6)* | Dataset curation (dedup + loss masking + synthetic filter) · Fine-tune QLoRA `Qwen2.5-7B` · Merge & deploy vLLM/Ollama AWQ INT4 · So sánh trực tiếp với model lớn | Exact Match / JSON validity so với baseline, kèm chi phí và latency đo trên **cùng phần cứng và cùng tập test** *(tránh tuyên bố "rẻ hơn 12× / nhanh hơn 3×" nếu không ghi rõ điều kiện đo!)* |
+| **4. Multi-Provider LLM Gateway** *(từ Lab 8)* | FastAPI async · LiteLLM/custom router · Circuit breaker fallback · Redis exact/semantic cache · Per-tenant rate limit · Prometheus/Grafana dashboard | Load test `N` concurrent reqs, **Cache hit rate**, **Failover recovery time**, P95 latency |
 
 ### Cấu trúc `README.md` chuẩn tuyển dụng cho mỗi dự án
 1. **Bài toán thực tế** (2–3 câu) + **Demo GIF/video ngắn 30–60 giây**.
@@ -32,10 +34,10 @@
 **Công thức:** `[Động từ mạnh] + [Kỹ thuật cụ thể] + [Bài toán/Quy mô] + [Kết quả ĐỊNH LƯỢNG]`.
 
 - ❌ *Viết yếu:* `"Làm chatbot hỏi đáp tài liệu bằng LangChain và OpenAI API."`
-- ✅ *Viết mạnh:* `"Xây dựng hệ thống Hybrid RAG nội bộ (FastAPI, pgvector, BM25+RRF, bge-reranker) xử lý 1.200+ tài liệu PDF kèm phân quyền ACL; thiết lập bộ eval 120 câu trên CI giúp tăng Recall@5 từ 0.64 lên 0.88, giảm hallucination 41% và cắt 55% chi phí nhờ Prompt Caching + Semantic Cache."`
+- ✅ *Viết mạnh **`[MẪU — thay số đo thật của bạn]`**:* `"Xây dựng hệ thống Hybrid RAG nội bộ (FastAPI, pgvector, BM25+RRF, bge-reranker) xử lý <X> tài liệu PDF kèm phân quyền ACL; thiết lập bộ eval <N> câu trên CI giúp tăng Recall@5 từ <A> lên <B>, giảm tỉ lệ bịa thông tin <C>% và cắt <D>% chi phí nhờ Prompt Caching + Semantic Cache."` *(Ví dụ điền giả định: 1.200+ PDF, 120 câu, `0.64 → 0.88`, `41%`, `55%`.)*
 
 - ❌ *Viết yếu:* `"Fine-tune LLM bằng LoRA."`
-- ✅ *Viết mạnh:* `"Chưng cất tác vụ trích xuất JSON hóa đơn tiếng Việt từ GPT-4o sang Qwen2.5-7B bằng QLoRA (1.500 mẫu đã kiểm duyệt), đạt 96.4% JSON validity/F1, giảm chi phí suy luận 88% và độ trễ P95 xuống 420ms khi deploy vLLM AWQ 4-bit."`
+- ✅ *Viết mạnh **`[MẪU — thay số đo thật của bạn]`**:* `"Chưng cất tác vụ trích xuất JSON hóa đơn tiếng Việt từ <model lớn> sang <model nhỏ> bằng QLoRA (<N> mẫu đã kiểm duyệt), đạt <X>% JSON validity/F1, giảm chi phí suy luận <Y>% và độ trễ P95 xuống <Z>ms khi deploy vLLM AWQ 4-bit trên <loại GPU>."` *(Ví dụ điền giả định: 1.500 mẫu, `96.4%`, `88%`, `420ms`.)*
 
 ---
 
@@ -67,7 +69,7 @@
 
 ### Nhóm C — Agents, Tool Calling, MCP & Bảo mật
 21. **Workflow vs Autonomous Agent khác gì nhau?** → Workflow do code điều phối luồng định sẵn (tin cậy, rẻ); Agent để LLM tự quyết gọi tool và số bước (linh hoạt cho bài toán mở, nhưng khó dự đoán & dễ lỗi hơn).
-22. **Kể 4 chốt chặn an toàn bắt buộc cho 1 Agent loop?** → `max_steps`, token/cost budget, phát hiện lặp cuộc gọi (`loop_detected`), Pydantic validation + cắt ngắn tool output, và **HITL** cho hành động có tác động phụ.
+22. **Kể 4 chốt chặn an toàn bắt buộc cho 1 Agent loop?** → `max_steps`, token/cost budget, phát hiện lặp cuộc gọi sau khi chuẩn hóa JSON (`sort_keys=True`), Pydantic validation + cắt ngắn tool output, và **HITL** cho hành động có tác động phụ.
 23. **Vì sao không nên để `user_id` trong JSON schema của tool?** → Nguy cơ Prompt Injection/IDOR; luôn inject `user_id` và `role` từ token xác thực phía server.
 24. **Nếu tool bị lỗi validation tham số, bạn nên trả về gì cho LLM?** → Trả JSON lỗi chi tiết, dễ hiểu chỉ rõ field sai & định dạng đúng để model tự sửa ở lượt gọi kế tiếp (không throw làm crash vòng lặp).
 25. **MCP là gì và giải quyết bài toán nào?** → Model Context Protocol — giao thức chuẩn hóa kết nối AI app với nguồn dữ liệu/tool (`Tools`, `Resources`, `Prompts`), giảm tích hợp từ $M\times N$ xuống $M+N$.
@@ -76,15 +78,15 @@
 
 ### Nhóm D — Fine-Tuning, Evals, LLMOps & System Design
 28. **So sánh Prompting vs RAG vs Fine-Tuning?** → RAG cho kiến thức mới/thay đổi; Fine-tuning cho văn phong, format, kỹ năng hẹp hoặc distillation giảm chi phí/latency xuống model nhỏ; thường kết hợp cả RAG + Fine-tuning.
-29. **Giải thích cơ chế LoRA & QLoRA?** → LoRA đóng băng $W_0$, chỉ học cập nhật hạng thấp $\frac{\alpha}{r}BA$ (khởi tạo $B=0$, $A$ ngẫu nhiên). QLoRA nén thêm $W_0$ xuống 4-bit NF4 → fine-tune 7B–8B chỉ tốn ~8–14 GB VRAM.
+29. **Giải thích cơ chế LoRA, DoRA & QLoRA?** → LoRA đóng băng $W_0$, chỉ học cập nhật hạng thấp $\frac{\alpha}{r}BA$ (khởi tạo $B=0$, $A$ ngẫu nhiên). DoRA tách thêm vector biên độ $\mathbf{m}$ và hướng $V + \Delta V$ để cập nhật độc lập như full fine-tuning. QLoRA nén thêm $W_0$ xuống 4-bit NF4 → fine-tune 7B–8B thường cần ~8–14 GB VRAM (tùy context và batch).
 30. **Catastrophic forgetting khi fine-tune là gì và tránh ra sao?** → Mất năng lực tổng quát cũ do học quá mức vào dataset hẹp; tránh bằng LR nhỏ, ít epoch (1–3), LoRA và trộn replay data tổng quát.
 31. **DPO khác gì RLHF (PPO)?** → DPO bỏ bước train Reward Model và vòng lặp RL phức tạp, tối ưu trực tiếp trên cặp `(chosen, rejected)` bằng hàm loss ổn định hơn nhiều.
 32. **Faithfulness vs Answer Relevance?** → Faithful = không bịa ngoài context; Relevant = trả lời đúng trọng tâm câu hỏi (có thể trung thực nhưng lạc đề!).
 33. **Kể 3 bias của LLM-as-a-Judge và cách giảm?** → Position bias (chấm đảo A/B), Verbosity bias (rubric phạt dài dòng), Self-enhancement (dùng judge khác họ) + hiệu chỉnh độ đồng thuận với nhãn người chấm (Cohen's Kappa).
 34. **Kể 4 cách cắt giảm chi phí LLM API mà không hy sinh chất lượng?** → Model routing (rẻ cho câu dễ, đắt cho câu khó), Prompt caching, Exact/Semantic caching, rút ngắn context & output, dùng Batch API cho việc offline (-50%), hoặc distill sang model 7B self-host.
 35. **PagedAttention & Continuous Batching trong vLLM giúp gì?** → PagedAttention chống phân mảnh KV Cache (tăng mạnh batch đồng thời); Continuous Batching nhét request mới ngay từng bước token khi request cũ kết thúc (tối đa GPU utilization).
-36. **Shadow vs Canary deployment khác nhau thế nào?** → Shadow chạy ngầm model mới để log/so sánh mà chưa trả kết quả cho user (an toàn tuyệt đối); Canary đẩy một phần nhỏ traffic thật (5–10%) cho user để đo phản ứng thực tế.
-37. **Câu hỏi hành vi: *"Hãy kể về 1 lần hệ thống AI của bạn chạy sai ngoài dự đoán và cách bạn xử lý?"*** → Luôn trả lời theo cấu trúc **STAR**: Tình huống & triệu chứng đo được → Cách tách lớp debug (data/retrieval/prompt/model) → Giải pháp gốc rễ + **bổ sung case đó vào Golden Eval Set** để lỗi không bao giờ tái diễn!
+36. **Shadow vs Canary deployment khác nhau thế nào?** → **Shadow** chạy ngầm model mới trên bản sao traffic để log/so sánh chất lượng mà chưa trả kết quả cho user; *lưu ý không "an toàn tuyệt đối"* vì vẫn tốn thêm chi phí/quota API, tranh chấp tài nguyên GPU/rate limit, và có thể gây tác dụng phụ nghiêm trọng nếu các **write tool** (gửi email, hoàn tiền, sửa DB) không được mock/chặn ở chế độ shadow. **Canary** đẩy một phần nhỏ traffic thật (vd 5–10%) cho user để đo phản ứng thực tế trước khi mở rộng.
+37. **Câu hỏi hành vi: *"Hãy kể về 1 lần hệ thống AI của bạn chạy sai ngoài dự đoán và cách bạn xử lý?"*** → Luôn trả lời theo cấu trúc **STAR**: Tình huống & triệu chứng đo được → Cách tách lớp debug (data/retrieval/prompt/model) → Giải pháp gốc rễ + **bổ sung case đó vào Golden Eval Set** để phát hiện sớm nếu lỗi tái diễn!
 
 ---
 
@@ -99,4 +101,13 @@
 
 > **Lời kết:** Đừng đợi *"học hết mọi thứ"* mới dám nộp CV — ngay cả Senior AI Engineer cũng tra tài liệu hàng ngày. Chỉ cần bạn hiểu chắc bản chất, có **2–3 dự án thực sự chạy được với số liệu đánh giá rõ ràng**, biết thẳng thắn thừa nhận giới hạn và giải thích mạch lạc các **trade-off**, bạn hoàn toàn tự tin chinh phục vị trí AI Engineer! Chúc bạn học tốt và phỏng vấn thành công! 🚀
 
+---
+
+## 5. Đánh giá năng lực tổng hợp & Tài liệu tham khảo gốc
+
+- 📝 **Bài tập tổng hợp (Ablation Study + Release Gate Code + Phân tích lỗi thực nghiệm):** [exercises/exercises.md](exercises/exercises.md)
+- ✅ **Lời giải chi tiết & Giải thích đáp án nhiễu:** [solutions/solutions.md](solutions/solutions.md)
+- 📚 **Danh mục chuẩn mực & Tài liệu chính thống:** [references.md](references.md)
+
+---
 ⬅️ [Bài 9 – AI System Design & Architecture](../09-ai-system-design/README.md) · 🏠 [Mục lục khóa học](../../README.md)

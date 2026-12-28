@@ -14,8 +14,8 @@ Rất nhiều hệ thống RAG thất bại vì tin mù quáng rằng *"chỉ c�
 |---|---|---|---|
 | **Sparse (BM25 / Lexical)** | Khớp chính xác từ khóa có trọng số TF–IDF | **Mã sản phẩm (`ERR-4019`), tên riêng, viết tắt, số hợp đồng, từ hiếm** | Đồng nghĩa (*"điện thoại"* vs *"smartphone"*), diễn đạt khác ý |
 | **Dense (Bi-Encoder Embedding)** | Biến văn bản thành vector đặc $d$ chiều, so độ gần ngữ nghĩa | **Ý nghĩa tương đồng, câu hỏi tự nhiên, đa ngôn ngữ** | Khớp mã hiệu chính xác, tên người hiếm, thuật ngữ nội bộ mới |
-| **Hybrid (BM25 + Dense + RRF)** | Kết hợp kết quả cả hai bằng thuật toán hợp nhất hạng | **Cân bằng cả chính xác lẫn ngữ nghĩa — CHUẨN PRODUCTION** | Thêm 1 chút độ phức tạp index |
-| **Reranker (Cross-Encoder)** | Đưa đồng thời cặp `(query, doc)` vào mô hình để chấm điểm sâu | **Độ chính xác xếp hạng cực cao** | Chậm — chỉ chạy trên top 20–50 ứng viên đã lọc sẵn! |
+| **Hybrid (BM25 + Dense + RRF)** | Kết hợp kết quả cả hai bằng thuật toán hợp nhất hạng | **Cân bằng cả khớp chính xác lẫn ngữ nghĩa — lựa chọn phổ biến trong production** | Thêm độ phức tạp vận hành 2 chỉ mục |
+| **Reranker (Cross-Encoder)** | Đưa đồng thời cặp `(query, doc)` vào mô hình để chấm điểm sâu | **Độ chính xác xếp hạng thường cao hơn Bi-Encoder** | Chậm — chỉ phù hợp chạy trên top 20–50 ứng viên đã lọc sẵn |
 
 ```mermaid
 flowchart LR
@@ -27,7 +27,7 @@ flowchart LR
     RR --> LLM[LLM Context]
 ```
 
-> **Mẹo phỏng vấn:** Kiến trúc 2 tầng (**Retrieve nhanh Top 30–50 → Rerank chính xác Top 5**) là tiêu chuẩn vàng của mọi hệ thống tìm kiếm hiện đại (Search & RAG).
+> **Mẹo phỏng vấn:** Kiến trúc 2 tầng (**Retrieve nhanh Top 30–50 → Rerank sâu Top 5**) là mẫu thiết kế rất phổ biến trong các hệ thống Search & RAG hiện đại khi cần cân bằng giữa độ trễ truy vấn và độ chính xác xếp hạng.
 
 ![Hybrid RRF và HNSW](../../../images/ai_rrf_hnsw.png)
 
@@ -47,8 +47,8 @@ flowchart LR
 
 - **Không bao giờ trộn vector từ 2 model khác nhau** (hoặc 2 phiên bản model khác nhau) trong cùng 1 collection — không gian vector của chúng không tương thích! Khi đổi embedding model, **bắt buộc re-index toàn bộ dữ liệu**.
 - **Đa ngôn ngữ / Tiếng Việt:** Ưu tiên các model hỗ trợ tốt tiếng Việt (`text-embedding-3-large`, `BAAI/bge-m3`, `multilingual-e5-large`, `jina-embeddings-v3`). *Đặc biệt `bge-m3` hỗ trợ cả Dense + Sparse + Multi-vector!*
-- **Matryoshka Representation Learning (MRL):** Nhiều model mới cho phép cắt ngắn vector (ví dụ từ `3072 → 1024` hoặc `512` chiều) để giảm mạnh RAM/lưu trữ mà vẫn giữ ~95–99% chất lượng tìm kiếm.
-- **Query vs Passage prefix:** Một số model (như `E5`, `BGE`) yêu cầu thêm tiền tố khác nhau lúc embed tài liệu (`"passage: ..."`) và lúc embed câu hỏi (`"query: ..."`) — **quên bước này có thể làm giảm 10–20% Recall!**
+- **Matryoshka Representation Learning (MRL):** Nhiều model mới cho phép cắt ngắn vector (ví dụ từ `3072 → 1024` hoặc `512` chiều) để giảm đáng kể RAM/lưu trữ với mức suy giảm chất lượng nhỏ (tùy tập dữ liệu và số chiều giữ lại; luôn đo lại `Recall@k` trên tập eval của bạn).
+- **Query vs Passage prefix:** Một số model bất đối xứng (như họ `E5`, một số bản `BGE`) được huấn luyện với tiền tố khác nhau lúc embed tài liệu (`"passage: ..."`) và lúc embed câu hỏi (`"query: ..."`) — **quên tiền tố theo đúng model card có thể làm tụt Recall đáng kể**.
 
 ---
 
@@ -76,28 +76,82 @@ flowchart LR
 
 ## 4. Bản chất chỉ mục ANN (Approximate Nearest Neighbor) trong Vector DB
 
-So sánh vét cạn (*Exact Search / Flat*) có độ phức tạp $O(N \cdot d)$ — nhanh khi $N < 50{,}000$, nhưng chậm dần khi lên hàng triệu vector. Vector DB dùng **ANN** để đánh đổi *"mất 1–2% Recall đổi lấy nhanh hơn 100×"*.
+So sánh vét cạn (*Exact Search / Flat*) có độ phức tạp $O(N \cdot d)$ — đủ nhanh khi $N$ nhỏ (ví dụ vài chục nghìn vector trong RAM), nhưng độ trễ tăng tuyến tính khi lên hàng triệu vector. Vector DB dùng **ANN** để đánh đổi một phần nhỏ **Recall** lấy tốc độ truy vấn dưới vài chục mili-giây *(mức đánh đổi phụ thuộc phân phối dữ liệu, số chiều $d$ và siêu tham số chỉ mục)*.
 
 | Thuật toán | Nguyên lý trực quan | Đặc điểm thực chiến |
 |---|---|---|
-| **HNSW** *(mặc định của hầu hết Vector DB)* | Xây đồ thị nhiều tầng (*skip-list* trong không gian vector): tầng trên nhảy xa, tầng dưới tinh chỉnh | **Recall cao nhất, latency rất thấp (~ms)**. Nhược: **tốn RAM** ($M$ lớn, `efConstruction` cao → index chậm & nặng RAM hơn). Chỉnh `efSearch` lúc query để cân bằng tốc độ ↔ Recall |
+| **HNSW** *(phổ biến trên hầu hết Vector DB)* | Xây đồ thị nhiều tầng (*skip-list* trong không gian vector): tầng trên nhảy xa, tầng dưới tinh chỉnh | **Thường đạt Recall cao với latency thấp (~ms)**. Nhược: **tốn RAM** ($M$ lớn, `efConstruction` cao → index chậm & nặng RAM hơn). Chỉnh `efSearch` lúc query để cân bằng tốc độ ↔ Recall |
 | **IVF (Inverted File)** | Gom cụm K-Means thành `nlist` cụm; khi tìm chỉ quét `nprobe` cụm gần nhất | Tiết kiệm RAM hơn HNSW, dễ kết hợp nén vector |
-| **PQ / SQ (Product / Scalar Quantization)** | Nén vector `float32` (4 byte/chiều) → `int8` (1 byte) hoặc mã codebook | **Giảm 4–16× bộ nhớ RAM!** (Hay kết hợp: search nhanh bằng vector nén → *rescore* top-k bằng vector gốc `float32`) |
+| **PQ / SQ (Product / Scalar Quantization)** | Nén vector `float32` (4 byte/chiều) → `int8` (1 byte, giảm ~4× phần vector thô) hoặc mã codebook PQ (có thể giảm 8–32× tùy cấu hình sub-vectors) | Giảm mạnh RAM nhưng có sai số lượng tử hóa; thường kết hợp *oversampling + rescore* bằng vector gốc `float32` |
 
 ### So sánh nhanh các Vector Database thực tế
 
 | Công cụ | Điểm mạnh | Khi nào nên chọn |
 |---|---|---|
-| **PostgreSQL + `pgvector`** | Dùng chung DB quan hệ có sẵn, hỗ trợ **ACID, JOIN, filter quyền RBAC cực chuẩn**, không phải nuôi thêm hạ tầng | **Lựa chọn mặc định #1** cho 80% dự án dưới ~5–10 triệu vector! |
-| **Qdrant** | Rust rất nhanh, **filtering cực tốt**, hỗ trợ sẵn **sparse + dense**, quantization, self-host dễ | Cần hiệu năng cao, hybrid search gốc, multi-tenant |
-| **Elasticsearch / OpenSearch** | Vua **BM25**, nay hỗ trợ tốt cả kNN vector | Công ty đã có sẵn ELK stack |
+| **PostgreSQL + `pgvector`** | Dùng chung DB quan hệ có sẵn, hỗ trợ **ACID, JOIN, filter quyền RBAC chuẩn**, không phải vận hành thêm hệ lưu trữ riêng | **Lựa chọn khởi đầu rất thực dụng** cho các dự án quy mô nhỏ đến vừa (vài trăm nghìn – vài triệu vector, tùy RAM & QPS) |
+| **Qdrant** | Viết bằng Rust, **metadata filtering tốt**, hỗ trợ sẵn **sparse + dense**, quantization, self-host gọn | Cần hiệu năng cao, hybrid search gốc, multi-tenant |
+| **Elasticsearch / OpenSearch** | Mạnh về **BM25 / full-text**, đồng thời hỗ trợ kNN vector | Hệ thống đã vận hành sẵn cụm ELK / OpenSearch |
 | **Milvus** | Mở rộng phân tán hàng trăm triệu–tỷ vector | Quy mô doanh nghiệp cực lớn |
 | **Pinecone / Weaviate** | Managed cloud ít phải vận hành (serverless) | Đội nhỏ muốn zero-ops, không ngại chi phí cloud |
 | **Chroma / FAISS** | Siêu nhẹ, nhúng trực tiếp trong Python | Prototype, nghiên cứu, test local |
 
 ---
 
-## 5. Code mẫu Python: Hybrid Search (BM25 + Dense + RRF) hoàn chỉnh
+## 5. Toán học, Ví dụ tính tay, Pseudocode & Triển khai Hybrid Search (BM25 + Dense + RRF)
+
+### 5.1. Công thức toán học & Giải thích ký hiệu
+
+1. **Tương đương thứ tự giữa Cosine, Dot Product và khoảng cách Euclid ($L_2$) trên vector đơn vị:**
+   Khi các vector đã chuẩn hóa $\lVert \mathbf{u} \rVert_2 = \lVert \mathbf{v} \rVert_2 = 1$:
+   $$\lVert \mathbf{u} - \mathbf{v} \rVert_2^2 = \lVert \mathbf{u} \rVert_2^2 + \lVert \mathbf{v} \rVert_2^2 - 2\mathbf{u}^\top \mathbf{v} = 2 - 2\cos(\mathbf{u}, \mathbf{v})$$
+   Do hàm $g(c) = 2 - 2c$ nghịch biến nghiêm ngặt, cực tiểu hóa $\lVert \mathbf{u} - \mathbf{v} \rVert_2$ cho **cùng thứ tự xếp hạng** với cực đại hóa $\mathbf{u}^\top \mathbf{v}$ hay $\cos(\mathbf{u}, \mathbf{v})$ (nhưng tích vô hướng $\mathbf{u}^\top \mathbf{v}$ tốn ít phép toán nhất!).
+2. **Okapi BM25 (Robertson & Zaragoza, 2009):** Với truy vấn $Q = \{q_1, \dots, q_m\}$ trên kho $N$ tài liệu có độ dài trung bình $\text{avgdl}$:
+   $$\text{BM25}(D, Q) = \sum_{q \in Q} \text{IDF}(q) \cdot \frac{f(q, D)\cdot (k_1 + 1)}{f(q, D) + k_1 \cdot \left(1 - b + b \cdot \dfrac{\lvert D \rvert}{\text{avgdl}}\right)}, \qquad \text{IDF}(q) = \ln\!\left(\frac{N - \text{df}(q) + 0.5}{\text{df}(q) + 0.5} + 1\right)$$
+   - $f(q, D)$: số lần từ $q$ xuất hiện trong $D$; $\text{df}(q)$: số tài liệu chứa $q$.
+   - $k_1 \in [1.2, 2.0]$ điều khiển **độ bão hòa tần suất** (khi $f \to \infty$, thừa số TF bị chặn trên bởi $k_1 + 1$, không tăng tuyến tính vô hạn như TF–IDF cổ điển!).
+   - $b \in [0, 1]$ (thường $0.75$) điều khiển mức **phạt tài liệu dài** ($\lvert D \rvert > \text{avgdl}$).
+3. **Reciprocal Rank Fusion (RRF — Cormack et al., SIGIR 2009):** Hợp nhất $R$ danh sách xếp hạng:
+   $$\text{RRF}(d) = \sum_{r=1}^{R} \frac{w_r}{k + \text{rank}_r(d)}, \qquad k = 60\ (\text{hằng số làm mượt phổ biến})$$
+   *(Nếu tài liệu $d$ không xuất hiện trong danh sách $r$, hạng đóng góp của danh sách $r$ bằng $0$.)*
+
+### 5.2. Ví dụ tính tay từng bước (BM25 + RRF)
+
+Cho kho $N = 3$ tài liệu:
+- $D_0$: `"lỗi err-404 api"` ($\lvert D_0 \rvert = 3$)
+- $D_1$: `"lỗi mạng lỗi kết nối api chậm"` ($\lvert D_1 \rvert = 7$)
+- $D_2$: `"hướng dẫn đổi mật khẩu"` ($\lvert D_2 \rvert = 5$)
+$\Rightarrow \text{avgdl} = \frac{3 + 7 + 5}{3} = 5.0$. Chọn $k_1 = 1.5, b = 0.75$. Xét truy vấn $Q = \text{"lỗi err-404"}$:
+1. **Tính IDF:**
+   - Từ `"lỗi"` xuất hiện ở $D_0, D_1 \Rightarrow \text{df} = 2$: $\text{IDF}(\text{"lỗi"}) = \ln\!\left(\frac{3 - 2 + 0.5}{2 + 0.5} + 1\right) = \ln(1.6) \approx 0.4700$.
+   - Từ `"err-404"` chỉ có ở $D_0 \Rightarrow \text{df} = 1$: $\text{IDF}(\text{"err-404"}) = \ln\!\left(\frac{3 - 1 + 0.5}{1 + 0.5} + 1\right) = \ln(2.6667) \approx 0.9808$ *(cao hơn gấp đôi từ phổ biến `"lỗi"`!)*.
+2. **Tính điểm BM25:**
+   - Với $D_0$ ($\lvert D_0 \rvert = 3$): hệ số mẫu $K_0 = 1.5 \times (1 - 0.75 + 0.75 \times \frac{3}{5}) = 1.5 \times 0.70 = 1.05$.
+     - Đóng góp `"lỗi"` ($f=1$): $0.4700 \times \frac{1 \times 2.5}{1 + 1.05} \approx 0.5732$.
+     - Đóng góp `"err-404"` ($f=1$): $0.9808 \times \frac{1 \times 2.5}{1 + 1.05} \approx 1.1961$.
+     - Tổng $\text{BM25}(D_0, Q) \approx \mathbf{1.7693}$.
+   - Với $D_1$ ($\lvert D_1 \rvert = 7$, chỉ có `"lỗi"` với $f=2$): $K_1 = 1.5 \times (0.25 + 0.75 \times \frac{7}{5}) = 1.95 \Rightarrow \text{BM25}(D_1, Q) = 0.4700 \times \frac{2 \times 2.5}{2 + 1.95} \approx \mathbf{0.5949}$ *(dù lặp từ `"lỗi"` 2 lần, $D_1$ vẫn thấp hơn hẳn $D_0$ nhờ IDF của mã hiếm `"err-404"` và chuẩn hóa độ dài!)*.
+3. **Hợp nhất RRF ($k = 60, w_1 = w_2 = 1$):** Giả sử bảng hạng BM25 là $[D_0, D_1]$ và Dense là $[D_1, D_2, D_0]$ (Dense xếp $D_0$ tận hạng 3):
+   - $\text{RRF}(D_0) = \frac{1}{60 + 1} + \frac{1}{60 + 3} = \frac{1}{61} + \frac{1}{63} \approx 0.01639 + 0.01587 = \mathbf{0.03227}$.
+   - $\text{RRF}(D_1) = \frac{1}{60 + 2} + \frac{1}{60 + 1} = \frac{1}{62} + \frac{1}{61} \approx 0.01613 + 0.01639 = \mathbf{0.03252}$.
+   - $\text{RRF}(D_2) = 0 + \frac{1}{60 + 2} \approx \mathbf{0.01613}$.
+   → Cả $D_1$ và $D_0$ đều được kéo lên Top 2 để đưa vào tầng Cross-Encoder Reranker chấm chính xác!
+
+### 5.3. Pseudocode Hybrid Search
+
+```text
+ALGORITHM HybridSearchRRF(query, index_bm25, index_dense, k_cand=30, k_rrf=60):
+  bm25_top  <- index_bm25.TopK(query, k_cand)      // danh sách doc_id theo điểm BM25 giảm dần
+  q_vec     <- NormalizeL2(EmbedQuery(query))
+  dense_top <- index_dense.ANN_TopK(q_vec, k_cand) // danh sách doc_id từ HNSW / IVF
+  rrf_score <- EmptyMap(default=0.0)
+  FOR rlist IN [bm25_top, dense_top]:
+    FOR rank = 1 TO len(rlist):
+      doc_id <- rlist[rank]
+      rrf_score[doc_id] <- rrf_score[doc_id] + 1.0 / (k_rrf + rank)
+  RETURN SortByValueDescending(rrf_score)
+```
+
+### 5.4. Code mẫu Python: Hybrid Search (BM25 + Dense + RRF) hoàn chỉnh
 
 ```python
 from dataclasses import dataclass
@@ -179,7 +233,7 @@ if __name__ == "__main__":
     print("Hybrid RRF:", fused)
 ```
 
-> **Tại sao RRF cực kỳ được ưa chuộng?** Vì điểm BM25 nằm trong `[0, ∞)` còn điểm Cosine nằm trong `[-1, 1]` — cộng trực tiếp hai điểm thô là sai hoàn toàn! RRF chỉ dựa vào **thứ hạng (`rank`)**, miễn nhiễm với chênh lệch thang điểm.
+> **Tại sao RRF rất được ưa chuộng?** Vì điểm BM25 không bị chặn trên (`[0, ∞)`) còn điểm Cosine nằm trong `[-1, 1]` — cộng trực tiếp hai điểm thô mà không hiệu chỉnh phân phối sẽ làm điểm BM25 lấn át Cosine! RRF chỉ dựa vào **thứ hạng (`rank`)**, nên không nhạy với sự khác biệt thang đo (đổi lại nó bỏ qua độ lớn khoảng cách điểm giữa hạng 1 và hạng 2).
 
 ---
 
@@ -191,6 +245,14 @@ if __name__ == "__main__":
 | `SimpleBM25.__init__(docs, k1, b)` | Kho tài liệu → bảng `tf`, `idf`, `avgdl` | Tiền tính toán tần suất từ trong từng doc (`tf`), độ dài trung bình tài liệu (`avgdl`) và trọng số từ hiếm (`idf` — từ càng hiếm điểm càng cao). |
 | `SimpleBM25.search(query, top_k)` | Câu truy vấn → top `k` `(doc_idx, score)` | Chấm điểm Okapi BM25 có **bão hòa tần suất** (`k1`) và **chuẩn hóa độ dài tài liệu** (`b`) để tài liệu dài không thắng oan. |
 | `reciprocal_rank_fusion(ranked_lists, k, weights)` | Nhiều danh sách xếp hạng ID → bảng xếp hạng gộp | Cộng điểm `w / (k + rank)` theo **thứ hạng** thay vì điểm thô → gộp công bằng giữa BM25 `[0, ∞)` và Cosine `[-1, 1]` mà không cần chuẩn hóa thang đo. Hằng số `k=60` làm mượt sự chênh lệch giữa hạng 1 và hạng 2. |
+
+### 5.5. Đối chiếu bản tự cài (`SimpleBM25`) vs Thư viện & Hệ cơ sở dữ liệu chuyên dụng
+
+| Tiêu chí | `SimpleBM25` (Python thuần ở trên) | `rank_bm25` / `bm25s` (Python/NumPy/Scipy) | `PostgreSQL FTS` / `Qdrant Sparse` / `Elasticsearch` |
+|---|---|---|---|
+| Cấu trúc lưu trữ | Mảng `Counter` từng tài liệu → quét tuyến tính $O(N \cdot \lvert Q \rvert)$ mỗi truy vấn | Ma trận thưa CSR / mảng phẳng (`bm25s` tiền tính điểm vào sparse matrix) | **Inverted Index** trên đĩa + nén posting list + thuật toán cắt tỉa **WAND / Block-Max WAND** (chỉ thăm các tài liệu chứa từ truy vấn, dưới vài ms trên hàng chục triệu doc!) |
+| Xử lý ngôn ngữ | Regex tách từ cơ bản `[\w\-]+` | Cần tự cắm tokenizer ngoài | Tích hợp analyzer, stemming, stopword filter, từ đồng nghĩa (tiếng Việt có thể kết hợp tách từ hoặc n-gram) |
+| Phù hợp khi | Học thuật, unit test, kho rất nhỏ (< 5.000 chunk trong RAM) | Prototype / benchmark offline cỡ 10k–500k chunk | Dịch vụ production đa người dùng, cần persistence, ACID/filter ACL và cập nhật theo thời gian thực |
 
 ---
 
@@ -224,6 +286,14 @@ if __name__ == "__main__":
    → Do hai độ đo khác thang và phân phối; RRF dùng nghịch đảo thứ hạng `1/(k + rank)` nên ổn định, không cần hiệu chỉnh min-max nhạy ngoại lai.
 3. **Làm sao đảm bảo user phòng ban A không bao giờ tìm ra tài liệu mật của phòng ban B trong Vector DB?**
    → Bắt buộc áp dụng **metadata filtering / ACL** (`role`, `tenant_id`, `department`) **ngay ở bước truy vấn Vector DB** (tầng backend lấy quyền từ JWT token, **không bao giờ** để LLM tự lọc!).
+
+---
+
+## 9. Đánh giá năng lực & Tài liệu tham khảo gốc
+
+- 📝 **Bài tập tự luyện (Tính tay + Code + Phân tích lỗi):** [exercises/exercises.md](exercises/exercises.md)
+- ✅ **Lời giải chi tiết & Giải thích đáp án nhiễu:** [solutions/solutions.md](solutions/solutions.md)
+- 📚 **Danh mục bài báo gốc & Tài liệu chính thống:** [references.md](references.md)
 
 ---
 ⬅️ [Bài 2 – LLM Foundations & Prompt Engineering](../02-llm-foundations-and-prompting/README.md) · ➡️ [Bài 4 – RAG Production End-to-End](../04-rag-production-end-to-end/README.md)

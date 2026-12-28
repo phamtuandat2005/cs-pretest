@@ -17,7 +17,7 @@
 
 - [ ] **Nói rõ giả định trước khi giải** (quy mô, latency, bảo mật, ngân sách)?
 - [ ] **Tự viết được bản từ đầu** thay vì chỉ kể tên framework?
-- [ ] **Luôn gắn metric định lượng** (`Recall@5`, `Faithfulness`, `TTFT P95`, `$/1k req`)?
+- [ ] **Gắn metric định lượng phù hợp với bài toán** (`Recall@5`, `Faithfulness`, `TTFT P95`, `USD/1k req`) kèm điều kiện đo?
 - [ ] **Nêu được ít nhất 2 failure modes & cách khắc phục** cho thiết kế của mình?
 - [ ] **Nói rõ trade-off** (*được gì — mất gì*) cho mỗi lựa chọn kiến trúc?
 - [ ] **Đề cập bảo mật** (ACL pre-filter, PII, prompt injection, HITL)?

@@ -28,7 +28,7 @@
 
 ## 2. Thiết kế Tool Calling chuẩn Production
 
-LLM dùng tool kém **90% là do mô tả tool tệ**, không phải do LLM dốt!
+LLM dùng tool kém **rất thường xuất phát từ mô tả tool mơ hồ**, không chỉ do năng lực model!
 
 **Nguyên tắc vàng khi thiết kế Tool:**
 1. **Tên & docstring rõ ràng như viết cho thực tập sinh mới:** nêu rõ *dùng khi nào*, *không dùng khi nào*, ví dụ giá trị tham số và đơn vị (`amount_vnd`, `date` chuẩn `YYYY-MM-DD`).
@@ -40,11 +40,65 @@ LLM dùng tool kém **90% là do mô tả tool tệ**, không phải do LLM dố
 
 ---
 
-## 3. Vòng lặp Agent an toàn bằng Python thuần (Không phụ thuộc framework!)
+## 3. Mô hình trạng thái, Ví dụ truy vết thủ công, Pseudocode & Vòng lặp Agent Python thuần
 
 ![Kiến trúc AI Agent an toàn với Guardrails và HITL](../../../images/ai_agent_safety_loop.png)
 
-Hiểu rõ đoạn code 80 dòng dưới đây giúp bạn nắm trọn bản chất của mọi framework Agent (LangGraph, OpenAI Agents SDK, PydanticAI...):
+### 3.1. Mô hình toán học của Vòng lặp Agent bị chặn (Bounded ReAct State Machine)
+
+Một phiên thực thi Agent được biểu diễn bởi bộ trạng thái hữu hạn:
+$$S_t = (\mathcal{H}_t,\; t,\; U_t,\; C_t)$$
+trong đó $\mathcal{H}_t$ là lịch sử thông điệp ở bước $t \in \{0, \dots, T_{\max}\}$, $U_t = \sum_{i=1}^{t} u_i$ là tổng số token lũy kế so với trần ngân sách $B_{\text{tok}}$, và $C_t : \Sigma^* \to \mathbb{N}$ là bảng đếm số lần xuất hiện của **chữ ký lời gọi chuẩn hóa**:
+$$\sigma(f, \text{raw\_json}) = f \;\Vert\; \text{CanonicalJSON}(\text{Parse}(\text{raw\_json}))$$
+Điều kiện dừng an toàn đảm bảo thuật toán **luôn kết thúc sau hữu hạn bước** ($\le T_{\max}$ lượt gọi LLM) và không lặp vô tận một hành động lỗi:
+- Dừng ngay nếu $t = T_{\max}$ (`stopped_max_steps`) hoặc $U_t \ge B_{\text{tok}}$ (`stopped_budget`, kiểm tra **cả trước lượt LLM lẫn trước từng tool call** trong một lượt gọi song song).
+- Chặn thực thi tool nếu $C_t(\sigma) > K_{\text{repeat}}$ (ví dụ $K_{\text{repeat}} = 2 \Rightarrow$ lần gọi giống hệt thứ 3 nhận thông báo `loop_detected` thay vì gọi xuống DB/API thật).
+
+### 3.2. Ví dụ truy vết thủ công (Hand Trace 3 tình huống biên)
+
+Cho $T_{\max} = 5$, $B_{\text{tok}} = 1{,}000$, ngưỡng lặp $K_{\text{repeat}} = 2$:
+1. **Lượt 1 ($t=1$):** LLM tốn $u_1 = 350$ token ($U_1 = 350 < 1{,}000$), yêu cầu 2 tool song song:
+   - Call #1: `echo({"b": "x", "a": 1})` → chuẩn hóa `sort_keys=True` thành chữ ký `echo:{"a": 1, "b": "x"}`, $C_1(\sigma) = 1 \le 2$ → chạy thật.
+   - Call #2: `echo({"a": 1, "b": "x"})` → dù chuỗi JSON thô khác thứ tự khóa, sau chuẩn hóa vẫn ra **cùng chữ ký** `echo:{"a": 1, "b": "x"}`, $C_1(\sigma) = 2 \le 2$ → chạy thật.
+2. **Lượt 2 ($t=2$):** LLM tốn $u_2 = 300$ token ($U_2 = 650 < 1{,}000$), tiếp tục cố gọi `echo({"b": "x", "a": 1})`:
+   - $C_2(\sigma) = 3 > 2$ → **bị chặn ngay bởi `loop_detected`**, trả JSON hướng dẫn LLM đổi chiến lược mà không chạm backend.
+3. **Lượt 3 ($t=3$):** LLM tốn $u_3 = 400$ token $\Rightarrow U_3 = 650 + 400 = 1{,}050 \ge 1{,}000$, đồng thời trả về 3 `tool_calls`. Nhờ chốt kiểm tra `if state.used_tokens >= state.budget_tokens:` đặt **ngay đầu vòng `for tc in tool_calls:`**, cả 3 tool đều bị chặn trước khi thực thi và hàm kết thúc ngay với `status = "stopped_budget"`.
+
+### 3.3. Pseudocode Vòng lặp Agent an toàn
+
+```text
+ALGORITHM RunSafeAgent(llm_call, tools, user_ctx_from_jwt, state, approve_fn):
+  WHILE state.steps < state.max_steps:
+    IF state.used_tokens >= state.budget_tokens: RETURN Stopped("stopped_budget")
+    state.steps <- state.steps + 1
+    msg, tok <- llm_call(state.messages, Schemas(tools))
+    state.used_tokens <- state.used_tokens + tok
+    APPEND msg TO state.messages
+    IF msg.tool_calls is empty: RETURN Completed(msg.content)
+
+    FOR tc IN msg.tool_calls:
+      IF state.used_tokens >= state.budget_tokens: RETURN Stopped("stopped_budget")
+      sig, parsed_dict <- CanonicalSignature(tc.name, tc.raw_arguments)
+      state.seen_calls[sig] <- state.seen_calls[sig] + 1
+      IF state.seen_calls[sig] > 2:
+        res <- Error("loop_detected")
+      ELSE IF tc.name NOT IN tools:
+        res <- Error("unknown_tool")
+      ELSE IF parsed_dict is None:
+        res <- Error("invalid_json_arguments")
+      ELSE:
+        args <- ValidatePydantic(tools[tc.name].schema, parsed_dict)
+        IF tools[tc.name].requires_human_approval AND NOT approve_fn(tc.name, args):
+          res <- Status("rejected_by_human")
+        ELSE:
+          res <- tools[tc.name].handler(args, user_ctx_from_jwt)
+      APPEND ToolMessage(tc.id, Truncate(SafeJsonDumps(res), 4000)) TO state.messages
+  RETURN Stopped("stopped_max_steps")
+```
+
+### 3.4. Triển khai Python thuần (Không phụ thuộc framework)
+
+Hiểu rõ đoạn code dưới đây giúp bạn nắm trọn bản chất của các framework Agent (LangGraph, OpenAI Agents SDK, PydanticAI...):
 
 ```python
 from __future__ import annotations
@@ -96,6 +150,18 @@ class AgentState:
     seen_calls: dict[str, int] = field(default_factory=dict)
 
 
+def _canonical_call_signature(fn_name: str, raw_args: str) -> tuple[str, dict[str, Any] | None]:
+    """Chuẩn hóa JSON để {"a":1,"b":2} và {"b":2,"a":1} tạo CÙNG một chữ ký chống lặp."""
+    try:
+        parsed_obj = json.loads(raw_args)
+    except (json.JSONDecodeError, TypeError):
+        return f"{fn_name}:__INVALID__:{raw_args}", None
+    if not isinstance(parsed_obj, dict):
+        return f"{fn_name}:__NON_DICT__:{json.dumps(parsed_obj, sort_keys=True, ensure_ascii=False)}", None
+    canonical = json.dumps(parsed_obj, sort_keys=True, ensure_ascii=False)
+    return f"{fn_name}:{canonical}", parsed_obj
+
+
 def run_agent(
     llm_call,  # hàm (messages, tool_schemas) -> (assistant_msg_dict, tokens_used)
     tools: dict[str, ToolDef],
@@ -117,7 +183,6 @@ def run_agent(
 
         tool_calls = assistant_msg.get("tool_calls") or []
         if not tool_calls:
-            # Không còn tool call => Agent đã trả lời xong!
             return {
                 "status": "completed",
                 "answer": assistant_msg.get("content", ""),
@@ -126,31 +191,49 @@ def run_agent(
             }
 
         for tc in tool_calls:
+            # Kiểm tra lại ngân sách TRƯỚC MỖI tool call trong cùng 1 lượt (chặn chạy tiếp khi LLM gọi nhiều tool song song)
+            if state.used_tokens >= state.budget_tokens:
+                return {
+                    "status": "stopped_budget",
+                    "answer": "Đã đạt giới hạn ngân sách token trước khi thực thi hết các tool call trong lượt này.",
+                    "steps": state.steps,
+                }
+
             fn_name = tc["function"]["name"]
             raw_args = tc["function"]["arguments"]
-            call_sig = f"{fn_name}:{raw_args}"
+            call_sig, parsed_dict = _canonical_call_signature(fn_name, raw_args)
 
-            # Chống vòng lặp vô hạn (gọi lặp cùng 1 tool + tham số >= 2 lần)
+            # Chống vòng lặp vô hạn (dùng chữ ký JSON đã chuẩn hóa sort_keys=True)
             state.seen_calls[call_sig] = state.seen_calls.get(call_sig, 0) + 1
             if state.seen_calls[call_sig] > 2:
-                result = {"error": "loop_detected", "message": "Bạn đã gọi lặp tham số này. Hãy thử cách khác hoặc trả lời dựa trên dữ liệu đang có."}
+                result: dict[str, Any] = {
+                    "error": "loop_detected",
+                    "message": "Bạn đã gọi lặp tham số này. Hãy thử cách khác hoặc trả lời dựa trên dữ liệu đang có.",
+                }
             elif fn_name not in tools:
                 result = {"error": "unknown_tool", "message": f"Tool '{fn_name}' không tồn tại."}
+            elif parsed_dict is None:
+                result = {
+                    "error": "invalid_json_arguments",
+                    "message": "Tham số tool phải là JSON object hợp lệ. Hãy kiểm tra cú pháp dấu ngoặc/dấu phẩy và gọi lại.",
+                }
             else:
                 tool = tools[fn_name]
                 try:
-                    parsed = tool.args_model.model_validate_json(raw_args)
+                    parsed = tool.args_model.model_validate(parsed_dict)
                     if tool.requires_human_approval and not approve_fn(fn_name, parsed.model_dump()):
                         result = {"status": "rejected_by_human", "message": "Người dùng đã từ chối thực hiện hành động này."}
                     else:
                         result = tool.handler(parsed, user_ctx)
                 except ValidationError as ve:
-                    result = {"error": "invalid_arguments", "details": ve.errors()}
+                    # default=str bảo vệ trường hợp error ctx chứa object không serialize được
+                    safe_errors = json.loads(json.dumps(ve.errors(), default=str, ensure_ascii=False))
+                    result = {"error": "invalid_arguments", "details": safe_errors}
                 except Exception as exc:
                     result = {"error": "tool_execution_failed", "message": str(exc)}
 
-            # Cắt ngắn output quá dài để không làm nổ context window!
-            serialized = json.dumps(result, ensure_ascii=False)[:4000]
+            # default=str ngăn crash khi tool trả về datetime / Decimal / UUID...
+            serialized = json.dumps(result, ensure_ascii=False, default=str)[:4000]
             state.messages.append({
                 "role": "tool",
                 "tool_call_id": tc["id"],
@@ -159,6 +242,8 @@ def run_agent(
 
     return {"status": "stopped_max_steps", "answer": "Đã đạt số bước tối đa mà chưa hoàn tất.", "steps": state.steps}
 ```
+
+> **Lưu ý về ngân sách token (theo Audit `H3`):** Kiểm tra `state.used_tokens >= state.budget_tokens` trước mỗi tool call giúp chặn ngay khi lượt LLM vừa rồi đã làm cạn ngân sách. Tuy nhiên, nếu bạn cần giới hạn *cứng* không bao giờ vượt ngân sách dù chỉ 1 token, hãy ước lượng trước độ dài input + đặt `max_tokens` động (`min(cap, budget_remaining)`) khi gọi `llm_call`.
 
 ---
 
@@ -169,7 +254,16 @@ def run_agent(
 | `GetOrderArgs`, `RefundArgs` (`BaseModel`) | JSON do LLM sinh → tham số sạch | Ràng buộc chặt bằng regex (`^ORD-\d+$`), giới hạn số tiền (`gt=0, le=50_000_000`), độ dài chuỗi — **không có `user_id`** để chặn lỗ hổng IDOR/Prompt Injection. |
 | `ToolDef.to_openai_schema()` | `ToolDef` → JSON Schema chuẩn OpenAI | Tự sinh mô tả tham số đồng bộ trực tiếp từ Pydantic model (1 nguồn sự thật duy nhất, không lệch schema và code). |
 | `AgentState` (`dataclass`) | — | Lưu toàn bộ lịch sử `messages`, bộ đếm `steps`, trần `max_steps`, ngân sách `budget_tokens`, và bảng `seen_calls` chống lặp. |
-| `run_agent(llm_call, tools, user_ctx, state, approve_fn)` | Context + trạng thái → kết quả cuối | Trái tim vòng lặp ReAct an toàn: kiểm tra **ngân sách token**, giới hạn **`max_steps`**, phát hiện **gọi lặp (`loop_detected`)**, validate tham số và trả lỗi có hướng dẫn để LLM tự sửa, dừng hỏi **HITL (`approve_fn`)** trước thao tác rủi ro, **inject `user_ctx` từ JWT**, và **cắt ngắn output tool (`[:4000]`)** chống nổ context! |
+| `_canonical_call_signature(fn_name, raw_args)` | Tên hàm + chuỗi JSON thô → `(sig, parsed_dict)` | Bắt `JSONDecodeError`, yêu cầu kiểu `dict`, và serialize lại với `sort_keys=True` để đổi thứ tự key (`{"a":1,"b":2}` vs `{"b":2,"a":1}`) **không qua mặt được** bộ chống lặp `seen_calls`! |
+| `run_agent(llm_call, tools, user_ctx, state, approve_fn)` | Context + trạng thái → kết quả cuối | Vòng lặp ReAct an toàn: kiểm tra **ngân sách token trước cả lượt LLM lẫn từng tool call**, giới hạn `max_steps`, chống lặp sau chuẩn hóa JSON, trả lỗi rõ khi JSON vỡ hoặc sai schema, `json.dumps(..., default=str)` chống crash với `datetime`/`Decimal`, dừng hỏi **HITL (`approve_fn`)**, **inject `user_ctx` từ JWT**, và cắt ngắn output tool (`[:4000]`). |
+
+### 3.5. Đối chiếu Vòng lặp Python thuần vs Framework chuyên dụng (`LangGraph` / `PydanticAI` / `OpenAI Agents SDK`)
+
+| Khía cạnh | `run_agent` Python thuần (trong bài) | `LangGraph` | `PydanticAI` / `OpenAI Agents SDK` |
+|---|---|---|---|
+| Quản lý trạng thái & HITL | Giữ `AgentState` trong RAM; `approve_fn` gọi đồng bộ trong cùng request | Đồ thị trạng thái tường minh có **Checkpointer bền vững (Postgres/SQLite)**: tạm dừng process hàng giờ/ngày chờ webhook duyệt rồi resume đúng node | Dependency injection kiểu mạnh (`RunContext[Deps]`), tích hợp sẵn tracing & structured output validation |
+| Thực thi đồng thời | Chạy tuần tự từng tool trong `for tc in tool_calls` | Hỗ trợ fan-out/fan-in song song nhiều node có kiểm soát hợp nhất state (`Annotated[..., reducer]`) | Hỗ trợ async tool execution & handoff giữa các agent chuyên biệt |
+| Khi nào nên chọn | Luồng gọn 1 agent, ít bước, muốn toàn quyền kiểm soát và 0 dependency thừa | Quy trình nhiều nhánh rẽ, **bắt buộc HITL bất đồng bộ qua DB** hoặc khôi phục sau khi pod restart | Xây nhanh agent có hợp đồng kiểu Pydantic chặt chẽ và hệ sinh thái tracing có sẵn |
 
 ---
 
@@ -236,6 +330,14 @@ Xây dựng **Customer Support / Ops Agent** bằng Python (hoặc LangGraph) c�
    → Nguy cơ lỗ hổng phân quyền (IDOR / Prompt Injection): kẻ tấn công có thể bảo LLM *"Tra cứu đơn hàng của user_id = 1"*! `user_id` và `role` luôn phải được inject từ token xác thực phía server.
 3. **Rule of Two trong bảo mật Agent là gì?**
    → Không bao giờ để một Agent đồng thời có đủ cả 3 yếu tố: (1) đọc nội dung **không đáng tin** (web/email/PDF ngoài), (2) truy cập dữ liệu **nhạy cảm**, và (3) khả năng **gửi dữ liệu ra ngoài / thay đổi trạng thái**. Nếu cần cả 3, bắt buộc chèn con người duyệt (HITL) hoặc cô lập bằng sandbox.
+
+---
+
+## 9. Đánh giá năng lực & Tài liệu tham khảo gốc
+
+- 📝 **Bài tập tự luyện (Tính tay + Code + Phân tích lỗi):** [exercises/exercises.md](exercises/exercises.md)
+- ✅ **Lời giải chi tiết & Giải thích đáp án nhiễu:** [solutions/solutions.md](solutions/solutions.md)
+- 📚 **Danh mục bài báo gốc & Tài liệu chính thống:** [references.md](references.md)
 
 ---
 ⬅️ [Bài 4 – RAG Production End-to-End](../04-rag-production-end-to-end/README.md) · ➡️ [Bài 6 – Fine-Tuning, PEFT & Post-Training](../06-finetuning-peft-and-post-training/README.md)

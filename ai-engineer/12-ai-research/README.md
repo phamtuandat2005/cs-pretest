@@ -5,4 +5,4 @@
 Reading Papers, Experimental Design, Ablation Study, Benchmarking, Reproducibility, Research-to-Production.
 
 ---
-⬅️ [Về trang chủ Giáo trình AI Engineer](../README.md) · [Roadmap](../ROADMAP.md)
+⬅️ [Về trang chủ Giáo trình AI Engineer](../README.md) · [Roadmap](../ROADMAP.md) · 📚 [Tài liệu tham khảo](references.md)
