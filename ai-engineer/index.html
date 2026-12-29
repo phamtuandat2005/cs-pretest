@@ -121,6 +121,7 @@
   .icon-btn:hover { background: var(--bg-surface-hover); }
   .icon-btn:active { transform: translate(2px, 2px); box-shadow: none; }
   .menu-toggle { display: none; }
+  body.in-reader .menu-toggle { display: inline-flex; }
   kbd {
     font-family: var(--font-mono); font-size: 10.5px;
     padding: 1px 5px; border: 1px solid var(--rule-soft); background: var(--bg); color: var(--ink-mute);
@@ -236,10 +237,26 @@
     max-width: 1580px; margin: 0 auto; display: grid;
     grid-template-columns: 330px minmax(0, 1fr) 260px; min-height: calc(100vh - 62px);
   }
+  .reader-shell.sb-collapsed {
+    grid-template-columns: minmax(0, 1fr) 260px;
+  }
+  .reader-shell.sb-collapsed aside.sidebar { display: none; }
+  .reader-shell.sb-collapsed article.doc-main { max-width: 980px; }
   aside.sidebar {
     border-right: 1px solid var(--rule-soft); background: var(--bg-surface);
-    padding: 18px 16px 40px; position: sticky; top: 62px; height: calc(100vh - 62px); overflow-y: auto;
+    padding: 14px 16px 40px; position: sticky; top: 62px; height: calc(100vh - 62px); overflow-y: auto;
   }
+  .side-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px dashed var(--rule-soft);
+    font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--ink-mute); letter-spacing: 0.06em;
+  }
+  .side-top-actions { display: flex; align-items: center; gap: 4px; }
+  .side-mini-btn {
+    font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--ink-soft);
+    background: var(--bg); border: 1px solid var(--rule-soft); padding: 2px 7px; cursor: pointer;
+  }
+  .side-mini-btn:hover { border-color: var(--blueprint); color: var(--blueprint); background: var(--blueprint-tint); }
   .side-group { margin-bottom: 10px; }
   .side-group summary {
     font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--ink);
@@ -383,12 +400,14 @@
 
   @media (max-width: 1240px) {
     .reader-shell { grid-template-columns: 310px minmax(0, 1fr); }
+    .reader-shell.sb-collapsed { grid-template-columns: minmax(0, 1fr); }
     aside.toc { display: none; }
   }
   @media (max-width: 900px) {
     .loop-grid, .stats-row { grid-template-columns: repeat(2, 1fr); }
     .module-grid, .hub-grid { grid-template-columns: repeat(2, 1fr); }
-    .reader-shell { grid-template-columns: 1fr; }
+    .reader-shell, .reader-shell.sb-collapsed { grid-template-columns: 1fr; }
+    .reader-shell.sb-collapsed aside.sidebar { display: block; }
     aside.sidebar {
       position: fixed; left: 0; top: 62px; width: 320px; z-index: 50;
       transform: translateX(-105%); transition: transform 220ms ease; box-shadow: var(--shadow-hard-lg);
@@ -410,7 +429,7 @@
 
 <header class="topbar">
   <div class="topbar-inner">
-    <button class="icon-btn menu-toggle" id="btnMenu" aria-label="Mở menu">☰</button>
+    <button class="icon-btn menu-toggle" id="btnMenu" aria-label="Đóng/mở danh mục" title="Đóng/mở danh mục bài học">☰ Danh mục</button>
     <a class="brand" href="#/">
       <span class="brand-mark">AI</span>
       <span>AI Engineering</span>
@@ -513,6 +532,7 @@
 const GITHUB_BLOB = "https://github.com/phamtuandat2005/cs-pretest/blob/main/ai-engineer/";
 const STORE_DONE = "ai_eng_read_v1";
 const STORE_THEME = "ai_eng_theme_v1";
+const STORE_SIDEBAR = "ai_eng_sidebar_v1";
 
 /* ====================== DANH MỤC 13 MODULES & BÀI HỌC ====================== */
 const MODULES = [
@@ -782,7 +802,7 @@ function renderModuleGrid(filter = "all") {
 
 function renderSidebar() {
   const sb = $("#sidebar");
-  sb.innerHTML = NAV_GROUPS.map(g => {
+  const groupsHtml = NAV_GROUPS.map(g => {
     const hasActive = g.items.some(it => it.path === currentDocPath);
     const open = g.open || hasActive ? "open" : "";
     return `<details class="side-group" ${open}>
@@ -796,6 +816,41 @@ function renderSidebar() {
       </div>
     </details>`;
   }).join("");
+
+  sb.innerHTML = `<div class="side-top">
+      <span>DANH MỤC</span>
+      <div class="side-top-actions">
+        <button class="side-mini-btn" id="btnToggleAllGroups" title="Mở rộng / Thu gọn tất cả nhóm">± Nhóm</button>
+        <button class="side-mini-btn" id="btnCloseSidebar" title="Đóng danh mục">✕ Đóng</button>
+      </div>
+    </div>` + groupsHtml;
+
+  $("#btnCloseSidebar").onclick = () => setSidebarOpen(false);
+  $("#btnToggleAllGroups").onclick = () => {
+    const dets = [...sb.querySelectorAll("details.side-group")];
+    const anyClosed = dets.some(d => !d.open);
+    dets.forEach(d => { d.open = anyClosed; });
+  };
+}
+
+function isMobileReader() { return window.matchMedia("(max-width: 900px)").matches; }
+function syncMenuButton() {
+  const isOpen = isMobileReader()
+    ? $("#sidebar").classList.contains("open")
+    : !$("#readerView").classList.contains("sb-collapsed");
+  $("#btnMenu").textContent = isOpen ? "✕ Ẩn danh mục" : "☰ Danh mục";
+}
+function setSidebarOpen(open) {
+  if (isMobileReader()) {
+    $("#sidebar").classList.toggle("open", open);
+  } else {
+    $("#readerView").classList.toggle("sb-collapsed", !open);
+    localStorage.setItem(STORE_SIDEBAR, open ? "open" : "collapsed");
+  }
+  syncMenuButton();
+}
+if (localStorage.getItem(STORE_SIDEBAR) === "collapsed") {
+  $("#readerView").classList.add("sb-collapsed");
 }
 
 /* ====================== THEME ====================== */
@@ -857,11 +912,13 @@ function restoreMath(html, store) {
 
 async function loadDoc(docPath) {
   currentDocPath = docPath;
+  document.body.classList.add("in-reader");
   $("#homeView").classList.add("hidden");
   $("#readerView").classList.remove("hidden");
   $("#sidebar").classList.remove("open");
   $("#navHome").classList.remove("active");
   renderSidebar();
+  syncMenuButton();
 
   $("#docMeta").innerHTML = `<a href="#/">Trang chủ</a> / <span>${docPath}</span> · <a href="${GITHUB_BLOB}${docPath}" target="_blank" rel="noopener">Mở trên GitHub ↗</a>`;
   $("#docBody").innerHTML = `<div class="loading">Đang tải <code>${docPath}</code>...</div>`;
@@ -1029,6 +1086,7 @@ function route() {
     loadDoc(path);
   } else {
     currentDocPath = "";
+    document.body.classList.remove("in-reader");
     $("#readerView").classList.add("hidden");
     $("#homeView").classList.remove("hidden");
     $("#navHome").classList.add("active");
@@ -1043,7 +1101,14 @@ $("#modFilters").addEventListener("click", e => {
   renderModuleGrid(f);
 });
 
-$("#btnMenu").onclick = () => $("#sidebar").classList.toggle("open");
+$("#btnMenu").onclick = () => {
+  if (!document.body.classList.contains("in-reader")) return;
+  const currentlyOpen = isMobileReader()
+    ? $("#sidebar").classList.contains("open")
+    : !$("#readerView").classList.contains("sb-collapsed");
+  setSidebarOpen(!currentlyOpen);
+};
+window.addEventListener("resize", () => { if (document.body.classList.contains("in-reader")) syncMenuButton(); });
 
 function openSearch() {
   $("#searchModal").classList.remove("hidden");
