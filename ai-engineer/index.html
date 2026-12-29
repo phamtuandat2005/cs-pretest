@@ -462,7 +462,7 @@
   <div class="section-head">
     <h2>Chương trình 14 Modules (00 → 13)</h2>
     <div class="filters" id="modFilters">
-      <button class="filter-btn on" data-f="all">Tất cả (14)</button>
+      <button class="filter-btn on" data-f="all">Tất cả (15)</button>
       <button class="filter-btn" data-f="done">Hoàn thành</button>
       <button class="filter-btn" data-f="live">Kèm Deep-Dive Phases</button>
     </div>
@@ -570,7 +570,11 @@ const MODULES = [
   { id: "13", dir: "13-practical-projects", status: "live", badge: "Hoàn thành + Phases",
     title: "AI System Design & 7 Capstones",
     desc: "Trade-off kiến trúc mở rộng, 4 Case Study System Design, 7 Dự án Capstone tăng dần độ khó & Phỏng vấn.",
-    entry: "13-practical-projects/README.md" }
+    entry: "13-practical-projects/README.md" },
+  { id: "GB", dir: "ai-engineering-guidebook", status: "done", badge: "Sách dịch 2025",
+    title: "AI Engineering Guidebook (2025 Edition)",
+    desc: "Toàn văn tiếng Việt (11 chương, 384 trang) kèm đầy đủ hình minh họa gốc: LLM, Prompt, Fine-tuning, RAG, Context, Agents, MCP, Optimization, Eval, Deployment & Observability.",
+    entry: "ai-engineering-guidebook/README.md" }
 ];
 
 const NAV_GROUPS = [
@@ -702,6 +706,9 @@ const NAV_GROUPS = [
     { title: "12 · Lời giải", path: "12-ai-research/solutions/module-12-solutions.md" },
     { title: "13 · AI System Design & 7 Capstones", path: "13-practical-projects/README.md" },
   ]},
+  { label: "Sách dịch · Guidebook 2025 ✅", items: [
+    { title: "AI Engineering Guidebook (2025 Edition)", path: "ai-engineering-guidebook/README.md" },
+  ]},
   { label: "Deep-Dive Applied Phases (02–10)", items: [
     { title: "Phase 02 · LLM & Prompting", path: "phases/02-llm-foundations-and-prompting/README.md" },
     { title: "Phase 03 · Embeddings & Vector DB", path: "phases/03-embeddings-vectordb-and-search/README.md" },
@@ -721,7 +728,7 @@ NAV_GROUPS.forEach(g => g.items.forEach(it => {
 }));
 
 const TRACKABLE_LESSONS = FLAT_LESSONS.filter(x =>
-  /^(0\d|1\d)-/.test(x.path) || x.path.startsWith("phases/")
+  /^(0\d|1\d)-/.test(x.path) || x.path.startsWith("phases/") || x.path.startsWith("ai-engineering-guidebook/")
 );
 
 /* ====================== STATE & HELPERS ====================== */
