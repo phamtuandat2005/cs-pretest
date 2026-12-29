@@ -89,7 +89,7 @@
     height: 62px;
   }
   .topbar-inner {
-    max-width: 1380px; height: 100%; margin: 0 auto; padding: 0 20px;
+    max-width: 1560px; height: 100%; margin: 0 auto; padding: 0 24px;
     display: flex; align-items: center; gap: 16px;
   }
   .brand {
@@ -127,7 +127,7 @@
   }
 
   /* Home Landing */
-  .home-wrap { max-width: 1120px; margin: 0 auto; padding: 48px 20px 80px; }
+  .home-wrap { max-width: 1240px; margin: 0 auto; padding: 48px 24px 80px; }
   .hero {
     border: 1.5px solid var(--rule); background: var(--bg);
     padding: 42px 40px; box-shadow: var(--shadow-hard-lg); margin-bottom: 36px;
@@ -233,19 +233,20 @@
 
   /* Reader Layout */
   .reader-shell {
-    max-width: 1420px; margin: 0 auto; display: grid;
-    grid-template-columns: 290px minmax(0, 1fr) 230px; min-height: calc(100vh - 62px);
+    max-width: 1580px; margin: 0 auto; display: grid;
+    grid-template-columns: 330px minmax(0, 1fr) 260px; min-height: calc(100vh - 62px);
   }
   aside.sidebar {
     border-right: 1px solid var(--rule-soft); background: var(--bg-surface);
-    padding: 18px 14px 40px; position: sticky; top: 62px; height: calc(100vh - 62px); overflow-y: auto;
+    padding: 18px 16px 40px; position: sticky; top: 62px; height: calc(100vh - 62px); overflow-y: auto;
   }
-  .side-group { margin-bottom: 12px; }
+  .side-group { margin-bottom: 10px; }
   .side-group summary {
     font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--ink);
-    cursor: pointer; padding: 6px 8px; list-style: none; display: flex; justify-content: space-between; align-items: center;
+    cursor: pointer; padding: 6px 8px; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 8px;
     border-left: 2px solid transparent;
   }
+  .side-group summary > span:last-child { flex-shrink: 0; }
   .side-group summary::-webkit-details-marker { display: none; }
   .side-group summary:hover { background: var(--bg-surface-hover); }
   .side-group[open] summary { border-left-color: var(--blueprint); color: var(--blueprint); }
@@ -259,7 +260,7 @@
   .side-link.active { color: var(--blueprint); background: var(--blueprint-tint); border-left-color: var(--blueprint); font-weight: 700; }
   .side-link .chk { color: var(--ok); font-weight: 700; flex-shrink: 0; }
 
-  article.doc-main { padding: 34px 44px 80px; min-width: 0; max-width: 860px; width: 100%; margin: 0 auto; }
+  article.doc-main { padding: 34px 48px 80px; min-width: 0; max-width: 940px; width: 100%; margin: 0 auto; }
   .doc-meta {
     display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
     font-family: var(--font-mono); font-size: 12px; color: var(--ink-mute);
@@ -380,8 +381,8 @@
   .loading { font-family: var(--font-mono); font-size: 14px; color: var(--ink-mute); padding: 40px 0; }
   .hidden { display: none !important; }
 
-  @media (max-width: 1160px) {
-    .reader-shell { grid-template-columns: 260px minmax(0, 1fr); }
+  @media (max-width: 1240px) {
+    .reader-shell { grid-template-columns: 310px minmax(0, 1fr); }
     aside.toc { display: none; }
   }
   @media (max-width: 900px) {
@@ -389,7 +390,7 @@
     .module-grid, .hub-grid { grid-template-columns: repeat(2, 1fr); }
     .reader-shell { grid-template-columns: 1fr; }
     aside.sidebar {
-      position: fixed; left: 0; top: 62px; width: 290px; z-index: 50;
+      position: fixed; left: 0; top: 62px; width: 320px; z-index: 50;
       transform: translateX(-105%); transition: transform 220ms ease; box-shadow: var(--shadow-hard-lg);
     }
     aside.sidebar.open { transform: translateX(0); }
@@ -591,7 +592,7 @@ const NAV_GROUPS = [
     { title: "Dự án Portfolio", path: "projects/README.md" },
     { title: "Phỏng vấn 4 vòng", path: "interviews/README.md" },
   ]},
-  { label: "00 · CS & Dev Foundations ✅", items: [
+  { label: "00 · CS & Dev Foundations", items: [
     { title: "Tổng quan Module 00", path: "00-cs-and-dev-foundations/README.md" },
     { title: "01: CPU/RAM/GPU & Dữ liệu", path: "00-cs-and-dev-foundations/lessons/01-computer-architecture-cpu-ram-gpu-and-data-representation.md" },
     { title: "02: Tư duy Giải thuật & Big-O", path: "00-cs-and-dev-foundations/lessons/02-algorithmic-thinking-and-big-o-from-scratch.md" },
@@ -601,7 +602,7 @@ const NAV_GROUPS = [
     { title: "Lời giải Module 00", path: "00-cs-and-dev-foundations/solutions/module-00-solutions.md" },
     { title: "Tham khảo Module 00", path: "00-cs-and-dev-foundations/references.md" },
   ]},
-  { label: "01 · Python for AI ✅", items: [
+  { label: "01 · Python for AI", items: [
     { title: "Tổng quan Module 01", path: "01-python-for-ai/README.md" },
     { title: "Ch 00a: Python Cơ bản", path: "01-python-for-ai/chapters/00a-python-programming-basics-variables-control-flow-and-functions.md" },
     { title: "Ch 00b: Containers, Files & Modules", path: "01-python-for-ai/chapters/00b-core-containers-mutability-files-and-modules.md" },
@@ -614,7 +615,7 @@ const NAV_GROUPS = [
     { title: "Lời giải Module 01", path: "01-python-for-ai/solutions/module-01-solutions.md" },
     { title: "Tham khảo Module 01", path: "01-python-for-ai/references.md" },
   ]},
-  { label: "02 · Mathematics for AI ✅", items: [
+  { label: "02 · Mathematics for AI", items: [
     { title: "Tổng quan Module 02", path: "02-mathematics-for-ml/README.md" },
     { title: "01: Vector, Chuẩn & Cosine", path: "02-mathematics-for-ml/lessons/01-vectors-norms-inner-products-and-geometric-intuition.md" },
     { title: "02: Ma trận, Tensor & Condition", path: "02-mathematics-for-ml/lessons/02-matrices-tensors-multiplication-and-memory-layout.md" },
@@ -626,7 +627,7 @@ const NAV_GROUPS = [
     { title: "Lời giải Module 02", path: "02-mathematics-for-ml/solutions/module-02-solutions.md" },
     { title: "Tham khảo Module 02", path: "02-mathematics-for-ml/references.md" },
   ]},
-  { label: "03 · Data, SQL & Classical ML ✅", items: [
+  { label: "03 · Data, SQL & Classical ML", items: [
     { title: "Tổng quan Module 03", path: "03-advanced-machine-learning/README.md" },
     { title: "01: Data Cleaning, SQL & Pipeline", path: "03-advanced-machine-learning/lessons/01-data-engineering-cleaning-feature-pipelines-and-sql.md" },
     { title: "02: Linear, Ridge, Lasso & Logistic", path: "03-advanced-machine-learning/lessons/02-linear-and-logistic-regression-with-regularization-from-scratch.md" },
@@ -638,7 +639,7 @@ const NAV_GROUPS = [
     { title: "Lời giải Module 03", path: "03-advanced-machine-learning/solutions/module-03-solutions.md" },
     { title: "Tham khảo Module 03", path: "03-advanced-machine-learning/references.md" },
   ]},
-  { label: "04 · Deep Learning Foundations ✅", items: [
+  { label: "04 · Deep Learning Foundations", items: [
     { title: "Tổng quan Module 04", path: "04-deep-learning/README.md" },
     { title: "01: Perceptron, MLP & XOR", path: "04-deep-learning/lessons/01-perceptron-mlp-and-universal-approximation.md" },
     { title: "02: Activations & Loss Functions", path: "04-deep-learning/lessons/02-activation-functions-and-loss-functions.md" },
@@ -649,7 +650,7 @@ const NAV_GROUPS = [
     { title: "Lời giải Module 04", path: "04-deep-learning/solutions/module-04-solutions.md" },
     { title: "Tham khảo Module 04", path: "04-deep-learning/references.md" },
   ]},
-  { label: "05 · PyTorch Engineering ✅", items: [
+  { label: "05 · PyTorch Engineering", items: [
     { title: "Tổng quan Module 05", path: "05-pytorch-engineering/README.md" },
     { title: "01: Storage, Strides & View", path: "05-pytorch-engineering/lessons/01-tensor-storage-strides-views-and-broadcasting.md" },
     { title: "02: Micro-Autograd DAG Engine", path: "05-pytorch-engineering/lessons/02-autograd-engine-and-computational-graph-from-scratch.md" },
@@ -660,7 +661,7 @@ const NAV_GROUPS = [
     { title: "Lời giải Module 05", path: "05-pytorch-engineering/solutions/module-05-solutions.md" },
     { title: "Tham khảo Module 05", path: "05-pytorch-engineering/references.md" },
   ]},
-  { label: "06 · CV & Visual GenAI ✅", items: [
+  { label: "06 · CV & Visual GenAI", items: [
     { title: "Tổng quan Module 06", path: "06-computer-vision/README.md" },
     { title: "01: Conv2D & MaxPool2D", path: "06-computer-vision/lessons/01-image-representation-convolution-and-pooling-from-scratch.md" },
     { title: "02: ResNet, Transfer & ViT", path: "06-computer-vision/lessons/02-cnn-architectures-resnet-transfer-learning-and-vit.md" },
@@ -671,7 +672,7 @@ const NAV_GROUPS = [
     { title: "Lời giải Module 06", path: "06-computer-vision/solutions/module-06-solutions.md" },
     { title: "Tham khảo Module 06", path: "06-computer-vision/references.md" },
   ]},
-  { label: "07 · NLP & Transformer ✅", items: [
+  { label: "07 · NLP & Transformer", items: [
     { title: "Tổng quan Module 07", path: "07-natural-language-processing/README.md" },
     { title: "01: BPE Tokenization & PPL", path: "07-natural-language-processing/lessons/01-text-representation-ngram-and-bpe-tokenization-from-scratch.md" },
     { title: "02: Word2Vec SGNS từ Đầu", path: "07-natural-language-processing/lessons/02-word-embeddings-and-word2vec-skipgram-from-scratch.md" },
@@ -682,7 +683,7 @@ const NAV_GROUPS = [
     { title: "Lời giải Module 07", path: "07-natural-language-processing/solutions/module-07-solutions.md" },
     { title: "Tham khảo Module 07", path: "07-natural-language-processing/references.md" },
   ]},
-  { label: "08–13 · LLM, RAG, Agents, MLOps ✅", items: [
+  { label: "08–13 · LLM, RAG, Agents, MLOps", items: [
     { title: "08 · Tổng quan LLM & Post-Training", path: "08-generative-ai-llm/README.md" },
     { title: "08 · 01: Tiny Causal LM & KV Cache", path: "08-generative-ai-llm/lessons/01-tiny-causal-lm-and-decoding-from-scratch.md" },
     { title: "08 · 02: Quant, LoRA/DoRA & DPO", path: "08-generative-ai-llm/lessons/02-lora-dora-quantization-and-alignment.md" },
@@ -706,7 +707,7 @@ const NAV_GROUPS = [
     { title: "12 · Lời giải", path: "12-ai-research/solutions/module-12-solutions.md" },
     { title: "13 · AI System Design & 7 Capstones", path: "13-practical-projects/README.md" },
   ]},
-  { label: "Sách dịch · Guidebook 2025 ✅", items: [
+  { label: "Sách dịch · Guidebook 2025", items: [
     { title: "AI Engineering Guidebook (2025 Edition)", path: "ai-engineering-guidebook/README.md" },
   ]},
   { label: "Deep-Dive Applied Phases (02–10)", items: [
