@@ -80,7 +80,8 @@ Quá trình xử lý gồm các thành phần cốt lõi:
 3. **Self-Attention:** Cơ chế cốt lõi giúp mô hình quyết định mỗi token cần "chú ý" nhiều hay ít tới các token khác trong câu.
 
 ![Tokenization và các tầng Transformer](../../images/guidebook/p016_240.png)
-![Cấu trúc bên trong Transformer](../../images/guidebook/p017_247.png)
+![Kiến trúc đầy đủ của Transformer Decoder](../../images/guidebook/transformer_architecture.png)
+![Positional Embedding và Transformer Decoder Block](../../images/guidebook/p017_247.png)
 
 ### 1.5. Huấn luyện một LLM từ đầu qua 4 giai đoạn
 
