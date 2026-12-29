@@ -16,6 +16,7 @@
 |---|---|---|
 | **[Bài 01](lessons/01-semantic-search-bm25-rrf-and-hnsw-from-scratch.md)** | Tìm kiếm Ngữ nghĩa: **Dense + Okapi BM25 + Hybrid RRF**, **ANN / HNSW** & **`pgvector`** | So sánh *Bi-Encoder* vs *Cross-Encoder Reranker*; tự cài **`Okapi BM25` + `Dense Cosine` + `Reciprocal Rank Fusion (RRF)`**; lược đồ SQL **PostgreSQL + `pgvector`** |
 | **[Bài 02](lessons/02-rag-without-frameworks-and-evaluation.md)** | Xây dựng **RAG Không Framework** & Đánh giá (`Grounding`, `Faithfulness`, `Recall@k`) | Cắt đoạn có chồng lấp (*Chunking with Overlap*), lọc **ACL**, lắp ghép prompt có trích dẫn `[doc_id]`, tự kiểm thử **Hallucination / Grounding** & bộ metric **`Recall@k`, `MRR`** |
+| **[Bài 03](lessons/03-modern-rag-architectures-hyde-cag-refrag-and-context-engineering.md)** | **RAG Hiện đại (`HyDE`, `CAG`, `REFRAG`)**, **5 Chunking** & **Context Engineering (6 Lớp)** | 3 sơ đồ PNG trực quan; khung chọn *Prompt/CAG/RAG/LoRA*; tự cài **Semantic Chunking** & mô phỏng tiết kiệm token **REFRAG** |
 
 ### Phần 2 — Chuyên sâu Thực chiến Đã Kiểm định (`phases/03` & `phases/04`)
 

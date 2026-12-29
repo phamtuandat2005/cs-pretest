@@ -16,6 +16,7 @@
 |---|---|---|
 | **[Bài 01](lessons/01-chatbot-vs-workflow-vs-agent-and-react-from-scratch.md)** | Phân biệt **Chatbot vs Workflow vs Agent** & Tự Xây **ReAct Loop** An toàn từ Đầu | Bảng tiêu chí chọn kiến trúc; kiểm định **JSON Tool Calling**, **Idempotency key**, trần `max_steps` & **`token_budget`** (tự chạy kiểm chứng 100% không cần API trả phí!) |
 | **[Bài 02](lessons/02-memory-multi-agent-mcp-and-owasp-guardrails.md)** | **Memory**, State Machine, **Multi-Agent**, Giao thức **MCP** & Phòng thủ **OWASP** | Bộ nhớ ngắn/dài hạn; *Supervisor vs Handoff*; chu trình JSON-RPC của **Model Context Protocol (`MCP`)**; quy tắc **Rule of Two** chặn *Indirect Prompt Injection* |
+| **[Bài 03](lessons/03-agentic-patterns-multi-agent-a2a-agui-and-mcp-deep-dive.md)** | **5 Cấp độ Agent**, **7 Mẫu Multi-Agent**, **`MCP · A2A · AG-UI`** & Chống **Tool Overload** | 2 sơ đồ PNG trực quan; **6 Core Primitives MCP** (*Tools/Resources/Prompts/Roots/Sampling/Elicitation*); tự cài **`DynamicMCPServerManager`** lọc tool theo ngữ cảnh |
 
 ### Phần 2 — Chuyên sâu Thực chiến Đã Kiểm định (`phases/05` & `phases/07`)
 

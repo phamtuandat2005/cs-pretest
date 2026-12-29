@@ -16,6 +16,7 @@
 |---|---|---|
 | **[Bài 01](lessons/01-tiny-causal-lm-and-decoding-from-scratch.md)** | Xây dựng **Tiny Causal LM**, Chiến lược **Decoding (`Temp`, `Top-k`, `Top-p`)** & **KV Cache** | **Huấn luyện mô hình dự đoán token tiếp theo từ đầu**; tự cài `temperature`, `top-k`, **`top-p` (Nucleus Sampling)**; công thức dung lượng **`KV Cache` VRAM** & lý do `GQA` |
 | **[Bài 02](lessons/02-lora-dora-quantization-and-alignment.md)** | **Quantization (`INT8`/`INT4`)**, **`LoRA` / `DoRA` / `QLoRA`** & Căn chỉnh (**`SFT → DPO → GRPO`**) | Tự cài lượng tử hóa đối xứng **`INT8` absmax** (đo sai số tái tạo MSE); giải thích cơ chế **`LoRA` vs `DoRA` (magnitude–direction)** & hàm mục tiêu **`DPO`** |
+| **[Bài 03](lessons/03-moe-distillation-local-llms-and-reasoning-prompts.md)** | **Mixture of Experts (`MoE`)**, **Distillation**, **Local LLMs** & **Verbalized Sampling** | Sơ đồ PNG **Dense vs MoE**; tự cài **Sparse Top-K MoE Router + Load-Balancing Loss**; 3 kỹ thuật chưng cất, 4 công cụ chạy local & 7 tham số / 4 chiến lược decoding |
 
 ### Phần 2 — Chuyên sâu Thực chiến Đã Kiểm định (`phases/02` & `phases/06`)
 

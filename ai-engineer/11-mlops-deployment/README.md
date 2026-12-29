@@ -16,6 +16,7 @@
 |---|---|---|
 | **[Bài 01](lessons/01-ai-app-engineering-fastapi-caching-and-observability.md)** | AI App Engineering: **Caching (`LRU/TTL`)**, **SQLite Logging**, **`p50/p95/p99`** & File Upload | Tự cài **`TTLCache`**, nhật ký truy vấn **SQLite**, đo độ trễ phân vị **`p95`/`p99`**, kiểm định upload an toàn |
 | **[Bài 02](lessons/02-mlops-llmops-registry-drift-and-serving.md)** | MLOps & LLMOps: **Registry, Docker, CI/CD, `vLLM` Serving** & Phát hiện **Drift (`PSI`)** | Quy trình MLflow/Registry; **Continuous Batching & PagedAttention**; tự cài chỉ số **`PSI` (*Population Stability Index*)** phát hiện lệch phân phối đầu vào |
+| **[Bài 03](lessons/03-llm-evals-g-eval-red-teaming-compression-and-observability.md)** | **LLM Compression**, **`vLLM` vs `LitServe`**, **`G-Eval`**, **Arena-as-a-Judge** & **Observability** | 2 sơ đồ PNG trực quan; tự cài **`G-Eval` weighted scorer**, **Position-Debiased Arena Judge** & **Magnitude Pruning** |
 
 ### Phần 2 — Chuyên sâu Thực chiến Đã Kiểm định (`phases/08`)
 
